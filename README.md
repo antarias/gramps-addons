@@ -32,7 +32,8 @@ Local changes on top of upstream:
 - Sign-in with the system browser, for accounts with two-step verification.
 - New tool *FamilySearch: auto-link ancestors*.
 - *FamilySearch: Compare*: English tag names (FS_Same, FS_Essentials…) and
-  fewer false differences (both surnames, spelling variants, years).
+  fewer false differences (both surnames, spelling variants, years); the
+  red tags mark only contradictions.
 
 Unit tests that do not need Gramps:
 
