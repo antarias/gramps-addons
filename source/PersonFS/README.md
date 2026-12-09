@@ -84,7 +84,10 @@ closed. If you cancel the sign-in started by the gramplet, it does not ask
 again at every person; open the gramplet preferences to sign in again.
 
 With MFA, leaving the password empty in the preferences goes straight to the
-browser sign-in. Your password and the verification code are typed only on
+browser sign-in. If a password is stored, PersonFS notices the first time that
+FamilySearch asks for a verification code, remembers it (`fs_mfa` in
+PersonFS.ini) and from then on skips the password attempt, so the sign-in
+window opens at once. Your password and the verification code are typed only on
 the FamilySearch page.
 
 ## The FS gramplet

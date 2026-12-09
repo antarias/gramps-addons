@@ -32,7 +32,7 @@ import email.utils
 # GTK modules
 #
 #-------------------------------------------------------------------------
-from gi.repository import Gtk, Gdk
+from gi.repository import Gtk, Gdk, GLib
 
 #------------------------------------------------------------------------
 #
@@ -139,6 +139,9 @@ CONFIG.register("preferences.fs_sn", '')
 CONFIG.register("preferences.fs_pasvorto", '') #
 CONFIG.register("preferences.fs_etikedado", '') #
 CONFIG.register("preferences.fs_client_id", '') #
+# 'True' once the password sign-in was accepted but FamilySearch asked for
+# a verification code: from then on go straight to the browser sign-in
+CONFIG.register("preferences.fs_mfa", '')
 CONFIG.load()
 
 def get_token(code,vorteco):
@@ -283,7 +286,9 @@ def login_system_browser(parent_window, vorteco):
   scrolled.add(text_view)
   box.pack_start(scrolled, True, True, 0)
   dialog.show_all()
-  webbrowser.open(auth_url)
+  # open the browser once the dialog is drawn: launching it can take a
+  # moment and the dialog must not look frozen meanwhile
+  GLib.idle_add(lambda: webbrowser.open(auth_url) and False)
 
   while True:
     response = dialog.run()
@@ -328,6 +333,7 @@ class PersonFS(Gramplet):
   else :
     fs_pasvorto_konservi = True
   fs_client_id = CONFIG.get("preferences.fs_client_id") #
+  fs_mfa = CONFIG.get("preferences.fs_mfa") == 'True'
   # fs_etikedado = True se ne definita
   fs_etikedado = not CONFIG.get("preferences.fs_etikedado") == 'False'
   # set when the user cancels or fails the sign-in started by the gramplet,
@@ -423,11 +429,24 @@ class PersonFS(Gramplet):
         tree._FsSeanco.client_id=PersonFS.fs_client_id
         tree._FsSeanco.login_password()
       else :
-        if not tree._FsSeanco.logged and PersonFS.fs_pasvorto :
-          tree._FsSeanco.login_openid(appKey, redirect)
-        if not tree._FsSeanco.logged :
+        # with two-step verification the password sign-in, Selenium and the
+        # embedded browser can only fail, and each one takes seconds
+        if not tree._FsSeanco.logged and PersonFS.fs_pasvorto and not PersonFS.fs_mfa :
+          answered = True
+          try:
+            tree._FsSeanco.login_openid(appKey, redirect)
+          except Exception as error:   # network trouble: says nothing of MFA
+            answered = False
+            print("FamilySearch: password sign-in failed (%s)" % type(error).__name__)
+          if (answered and not tree._FsSeanco.logged and tree._FsSeanco.stato
+              != gedcomx_v1.fs_session.STATO_PASVORTA_ERARO):
+            # password accepted but no code: a verification step is needed
+            PersonFS.fs_mfa = True
+            CONFIG.set("preferences.fs_mfa", 'True')
+            CONFIG.save()
+        if not tree._FsSeanco.logged and havasSelenium and not PersonFS.fs_mfa :
           login_selenium(vorteco)
-        if not tree._FsSeanco.logged :
+        if not tree._FsSeanco.logged and (havasMinibrowser or havasMinibrowser2) :
           login_browser(vorteco)
         # last resort, and the only one that works with two-step
         # verification or without a stored password: the user's own browser
