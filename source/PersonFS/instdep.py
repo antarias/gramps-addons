@@ -52,6 +52,11 @@ def instDep(modulo,versio):
     v_0 = version(modulo)
   except Exception:
     v_0="0.0.0"
+  if v_0 != "0.0.0" and parse(v_0) < parse(versio) :
+    # an older copy is installed and works: do not run pip at every start,
+    # it blocks Gramps for many seconds and fails in Gramps AIO on Windows
+    print(f'PersonFS: {modulo} {v_0} found, {versio} or later recommended')
+    return True
   if parse(v_0) < parse(versio) :
     print (f'dependeco {modulo} ne trovita aŭ < {versio}')
     if pipHavBreak :

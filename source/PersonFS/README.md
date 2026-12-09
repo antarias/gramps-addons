@@ -87,7 +87,9 @@ With MFA, leaving the password empty in the preferences goes straight to the
 browser sign-in. If a password is stored, PersonFS notices the first time that
 FamilySearch asks for a verification code, remembers it (`fs_mfa` in
 PersonFS.ini) and from then on skips the password attempt, so the sign-in
-window opens at once. Your password and the verification code are typed only on
+window opens at once. While PersonFS talks to FamilySearch (signing in,
+checking what you pasted, loading the first person) a small window says what
+it is doing, so Gramps does not look frozen. Your password and the verification code are typed only on
 the FamilySearch page.
 
 ## The FS gramplet

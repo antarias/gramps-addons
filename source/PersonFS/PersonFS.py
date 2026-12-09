@@ -245,6 +245,42 @@ def _token_from_pasted_text(text):
   return None, None
 
 
+class BusyPopup:
+  """
+  Small window telling the user what PersonFS is doing while a blocking
+  call to FamilySearch runs, so Gramps does not look frozen.
+  """
+  def __init__(self, parent_window, text):
+    self.window = Gtk.Window(title="FamilySearch")
+    self.window.set_transient_for(parent_window)
+    self.window.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
+    self.window.set_deletable(False)
+    self.window.set_resizable(False)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+    box.set_border_width(14)
+    self.label = Gtk.Label(label=text)
+    self.label.set_xalign(0)
+    box.pack_start(self.label, False, False, 0)
+    self.bar = Gtk.ProgressBar()
+    box.pack_start(self.bar, False, False, 0)
+    self.window.add(box)
+    self.window.set_default_size(360, -1)
+    self.window.show_all()
+    self.refresh()
+
+  def update(self, text):
+    self.label.set_text(text)
+    self.refresh()
+
+  def refresh(self):
+    self.bar.pulse()
+    while Gtk.events_pending():
+      Gtk.main_iteration_do(False)
+
+  def close(self):
+    self.window.destroy()
+
+
 def login_system_browser(parent_window, vorteco):
   """
   Log in with the user's own web browser. Works on every platform and with
@@ -298,6 +334,7 @@ def login_system_browser(parent_window, vorteco):
     buf = text_view.get_buffer()
     token, code = _token_from_pasted_text(
         buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False))
+    busy = BusyPopup(dialog, _("Checking the sign-in with FamilySearch…")) if (code or token) else None
     if code:
       ok = get_token(code, vorteco)
     elif token:
@@ -314,6 +351,8 @@ def login_system_browser(parent_window, vorteco):
         print("FamilySearch: connected with the system browser")
     else:
       ok = False
+    if busy:
+      busy.close()
     if ok:
       dialog.destroy()
       return True
@@ -425,19 +464,27 @@ class PersonFS(Gramplet):
         # preferences dialog cancelled
         return None
       # same login chain whether or not the preferences dialog was shown
+      window = vokanto.uistate.window if getattr(vokanto, 'uistate', None) else None
       if PersonFS.fs_client_id != '':
         tree._FsSeanco.client_id=PersonFS.fs_client_id
-        tree._FsSeanco.login_password()
+        busy = BusyPopup(window, _("Signing in to FamilySearch…"))
+        try:
+          tree._FsSeanco.login_password()
+        finally:
+          busy.close()
       else :
         # with two-step verification the password sign-in, Selenium and the
         # embedded browser can only fail, and each one takes seconds
         if not tree._FsSeanco.logged and PersonFS.fs_pasvorto and not PersonFS.fs_mfa :
           answered = True
+          busy = BusyPopup(window, _("Signing in to FamilySearch with your password…"))
           try:
             tree._FsSeanco.login_openid(appKey, redirect)
           except Exception as error:   # network trouble: says nothing of MFA
             answered = False
             print("FamilySearch: password sign-in failed (%s)" % type(error).__name__)
+          finally:
+            busy.close()
           if (answered and not tree._FsSeanco.logged and tree._FsSeanco.stato
               != gedcomx_v1.fs_session.STATO_PASVORTA_ERARO):
             # password accepted but no code: a verification step is needed
@@ -451,7 +498,6 @@ class PersonFS(Gramplet):
         # last resort, and the only one that works with two-step
         # verification or without a stored password: the user's own browser
         if not tree._FsSeanco.logged :
-          window = vokanto.uistate.window if getattr(vokanto, 'uistate', None) else None
           login_system_browser(window, vorteco)
       print(" langage session FS = "+str(tree._FsSeanco.lingvo));
       if tree._FsSeanco.stato == gedcomx_v1.fs_session.STATO_PASVORTA_ERARO :
@@ -1837,14 +1883,24 @@ class PersonFS(Gramplet):
       self.set_has_data(False)
 
   def main(self):
+    just_connected = False
     if not tree._FsSeanco or not tree._FsSeanco.logged:
       self.konekti_FS()
+      just_connected = bool(tree._FsSeanco and tree._FsSeanco.logged)
     active_handle = self.get_active('Person')
     self.modelKomp.cid=None
     self.modelKomp.model.set_sort_column_id(-2,0)
     self.modelKomp.clear()
     if active_handle:
-      self.kompariFs(active_handle,False)
+      # the first comparison after signing in downloads the person and
+      # relatives from FamilySearch: say so instead of looking frozen
+      busy = BusyPopup(self.uistate.window,
+                       _("Loading the active person from FamilySearch…")) if just_connected else None
+      try:
+        self.kompariFs(active_handle,False)
+      finally:
+        if busy:
+          busy.close()
       self.set_has_data(self.get_has_data(active_handle))
     else:
       self.set_has_data(False)
