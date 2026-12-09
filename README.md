@@ -31,6 +31,8 @@ Local changes on top of upstream:
   (instead of the Esperanto source strings).
 - Sign-in with the system browser, for accounts with two-step verification.
 - New tool *FamilySearch: auto-link ancestors*.
+- *FamilySearch: Compare*: English tag names (FS_Same, FS_Essentials…) and
+  fewer false differences (both surnames, spelling variants, years).
 
 Unit tests that do not need Gramps:
 
