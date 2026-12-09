@@ -74,3 +74,18 @@ register(TOOL,
     tool_modes = [TOOL_MODE_GUI],
     include_in_listing = False,
 )
+
+register(TOOL,
+    id    = 'FamilySearch autolink',
+    name  = _("FamilySearch: auto-link ancestors"),
+    description =  _("Proposes links between Gramps ancestors and FamilySearch persons."),
+    version = 'beta 2.0.74',
+    gramps_target_version = major_version,
+    status = STABLE,
+    fname = 'autolink.py',
+    category = TOOL_DBPROC,
+    toolclass = 'FSAutoLink',
+    optionclass = 'FSAutoLinkOptions',
+    tool_modes = [TOOL_MODE_GUI],
+    include_in_listing = False,
+)
