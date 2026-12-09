@@ -1,13 +1,23 @@
 [
     {
-    "n": "Implex (Pedigree Collapse) Calculator",
-    "i": "Implex (Pedigree Collapse) Calculator",
-    "t": 0,
-    "d": "Calculates Implex (Pedigree Collapse) per generation",
-    "v": "0.0.1",
-    "g": "6.0",
-    "s": 3,
-    "z": "Implex.addon.tgz",
-    "h": "Addon:Implex"
+        "n": "PersonFS",
+        "i": "FS Gramplet",
+        "t": 10,
+        "d": "Interface for FamilySearch",
+        "v": "beta 2.1.0",
+        "g": "6.0",
+        "s": 3,
+        "z": "PersonFS.addon.tgz"
+    },
+    {
+        "n": "Implex Calculator",
+        "i": "implex",
+        "t": 1,
+        "d": "Calculates Implex (Pedigree Collapse) per generation",
+        "v": "0.1.2",
+        "g": "6.0",
+        "s": 3,
+        "z": "Implex.addon.tgz",
+        "h": "Addon:Implex"
     }
 ]
