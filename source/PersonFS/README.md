@@ -137,18 +137,26 @@ Try it with one or two persons first to see how the imported data looks.
 Goes through the persons of a filter (all by default) that are linked to
 FamilySearch, compares them like the gramplet does and sets these tags:
 
-| Tag | Meaning |
-|---|---|
-| `FS_Same` | no contradiction with FamilySearch |
-| `FS_Essentials` | contradiction in name, sex or years of birth, baptism, death or burial |
-| `FS_Names` | contradiction in the other names |
-| `FS_Parents` | a parent is linked to a different person than in FamilySearch |
-| `FS_Family` | a spouse or child is linked to a person FamilySearch does not show in that role |
-| `FS_Facts` | another event has a date more than two years apart |
-| `FS_Duplicates` | FamilySearch suggests possible duplicates of the person |
-| `FS_Records` | FamilySearch suggests historical records for the person |
-| `FS_Confirmed` | set by hand in the gramplet: checked and accepted as it is |
-| `FS_ChangedInGramps` / `FS_ChangedInFS` | changed in Gramps or in FamilySearch since it was last confirmed |
+| Tag | Meaning | What to do |
+|---|---|---|
+| `FS_Same` | Nothing contradicts FamilySearch. Differences in spelling, a year or two apart, or data on one side only do not count. | Nothing. |
+| `FS_Essentials` | The name, the sex or a year of birth, baptism, death or burial contradicts FamilySearch: a clearly different name, another sex, or years more than two apart. | Check which side is right. If the link is wrong, unlink the person. |
+| `FS_Names` | One of the other names (alternative, married…) contradicts FamilySearch. | Copy or correct the name on the wrong side. |
+| `FS_Parents` | A parent in Gramps is linked to a different person than the parent FamilySearch shows. | Fix the parent's link, or the parents, on the wrong side. |
+| `FS_Family` | A spouse or child in Gramps is linked to a person FamilySearch does not show as spouse or child, or a family event contradicts it. | Usually a duplicate or a wrong link in FamilySearch. |
+| `FS_Facts` | Another event (residence, occupation…) has a date more than two years apart. | Check the event. |
+| `FS_Duplicates` | FamilySearch suggests possible duplicates of the person. | Review them and merge them in FamilySearch. |
+| `FS_Records` | FamilySearch suggests historical records (hints) for the person. | Review them and attach the right ones in FamilySearch. |
+| `FS_Confirmed` | Set by hand with the check box of the gramplet: you checked the person and accept it as it is. | Nothing; untick it to review it again. |
+| `FS_ChangedInGramps` | The person was changed in Gramps after the last comparison in which it matched FamilySearch. | Compare it again in the gramplet. |
+| `FS_ChangedInFS` | The person was changed in FamilySearch after the last comparison in which it matched. | Compare it again and bring over what is new. |
+
+`FS_Same` and the contradiction tags (`FS_Essentials`, `FS_Names`,
+`FS_Parents`, `FS_Family`, `FS_Facts`) exclude each other; `FS_Duplicates`,
+`FS_Records` and the change tags can come with any of them.
+
+The tags follow the colours of the gramplet: only red (essential data) and
+orange (other data) set a tag; green and yellow never do.
 
 Data present on one side only is not tagged; it shows in yellow in the
 gramplet. Tags created by older versions with Esperanto names (`FS_Esenco`,
