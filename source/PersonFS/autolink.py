@@ -15,7 +15,7 @@
 # GNU General Public License for more details.
 #
 """
-Tool "FamilySearch: auto-link ancestors".
+Tool "FamilySearch: Auto-link Ancestors".
 
 Starting from a Gramps person that is already linked to FamilySearch
 (attribute _FSFTID), walk up the tree one generation at a time. For every
@@ -230,7 +230,7 @@ def confirm_proposals(parent, generation, proposals, preselect_medium):
 class FSAutoLink(PluginWindows.ToolManagedWindowBatch):
 
   def get_title(self):
-    return _("FamilySearch: auto-link ancestors")
+    return _("FamilySearch: Auto-link Ancestors")
 
   def initial_frame(self):
     return _("Options")
@@ -333,7 +333,7 @@ class FSAutoLink(PluginWindows.ToolManagedWindowBatch):
             break
           accepted_ids = {id(proposal) for proposal in accepted}
           if accepted:
-            with DbTxn(_("FamilySearch: auto-link ancestors"), self.db):
+            with DbTxn(_("FamilySearch: Auto-link Ancestors"), self.db):
               for proposal in accepted:
                 person = self.db.get_person_from_handle(proposal['handle'])
                 utila.ligi_gr_fs(self.db, person, proposal['fsid'])

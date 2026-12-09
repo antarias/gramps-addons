@@ -25,12 +25,13 @@ Addons for [Gramps](https://gramps-project.org/) 6.0.
 PersonFS is written by Jean Michault and comes from
 [jmichault/gramps-kromprogramoj](https://github.com/jmichault/gramps-kromprogramoj)
 (`fontoj/PersonFS`, branch `gramps60`), imported here with its history.
-Local changes on top of upstream:
+See [source/PersonFS/README.md](source/PersonFS/README.md) for its tools,
+installation and use. Local changes on top of upstream:
 
 - English fallback when the addon has no translation in the user's language
   (instead of the Esperanto source strings).
 - Sign-in with the system browser, for accounts with two-step verification.
-- New tool *FamilySearch: auto-link ancestors*.
+- New tool *FamilySearch: Auto-link Ancestors*; English tool names in the menus.
 - *FamilySearch: Compare*: English tag names (FS_Same, FS_Essentials…) and
   fewer false differences (both surnames, spelling variants, years); the
   red tags mark only contradictions.

@@ -128,7 +128,7 @@ class FSKomparo(PluginWindows.ToolManagedWindowBatch):
 
   def get_title(self):
     #print("K.title")
-    return _("FamilySearch Komparo")
+    return _("FamilySearch: Compare")
 
   def initial_frame(self):
     #print("K.options")

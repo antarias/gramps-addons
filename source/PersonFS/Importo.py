@@ -1253,7 +1253,7 @@ class FSImporto(PluginWindows.ToolManagedWindowBatch):
     """
     " 
     """
-    return _("FamilySearch Import Tool")  # tool window title
+    return _("FamilySearch: Import")  # tool window title
 
   def initial_frame(self):
     """

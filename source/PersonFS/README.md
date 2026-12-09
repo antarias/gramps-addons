@@ -1,0 +1,190 @@
+# PersonFS: FamilySearch for Gramps
+
+PersonFS connects [Gramps](https://gramps-project.org/) 6.0 with the
+[FamilySearch](https://www.familysearch.org/) Family Tree: compare your persons
+with FamilySearch, link them, copy data in both directions and import persons.
+
+## A fork of PersonFS by Jean Michault
+
+This is a fork of **PersonFS**, written by Jean Michault and published in
+[jmichault/gramps-kromprogramoj](https://github.com/jmichault/gramps-kromprogramoj)
+(folder `fontoj/PersonFS`, branch `gramps60`). It was imported here with its
+full history and keeps its license (GPL v3, see [LICENSE](LICENSE)).
+
+Changes in this fork:
+
+- **New tool *FamilySearch: Auto-link Ancestors*** (see below).
+- **Sign-in with the system browser**, so accounts with two-step verification
+  (code by e-mail) can connect.
+- **English interface** when the addon has no translation in your language
+  (the original showed its Esperanto source texts), English tool names in the
+  menus and English names for the comparison tags.
+- **Better comparison**: both surnames are compared, spelling variants and
+  abbreviations are tolerated, years are compared, and the red tags mark only
+  real contradictions.
+
+The plugin ids are the same as in the original, so this version replaces the
+original one; do not install both.
+
+## What it contains
+
+| Element | Where | What it does |
+|---|---|---|
+| **FS** gramplet | People view, sidebar or bottombar | Compares the active person with FamilySearch, links it, copies data, searches FamilySearch, shows possible duplicates. |
+| **FamilySearch: Import** | *Tools → Family Tree Processing* | Imports a FamilySearch person with generations of ancestors and descendants. |
+| **FamilySearch: Compare** | *Tools → Family Tree Processing* | Compares every person linked to FamilySearch and tags the differences. |
+| **FamilySearch: Auto-link Ancestors** | *Tools → Family Tree Processing* | Climbs your ancestors and proposes links with FamilySearch persons. |
+
+A Gramps person is linked to FamilySearch by an attribute named `_FSFTID`
+whose value is the FamilySearch ID (for example `L8P5-F5N`).
+
+## Installation
+
+### Requirements
+
+- Gramps 6.0.
+- A FamilySearch account.
+- The Python modules `requests` and `gedcomx_v1`. PersonFS installs them
+  automatically with pip the first time it runs.
+
+### From the Addon Manager
+
+1. In Gramps open the Addon Manager (*Edit → Addon Manager*, or the puzzle
+   icon in the toolbar).
+2. In the **Projects** tab, add a project:
+   - Name: `antarias` (any name)
+   - URL: `https://raw.githubusercontent.com/antarias/gramps-addons/master`
+3. In the **Addons** tab, search for **PersonFS** and click **Install**.
+4. Restart Gramps.
+
+If you had the original PersonFS installed from the `jmichault` project, this
+version replaces it. Back up your family tree first: the tools write links
+and tags into it.
+
+### Sign-in
+
+The first time a FamilySearch function is used, PersonFS asks for your
+FamilySearch user name and password. If the password sign-in fails (for
+example because your account has two-step verification), it offers to sign in
+with your browser:
+
+1. Click **Open FamilySearch**; the sign-in page opens in your browser.
+2. Sign in there, including the verification code.
+3. Copy the text the final page shows and paste it in the dialog.
+4. Click **Connect**.
+
+The session lasts until Gramps is closed.
+
+## The FS gramplet
+
+Add it in the **People** view: click the small arrow at the right of the
+sidebar or bottombar tabs, choose *Add a Gramplet* and then **FS**.
+
+For the active person it shows, side by side, the Gramps and FamilySearch
+data: names, sex, birth, baptism, death and burial, parents, spouses,
+children and other events. The first column shows the status of each line:
+
+- **green**: same data on both sides;
+- **yellow**: written differently (spelling, abbreviation, a second surname
+  missing), or present only in Gramps;
+- **dark yellow**: present only in FamilySearch;
+- **orange**: present on both sides but different (for relatives: linked in
+  Gramps to someone FamilySearch does not show in that role);
+- **red**: contradiction in the essential data (different name, sex, or
+  years of birth or death more than two years apart).
+
+From the gramplet you can also:
+
+- open the FamilySearch page of the person (click the ID);
+- search FamilySearch and link the person, or create it there if it does
+  not exist;
+- see the possible duplicates found by FamilySearch and open their merge page;
+- launch the import of the person with ancestors and descendants;
+- copy names or events to or from FamilySearch (tick the last column, then
+  right-click);
+- switch to the "Notes" or "Sources" mode to compare notes or sources.
+
+## FamilySearch: Import
+
+Imports a FamilySearch person into Gramps. Choose:
+
+- the FamilySearch ID to start from;
+- the number of generations of ancestors and of descendants;
+- whether to skip persons already in Gramps, and whether to add spouses,
+  sources and notes.
+
+Try it with one or two persons first to see how the imported data looks.
+
+## FamilySearch: Compare
+
+Goes through the persons of a filter (all by default) that are linked to
+FamilySearch, compares them like the gramplet does and sets these tags:
+
+| Tag | Meaning |
+|---|---|
+| `FS_Same` | no contradiction with FamilySearch |
+| `FS_Essentials` | contradiction in name, sex or years of birth, baptism, death or burial |
+| `FS_Names` | contradiction in the other names |
+| `FS_Parents` | a parent is linked to a different person than in FamilySearch |
+| `FS_Family` | a spouse or child is linked to a person FamilySearch does not show in that role |
+| `FS_Facts` | another event has a date more than two years apart |
+| `FS_Duplicates` | FamilySearch suggests possible duplicates of the person |
+| `FS_Records` | FamilySearch suggests historical records for the person |
+| `FS_Confirmed` | set by hand in the gramplet: checked and accepted as it is |
+| `FS_ChangedInGramps` / `FS_ChangedInFS` | changed in Gramps or in FamilySearch since it was last confirmed |
+
+Data present on one side only is not tagged; it shows in yellow in the
+gramplet. Tags created by older versions with Esperanto names (`FS_Esenco`,
+`FS_Gepatro`…) are renamed the first time the tool runs.
+
+Options: *Number of days* skips persons compared less than that many days ago,
+and *Force comparison* compares them anyway. The tool can be cancelled.
+
+To see the tags, add the **Tag** column in the People view
+(*View → Configure…*) or use the **Tag** field of the filter sidebar.
+
+## FamilySearch: Auto-link Ancestors
+
+Starting from a person already linked to FamilySearch, it climbs the tree one
+generation at a time. For each Gramps parent not linked yet it looks at the
+parents FamilySearch shows for the child and scores the match: given names
+and surnames (tolerating spelling variants such as Pavón/Pabón or
+Hidalgo/Ydalgo and abbreviations such as Mª), sex, and years of birth and
+death.
+
+Before writing anything it shows the proposals of each generation: high
+matches come ticked, medium ones unticked, and you decide. At the end it
+reports:
+
+- new links and parents that were already linked;
+- conflicts (a parent linked to a different person) and rejected proposals;
+- parents only in Gramps (missing in FamilySearch) and parents only in
+  FamilySearch (which you can import).
+
+Options: the start person, the number of generations and whether to tick the
+medium matches too.
+
+## Suggested way of working
+
+1. Add the **FS** gramplet, go to yourself (or the oldest person you know
+   well) and link it: search FamilySearch from the gramplet and use *Link*.
+2. Run **FamilySearch: Auto-link Ancestors** from that person.
+3. Run **FamilySearch: Compare** and review, with the tag filter, the persons
+   tagged `FS_Essentials`, `FS_Parents`, `FS_Family`, `FS_Facts` and
+   `FS_Names` in the gramplet.
+4. Review `FS_Duplicates` (merge them in FamilySearch) and `FS_Records`
+   (attach the records in FamilySearch).
+5. Use **FamilySearch: Import** for the ancestors that exist only in
+   FamilySearch, then check the places it created and merge them with yours.
+
+## Tests
+
+Unit tests that do not need Gramps:
+
+```
+python -m unittest discover tests
+```
+
+## Credits and license
+
+PersonFS © Jean Michault, GPL v3. Changes in this fork © Antonio Arias, GPL v3.
