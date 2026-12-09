@@ -210,6 +210,112 @@ def login_browser(vorteco) :
   return get_token(main.code,vorteco)
 
 
+def _token_from_pasted_text(text):
+  """
+  Extract a FamilySearch session token from what the user pasted after
+  logging in with the system browser. The redirect page exchanges the
+  authorization code itself and shows the decoded id_token as JSON; its
+  "sessionId" is the bearer token (same as getcode.py uses). A bare token
+  is accepted too.
+  Returns (token, code): one of them set, or both None.
+  """
+  import json
+  import re
+  text = (text or '').strip()
+  if not text:
+    return None, None
+  try:
+    data = json.loads(text)
+    if isinstance(data, dict) and data.get('sessionId'):
+      return data['sessionId'], None
+  except ValueError:
+    pass
+  match = re.search(r'"sessionId"\s*:\s*"([^"]+)"', text)
+  if match:
+    return match.group(1), None
+  # the page did not run: the user pasted the redirect URL with ?code=
+  match = re.search(r'[?&]code=([^&\s]+)', text)
+  if match:
+    return None, match.group(1)
+  if re.fullmatch(r'[A-Za-z0-9._\-]{20,}', text):
+    return text, None
+  return None, None
+
+
+def login_system_browser(parent_window, vorteco):
+  """
+  Log in with the user's own web browser. Works on every platform and with
+  two-step verification, and PersonFS never sees the password: the user
+  signs in on familysearch.org and pastes back what the redirect page shows.
+  """
+  import webbrowser
+  auth_url = ('https://ident.familysearch.org/cis-web/oauth2/v3/authorization'
+              '?response_type=code'
+              '&scope=openid%20profile%20email%20qualifies_for_affiliate_account%20country'
+              '&client_id=' + appKey + '&redirect_uri=' + redirect)
+  if tree._FsSeanco.username:
+    auth_url += '&username=' + tree._FsSeanco.username
+
+  dialog = Gtk.Dialog(title=_("FamilySearch: sign in with your browser"),
+                      transient_for=parent_window, modal=True)
+  dialog.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
+  dialog.add_button(_("_Connect"), Gtk.ResponseType.OK)
+  dialog.set_default_size(620, 380)
+  box = dialog.get_content_area()
+  box.set_spacing(8)
+  box.set_border_width(10)
+  help_label = Gtk.Label(label=_(
+      "1. Click \"Open FamilySearch\" and sign in in your browser "
+      "(two-step verification included).\n"
+      "2. You will land on a page titled \"FamilySearch Authenticator\". "
+      "Copy the whole block under \"User Info (JWT)\".\n"
+      "3. Paste it below and click \"Connect\"."))
+  help_label.set_line_wrap(True)
+  help_label.set_xalign(0)
+  box.pack_start(help_label, False, False, 0)
+  open_button = Gtk.Button(label=_("Open FamilySearch"))
+  open_button.connect('clicked', lambda _button: webbrowser.open(auth_url))
+  box.pack_start(open_button, False, False, 0)
+  text_view = Gtk.TextView()
+  text_view.set_wrap_mode(Gtk.WrapMode.CHAR)
+  scrolled = Gtk.ScrolledWindow()
+  scrolled.set_vexpand(True)
+  scrolled.add(text_view)
+  box.pack_start(scrolled, True, True, 0)
+  dialog.show_all()
+  webbrowser.open(auth_url)
+
+  while True:
+    response = dialog.run()
+    if response != Gtk.ResponseType.OK:
+      dialog.destroy()
+      return False
+    buf = text_view.get_buffer()
+    token, code = _token_from_pasted_text(
+        buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False))
+    if code:
+      ok = get_token(code, vorteco)
+    elif token:
+      tree._FsSeanco.access_token = token
+      tree._FsSeanco.fid = None
+      try:
+        tree._FsSeanco.set_current()   # validates the token
+      except Exception as error:       # 401 answers are not JSON user data
+        print("FamilySearch: token rejected (%s)" % type(error).__name__)
+      ok = bool(tree._FsSeanco.fid)
+      if ok:
+        tree._FsSeanco.logged = True
+        tree._FsSeanco.stato = gedcomx_v1.fs_session.STATO_KONEKTITA
+        print("FamilySearch: connected with the system browser")
+    else:
+      ok = False
+    if ok:
+      dialog.destroy()
+      return True
+    WarningDialog(_("FamilySearch did not accept what was pasted. "
+                    "Sign in again and copy the whole block."), parent=dialog)
+
+
 class PersonFS(Gramplet):
   """
   " Interfaco kun familySearch
@@ -244,7 +350,9 @@ class PersonFS(Gramplet):
 
 
   def aki_sesio(vokanto,vorteco=5):
-    if not tree._FsSeanco:
+    # also retry when a previous attempt left a session that is not logged in
+    if not tree._FsSeanco or not tree._FsSeanco.logged:
+      tree._FsSeanco = None
       if PersonFS.fs_sn == '' :
         import locale, os
         gtk = Gtk.Builder()
@@ -304,20 +412,26 @@ class PersonFS(Gramplet):
           tree._FsSeanco = gedcomx_v1.FsSession(PersonFS.fs_sn, PersonFS.fs_pasvorto, True, False, 2, PersonFS.lingvo)
         else :
           tree._FsSeanco = gedcomx_v1.FsSession(PersonFS.fs_sn, PersonFS.fs_pasvorto, False, False, 2, PersonFS.lingvo)
-        if PersonFS.fs_client_id != '':
-          tree._FsSeanco.client_id=PersonFS.fs_client_id
-          tree._FsSeanco.login_password()
-        else :
-          #tree._FsSeanco.login()
-          if not tree._FsSeanco.logged :
-            tree._FsSeanco.login_openid('a02j000000KTRjpAAH','https://misbach.github.io/fs-auth/index_raw.html')
-          #if not tree._FsSeanco.logged :
-          #  login_browser(vorteco)
-          if not tree._FsSeanco.logged :
-            login_selenium(vorteco)
-          if not tree._FsSeanco.logged :
-            login_browser(vorteco)
-      print(" langage session FS = "+tree._FsSeanco.lingvo);
+      if not tree._FsSeanco:
+        # preferences dialog cancelled
+        return None
+      # same login chain whether or not the preferences dialog was shown
+      if PersonFS.fs_client_id != '':
+        tree._FsSeanco.client_id=PersonFS.fs_client_id
+        tree._FsSeanco.login_password()
+      else :
+        if not tree._FsSeanco.logged and PersonFS.fs_pasvorto :
+          tree._FsSeanco.login_openid(appKey, redirect)
+        if not tree._FsSeanco.logged :
+          login_selenium(vorteco)
+        if not tree._FsSeanco.logged :
+          login_browser(vorteco)
+        # last resort, and the only one that works with two-step
+        # verification or without a stored password: the user's own browser
+        if not tree._FsSeanco.logged :
+          window = vokanto.uistate.window if getattr(vokanto, 'uistate', None) else None
+          login_system_browser(window, vorteco)
+      print(" langage session FS = "+str(tree._FsSeanco.lingvo));
       if tree._FsSeanco.stato == gedcomx_v1.fs_session.STATO_PASVORTA_ERARO :
          WarningDialog(_('Pasvorta erraro. La funkcioj de FamilySearch ne estos disponeblaj.'))
       elif not tree._FsSeanco.logged :
