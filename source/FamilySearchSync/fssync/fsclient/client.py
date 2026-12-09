@@ -2,6 +2,8 @@
 # FamilySearch Sync - Copyright © 2026 Antonio Arias - GPL-3.0-or-later
 #
 """ high-level reads: one call per person, the result in the neutral model """
+import email.utils
+
 from .errors import FsError, NotCaptured, SessionExpired
 from . import parse
 
@@ -44,6 +46,7 @@ class FsClient:
                             duplicates=duplicates, record_hints=record_hints)
     if current != fsid:
       view.forwarded_from = fsid
+    view.last_modified = last_modified(response)
     return view
 
   def _optional(self, name, fsid):
@@ -54,3 +57,14 @@ class FsClient:
       raise
     except FsError:            # NotCaptured included
       return None
+
+
+def last_modified(response):
+  """ Last-Modified header of a response as Unix seconds, or None """
+  for key, value in (response.headers or {}).items():
+    if key.lower() == 'last-modified' and value:
+      try:
+        return int(email.utils.parsedate_to_datetime(value).timestamp())
+      except (TypeError, ValueError):
+        return None
+  return None

@@ -175,6 +175,7 @@ class PersonView:
   has_duplicates: Optional[bool] = None
   has_record_hints: Optional[bool] = None
   forwarded_from: Optional[str] = None   # old id when FamilySearch merged the person
+  last_modified: Optional[int] = None    # FamilySearch Last-Modified, Unix seconds
 
   @property
   def name(self):

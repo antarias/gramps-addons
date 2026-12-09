@@ -58,9 +58,14 @@ other addons in Gramps' `sys.path` (PersonFS used flat names like `tree`).
 3. **Gramps adapter** (`gramps_adapter/`). `reader.py` turns a Gramps person
    and its families into a `PersonView` (surnames kept separate, `_FSFTID`
    attribute = FamilySearch id, event types mapped to GEDCOM X types with the
-   table taken from PersonFS `fs_constants.py`). Phase 3 adds `writer.py`:
-   small transactions that only add or change the field asked for and never
-   drop data (no whole-name copies).
+   table taken from PersonFS `fs_constants.py`). `writer.py` makes small
+   writes, each in the caller's transaction or its own: link/unlink
+   (`_FSFTID`), status tags (old Esperanto names renamed), and data copied
+   from FamilySearch, which is always added (alternate names, new events);
+   an existing date or place is replaced only on request and then kept in a
+   note on the event. Tag and link changes keep the person's "last changed"
+   time. `status.py` reads and writes the PersonFS table `personfs_stato`
+   unchanged.
 4. **Comparison engine** (`compare/`). Pure functions:
    `compare(gramps_view, fs_view) -> list[Difference]` and
    `tags_for(differences, ...) -> set[str]`. A `Difference` has section,
@@ -121,7 +126,8 @@ strings, global state.
 2. `compare/` + `gramps_adapter/reader.py`; run over the capture and the test
    tree and explain every difference with the PersonFS tags
    (`dev/compare_report.py`).
-3. Gramps writer: link/unlink, tags, `personfs_stato`, copy single fields.
+3. Gramps writer: link/unlink, tags, `personfs_stato`, copy single fields
+   (done; `compare.tags.change_tags` keeps the PersonFS change tags).
 4. Compare and Auto-link tools on the services, non-blocking, with progress
    and cancel.
 5. Gramplet: side-by-side view, sign-in, copy actions; Import.

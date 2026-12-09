@@ -65,6 +65,33 @@ def tags_for(differences, has_duplicates=None, has_record_hints=None):
   return result
 
 
+def change_tags(status, identical, gramps_changed, fs_changed, now):
+  """
+  update a status (gramps_adapter.status.Status or anything with the same
+  fields) after a comparison, as PersonFS did, and return the change tags:
+  {'FS_Gramps': …, 'FS_FS': …} with True / False / None (unknown, keep).
+
+  status.matched is the time of the last comparison in which the person
+  matched FamilySearch. A person that matches now gets matched = now. The
+  change tags say whether Gramps (gramps_changed) or FamilySearch
+  (fs_changed, None if unknown) changed the person after that time.
+  """
+  status.compared = now
+  if identical and (not status.matched
+                    or (gramps_changed or 0) > status.matched
+                    or (fs_changed or 0) > status.matched):
+    status.matched = now
+  in_gramps = bool(status.matched and (gramps_changed or 0) > status.matched)
+  if fs_changed is None:
+    in_fs = None
+  else:
+    in_fs = bool(status.matched and fs_changed > status.matched)
+  status.gramps_modified = gramps_changed
+  if fs_changed is not None:
+    status.fs_modified = fs_changed
+  return {'FS_Gramps': in_gramps, 'FS_FS': in_fs}
+
+
 def apply(current, computed):
   """ the set of tag keys after applying tags_for() to the current keys """
   keys = set(current)
