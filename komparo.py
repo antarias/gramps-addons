@@ -53,6 +53,32 @@ import fs_db
 import tree
 import utila
 from fs_constants import GEDCOMX_GRAMPS_FAKTOJ,GRAMPS_GEDCOMX_FAKTOJ
+import matching
+
+
+def _full_surname(name):
+  """ all the surnames of a Gramps name, with their prefixes ("de Torres Blanco") """
+  parts = []
+  for surname in name.get_surname_list():
+    if surname.get_surname():
+      parts.extend(p for p in (surname.get_prefix(), surname.get_surname()) if p)
+  return ' '.join(parts)
+
+
+def _gramps_year(event):
+  """ year of a Gramps event, or None """
+  date = event.get_date_object() if event else None
+  return (date.get_year() or None) if date else None
+
+
+def _fs_year(fact):
+  """ year of a FamilySearch fact (first date of a range), or None """
+  formal = fact.date.formal if fact and fact.date else None
+  if formal:
+    for date in (formal.unuaDato, formal.finalaDato):
+      if date and date.jaro:
+        return int(date.jaro)
+  return None
 
 #from objbrowser import browse ;browse(locals())
 #import pdb; pdb.set_trace()
@@ -326,8 +352,12 @@ def FaktoKomp(db, person, fsPerso, grEvent , fsFact ) :
     koloro = "yellow"
   if grFaktoDato == '' and fsFaktoDato != '':
     koloro = "yellow3"
-  if koloro != "green" and ( grEvent == EventType.BIRTH or grEvent == EventType.DEATH ) :
-    koloro = "red"
+  if grFaktoDato != '' and fsFaktoDato != '':
+    # both sides have a date: compare the years (places are written too
+    # differently in Gramps and FamilySearch to be compared as text).
+    # Data present on one side only is not a disagreement: it stays
+    # orange/yellow and no longer turns red for births and deaths.
+    koloro = matching.year_colour(_gramps_year(grFakto), _fs_year(fsFakto)) or koloro
   return ( koloro , titolo
         , grFaktoDato , grFaktoLoko
         , fsFaktoDato , fsFaktoLoko , ''
@@ -337,12 +367,14 @@ def FaktoKomp(db, person, fsPerso, grEvent , fsFact ) :
 def NomojKomp(grPersono, fsPerso ) :
     grNomo = grPersono.primary_name
     fsNomo = fsPerso.akPrefNomo()
-    koloro = "red"
-    if (grNomo.get_surname() == fsNomo.akSurname()) and (grNomo.first_name == fsNomo.akGiven()) :
-      koloro = "green"
+    # compare all the surnames (Iberian names have two) and tolerate
+    # spelling variants and abbreviations: see matching.name_colour
+    grFullSurname = _full_surname(grNomo)
+    koloro = matching.name_colour(grNomo.first_name, grFullSurname,
+                                  fsNomo.akGiven(), fsNomo.akSurname())
     res = list()
     res.append ( ( koloro , _trans.gettext('Name')
-        , '', grNomo.get_surname() + ', ' + grNomo.first_name 
+        , '', grFullSurname + ', ' + grNomo.first_name
         , '', fsNomo.akSurname() +  ', ' + fsNomo.akGiven() , ''
         , False, 'nomo1', str(grNomo), fsNomo.id, grNomo.get_surname(), grNomo.first_name
         ))
@@ -1019,36 +1051,36 @@ def kompariFsGr(fsPersono,grPersono,db,model=None,dupdok=False):
   if fsPersono.id :
     dbPersono.fsid = fsPersono.id
   FS_Familio=FS_Esenco=FS_Nomo=FS_Fakto=FS_Gepatro=FS_Dup=FS_Dok=False
-  tag_fs_dok = db.get_tag_from_name('FS_Dok')
+  tag_fs_dok = db.get_tag_from_name(fs_db.tag_name('FS_Dok'))
   if tag_fs_dok and tag_fs_dok.handle in grPersono.tag_list:
     FS_Dok = True
-  tag_fs_dup = db.get_tag_from_name('FS_Dup')
+  tag_fs_dup = db.get_tag_from_name(fs_db.tag_name('FS_Dup'))
   if tag_fs_dup and tag_fs_dup.handle in grPersono.tag_list:
     FS_Dup = True
   # Komparo de esenca eroj
   listres=list()
   res = SeksoKomp(grPersono, fsPersono)
   if res: listres.append(res)
-  if res and res[0] != "green" : FS_Esenco = True
+  if res and res[0] == "red" : FS_Esenco = True
   resNomoj = NomojKomp(grPersono, fsPersono)
   if resNomoj :
-    if resNomoj[0][0] != "green" : FS_Esenco = True
+    if resNomoj[0][0] == "red" : FS_Esenco = True
     listres.append(resNomoj.pop(0))
   res = FaktoKomp(db, grPersono, fsPersono, EventType.BIRTH , "http://gedcomx.org/Birth") 
   if res: listres.append(res)
-  if res and res[0] != "green" : FS_Esenco = True
+  if res and res[0] == "red" : FS_Esenco = True
   res = FaktoKomp(db, grPersono, fsPersono, EventType.BAPTISM , "http://gedcomx.org/Baptism")
   if res: listres.append(res)
-  if res and res[0] != "green" : FS_Esenco = True
+  if res and res[0] == "red" : FS_Esenco = True
   res = FaktoKomp(db, grPersono, fsPersono, EventType.CHRISTEN , "http://gedcomx.org/Christening")
   if res: listres.append(res)
-  if res and res[0] != "green" : FS_Esenco = True
+  if res and res[0] == "red" : FS_Esenco = True
   res = FaktoKomp(db, grPersono, fsPersono, EventType.DEATH , "http://gedcomx.org/Death") 
   if res: listres.append(res)
-  if res and res[0] != "green" : FS_Esenco = True
+  if res and res[0] == "red" : FS_Esenco = True
   res = FaktoKomp(db, grPersono, fsPersono, EventType.BURIAL , "http://gedcomx.org/Burial")
   if res: listres.append(res)
-  if res and res[0] != "green" : FS_Esenco = True
+  if res and res[0] == "red" : FS_Esenco = True
 
   if not PersonFS.PersonFS.fs_Tree:
     colFS = _('Ne konektita al FamilySearch')
@@ -1192,7 +1224,7 @@ def kompariFsGr(fsPersono,grPersono,db,model=None,dupdok=False):
    for t in fs_db.stato_tags:
      val = locals().get(t[0])
      if val == None : continue
-     tag_fs = db.get_tag_from_name(t[0])
+     tag_fs = fs_db.get_tag(db, t[0])
      if val : ret.append(t[0])
      if not val and tag_fs.handle in grPersono.tag_list:
        grPersono.remove_tag(tag_fs.handle)

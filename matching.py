@@ -91,6 +91,8 @@ def _phonetic_key(word):
   word = re.sub(r'([^cs])h', r'\1', word)
   word = word.replace('v', 'b').replace('y', 'i').replace('z', 'c')
   word = word.replace('ç', 'c').replace('w', 'u')
+  # old spelling drops the silent u: Migel = Miguel, Gerra = Guerra
+  word = re.sub(r'gu([ei])', r'g\1', word)
   word = re.sub(r'g([ei])', r'j\1', word)
   word = re.sub(r'(.)\1+', r'\1', word)
   return word
@@ -229,3 +231,55 @@ def compare(gramps_person, fs_person):
     score = min(score, MEDIUM_THRESHOLD - 10)
   result.score = int(round(score))
   return result
+
+
+#------------------------------------------------------------------------
+# colours for the "FamilySearch: Compare" tool and the gramplet
+#------------------------------------------------------------------------
+
+# a difference shown in "red" is a real disagreement and tags the person;
+# "yellow" is the same data written differently (spelling, abbreviation,
+# a second given name or surname missing on one side) and does not
+GREEN, YELLOW, RED = 'green', 'yellow', 'red'
+SIMILAR_NAME = 0.8      # name_similarity from which two names are the same
+CLOSE_YEARS = 2         # years apart still considered the same date
+
+
+def _normalise(text):
+  return ' '.join((text or '').split()).casefold()
+
+
+def name_colour(gramps_given, gramps_surname, fs_given, fs_surname):
+  """
+  colour of the comparison of a Gramps name with a FamilySearch name:
+  GREEN identical, YELLOW written differently, RED different names.
+  """
+  if (_normalise(gramps_given) == _normalise(fs_given)
+      and _normalise(gramps_surname) == _normalise(fs_surname)):
+    return GREEN
+  similarities = [s for s in (name_similarity(gramps_given, fs_given, True),
+                              name_similarity(gramps_surname, fs_surname))
+                  if s is not None]
+  if similarities and min(similarities) >= SIMILAR_NAME:
+    return YELLOW
+  if not similarities:
+    # each side has a different half of the name: nothing to contradict
+    return YELLOW
+  return RED
+
+
+def year_colour(gramps_year, fs_year):
+  """
+  colour of the comparison of two years (None when unknown): GREEN equal,
+  YELLOW close or known on one side only, RED far apart, None if both unknown.
+  """
+  if not gramps_year and not fs_year:
+    return None
+  if not gramps_year or not fs_year:
+    return YELLOW
+  gap = abs(gramps_year - fs_year)
+  if gap == 0:
+    return GREEN
+  if gap <= CLOSE_YEARS:
+    return YELLOW
+  return RED

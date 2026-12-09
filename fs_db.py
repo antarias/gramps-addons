@@ -57,6 +57,31 @@ stato_tags = (
 ('FS_FS', 'yellow'),
 )
 
+# The keys above are used in the code; this is the name of each tag as the
+# user sees it in Gramps. Tags created by older versions with the key as
+# name are renamed by create_tags, keeping them on the persons.
+TAG_NAMES = {
+  'FS_Identa': 'FS_Same',
+  'FS_Konf': 'FS_Confirmed',
+  'FS_Esenco': 'FS_Essentials',
+  'FS_Nomo': 'FS_Names',
+  'FS_Gepatro': 'FS_Parents',
+  'FS_Familio': 'FS_Family',
+  'FS_Fakto': 'FS_Facts',
+  'FS_Dup': 'FS_Duplicates',
+  'FS_Dok': 'FS_Records',
+  'FS_Gramps': 'FS_ChangedInGramps',
+  'FS_FS': 'FS_ChangedInFS',
+}
+
+def tag_name(key):
+  """ name in Gramps of the status tag with this key """
+  return TAG_NAMES.get(key, key)
+
+def get_tag(db, key):
+  """ status tag with this key, or None """
+  return db.get_tag_from_name(tag_name(key))
+
 def create_tags(db):
   if db.transaction :
     intr = True
@@ -65,11 +90,17 @@ def create_tags(db):
     intr = False
     txn = None
   for t in stato_tags:
-    if not db.get_tag_from_name(t[0]):
+    if not db.get_tag_from_name(tag_name(t[0])):
       if txn is None :
-        txn = DbTxn(_("FamilySearch : krei etikadojn"), db) 
+        txn = DbTxn(_("FamilySearch : krei etikadojn"), db)
+      tag = db.get_tag_from_name(t[0])
+      if tag :
+        # tag from an older version: rename it, the persons keep it
+        tag.set_name(tag_name(t[0]))
+        db.commit_tag(tag, txn)
+        continue
       tag = Tag()
-      tag.set_name(t[0])
+      tag.set_name(tag_name(t[0]))
       tag.set_color(t[1])
       db.add_tag(tag, txn)
       db.commit_tag(tag, txn)

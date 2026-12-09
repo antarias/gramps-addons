@@ -1317,7 +1317,7 @@ class PersonFS(Gramplet):
   def ButBaskKonf_toggled(self, dummy):
    with DbTxn(_("FamilySearch etikedoj"), self.dbstate.db) as txn:
     val = self.top.get_object("ButBaskKonf").get_active()
-    tag_fs = self.dbstate.db.get_tag_from_name('FS_Konf')
+    tag_fs = self.dbstate.db.get_tag_from_name(fs_db.tag_name('FS_Konf'))
     active_handle = self.get_active('Person')
     grPersono = self.dbstate.db.get_person_from_handle(active_handle)
     if not val and tag_fs.handle in grPersono.tag_list:
@@ -1844,7 +1844,7 @@ class PersonFS(Gramplet):
       fs_db.create_tags(self.dbstate.db)
     self.FSID = None
     grPersono = self.dbstate.db.get_person_from_handle(person_handle)
-    tag_fs = self.dbstate.db.get_tag_from_name('FS_Konf')
+    tag_fs = self.dbstate.db.get_tag_from_name(fs_db.tag_name('FS_Konf'))
     if tag_fs and tag_fs.handle in grPersono.tag_list :
       self.top.get_object("ButBaskKonf").set_active(True)
     else :

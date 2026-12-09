@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-from matching import PersonSummary as P, compare, name_similarity  # noqa: E402
+from matching import PersonSummary as P, compare, name_similarity, name_colour, year_colour  # noqa: E402
 
 
 class TestNameSimilarity(unittest.TestCase):
@@ -77,6 +77,29 @@ class TestCompare(unittest.TestCase):
     r = compare(P('Manuel', 'Olmedo Pérez', 'M', 1697),
                 P('Manuel', 'Olmedo Pérez', 'M', 1734))
     self.assertLess(r.score, 60, r)
+
+
+class TestCompareColours(unittest.TestCase):
+
+  def test_identical_name(self):
+    self.assertEqual(name_colour('Antonio', 'Arias Giralda', 'Antonio', 'Arias Giralda'), 'green')
+
+  def test_name_written_differently(self):
+    # second surname missing, old spelling, abbreviation
+    self.assertEqual(name_colour('Antonio', 'Arias', 'Antonio', 'Arias Giralda'), 'yellow')
+    self.assertEqual(name_colour('Catalina', 'Hidalgo Miguel', 'Catalina', 'Ydalgo Migel'), 'yellow')
+    self.assertEqual(name_colour('Mª del Pilar', 'Gómez', 'María del Pilar', 'Gómez'), 'yellow')
+
+  def test_different_names(self):
+    self.assertEqual(name_colour('Manuel', 'Torres', 'Andrés', 'De Torres Blanco'), 'red')
+    self.assertEqual(name_colour('Ana', 'Blanco', 'Manuela', 'Cabello Fernández'), 'red')
+
+  def test_years(self):
+    self.assertIsNone(year_colour(None, None))
+    self.assertEqual(year_colour(1800, 1800), 'green')
+    self.assertEqual(year_colour(1800, 1802), 'yellow')
+    self.assertEqual(year_colour(1800, None), 'yellow')
+    self.assertEqual(year_colour(1800, 1810), 'red')
 
 
 if __name__ == '__main__':
