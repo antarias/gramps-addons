@@ -17,6 +17,7 @@ families and spouse families, each with Relative summaries. Nothing is
 looked up in a global index.
 """
 import re
+from urllib.parse import unquote_plus
 from dataclasses import dataclass, field
 from typing import List, Optional
 
@@ -30,6 +31,29 @@ DEATH = 'http://gedcomx.org/Death'
 BURIAL = 'http://gedcomx.org/Burial'
 MARRIAGE = 'http://gedcomx.org/Marriage'
 VITAL_TYPES = (BIRTH, BAPTISM, CHRISTENING, DEATH, BURIAL)
+
+# custom FamilySearch types ('data:,…') that mean a standard type
+CUSTOM_FACT_TYPES = {
+  'baptism': BAPTISM, 'bautismo': BAPTISM,
+  'christening': CHRISTENING,
+  'birth': BIRTH, 'death': DEATH, 'burial': BURIAL,
+  'marriage': MARRIAGE, 'marr': MARRIAGE, 'matrimonio': MARRIAGE,
+  'profession': 'http://gedcomx.org/Occupation',
+  'occupation': 'http://gedcomx.org/Occupation',
+  'residence': 'http://gedcomx.org/Residence',
+  'census': 'http://gedcomx.org/Census',
+}
+
+
+def fact_type(raw):
+  """ canonical type: standard URIs as they are, known custom types mapped """
+  raw = raw or ''
+  if raw.startswith('data:,'):
+    label = unquote_plus(raw[6:]).strip()
+    if label.startswith('http://gedcomx.org/'):
+      return label
+    return CUSTOM_FACT_TYPES.get(label.casefold(), 'data:,' + label)
+  return raw
 
 
 @dataclass
@@ -75,7 +99,6 @@ class Fact:
   @property
   def label(self):
     """ short human name of the type ('Birth', 'Municipal Census') """
-    from urllib.parse import unquote_plus
     if self.type.startswith('data:,'):
       return unquote_plus(self.type[6:])
     return self.type.rstrip('/').rsplit('/', 1)[-1]

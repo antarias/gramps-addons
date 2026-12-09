@@ -11,7 +11,6 @@ are ignored here, so the result never depends on what else was downloaded or
 in which order.
 """
 import re
-from urllib.parse import unquote_plus
 
 from .. import model
 from ..model import (Date, Fact, Name, Relative, ParentFamily, SpouseFamily,
@@ -21,28 +20,7 @@ GENDERS = {'http://gedcomx.org/Male': MALE, 'http://gedcomx.org/Female': FEMALE}
 COUPLE = 'http://gedcomx.org/Couple'
 PARENT_CHILD = 'http://gedcomx.org/ParentChild'
 
-# custom FamilySearch types ('data:,…') that mean a standard type
-CUSTOM_FACT_TYPES = {
-  'baptism': model.BAPTISM, 'bautismo': model.BAPTISM,
-  'christening': model.CHRISTENING,
-  'birth': model.BIRTH, 'death': model.DEATH, 'burial': model.BURIAL,
-  'marriage': model.MARRIAGE, 'marr': model.MARRIAGE, 'matrimonio': model.MARRIAGE,
-  'profession': 'http://gedcomx.org/Occupation',
-  'occupation': 'http://gedcomx.org/Occupation',
-  'residence': 'http://gedcomx.org/Residence',
-  'census': 'http://gedcomx.org/Census',
-}
-
-
-def fact_type(raw):
-  """ canonical type: standard URIs as they are, known custom types mapped """
-  raw = raw or ''
-  if raw.startswith('data:,'):
-    label = unquote_plus(raw[6:]).strip()
-    if label.startswith('http://gedcomx.org/'):
-      return label
-    return CUSTOM_FACT_TYPES.get(label.casefold(), 'data:,' + label)
-  return raw
+fact_type = model.fact_type
 
 
 def _ref_id(ref):
