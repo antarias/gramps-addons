@@ -1,0 +1,136 @@
+# FamilySearch Sync: architecture
+
+FamilySearch Sync is a Gramps 6 addon that compares, links and imports
+between a Gramps family tree and the FamilySearch Family Tree. It replaces
+PersonFS (Jean Michault's addon, forked in `source/PersonFS`), whose code it
+reuses where that code is sound. GPL v3; credit to Jean Michault.
+
+## Why a rewrite
+
+The bugs fixed in PersonFS 2.1.x came from its structure, not from single
+lines:
+
+- **Global mutable state**: `tree._FsSeanco`, `PersonFS.fs_Tree` and the
+  `gedcomx_v1` class-level indexes. A relationship was linked to a person
+  only if that person had already been downloaded, so the result of a
+  comparison depended on download order (false `FS_Family`/`FS_Parents`).
+- **One function did everything**: download, comparison, GTK rows and tag
+  writing in `kompariFsGr`, with the tags read back through `locals()`.
+- **Network on the GTK thread**: Gramps freezes during every request.
+- **pip at runtime** (`instdep`): unreliable in Gramps AIO on Windows.
+- Esperanto identifiers, no tests, name copies that lose data.
+
+## Layers
+
+Each layer only imports the ones above it in this list.
+
+| # | Layer | Package | Depends on | Gramps? |
+|---|---|---|---|---|
+| 1 | FamilySearch client | `fssync/fsclient/` | stdlib | no |
+| 2 | Neutral model | `fssync/model.py` | stdlib | no |
+| 3 | Gramps adapter | `fssync/gramps_adapter/` | 2, Gramps | yes |
+| 4 | Comparison engine | `fssync/compare/` | 2, `matching.py` | no |
+| 5 | Services | `fssync/services/` | 1–4 | yes (via 3) |
+| 6 | UI (gramplet, tools) | top level `*.py`, `*.gpr.py` | 5 | yes |
+
+Everything lives in one package, `fssync`, so module names cannot clash with
+other addons in Gramps' `sys.path` (PersonFS used flat names like `tree`).
+
+1. **FamilySearch client** (`fsclient/`). `urllib` + `json` only, no
+   `requests`, no `gedcomx_v1`. A `Session` object (bearer token, timeout,
+   retries) is passed explicitly; there are no globals. It handles
+   `429 Retry-After`, retries on 5xx/network errors, `301` +
+   `X-Entity-Forwarded-Id` (merged persons: the new id is reported to the
+   caller), `401` → `SessionExpired`, `410` → `PersonDeleted`. Redirects are
+   followed by hand and only to FamilySearch hosts, so the token never goes
+   elsewhere. Responses come from a **source**: `NetworkSource(session)` or
+   `CaptureSource(folder)` (files saved by `dev/fs_capture.py`), so tests and
+   offline work never touch the network. `parse.py` turns the JSON into the
+   neutral model. The token is never logged or printed.
+2. **Neutral model** (`model.py`). Plain dataclasses shared by both sides:
+   `PersonView` (id, gender, living, names with given name and a list of
+   surnames, facts with date/place/value, parent families, spouse families
+   with their facts and children, duplicate/record hints) and `Relative`
+   (a short summary of a relative: id, name, years). **Relatives are
+   explicit per person**: a person's parents are read from the
+   child-and-parents relationships *where that person is the child*, in the
+   responses for that person. Nothing depends on what was downloaded before.
+3. **Gramps adapter** (`gramps_adapter/`). `reader.py` turns a Gramps person
+   and its families into a `PersonView` (surnames kept separate, `_FSFTID`
+   attribute = FamilySearch id, event types mapped to GEDCOM X types with the
+   table taken from PersonFS `fs_constants.py`). Phase 3 adds `writer.py`:
+   small transactions that only add or change the field asked for and never
+   drop data (no whole-name copies).
+4. **Comparison engine** (`compare/`). Pure functions:
+   `compare(gramps_view, fs_view) -> list[Difference]` and
+   `tags_for(differences, ...) -> set[str]`. A `Difference` has section,
+   field, Gramps value, FamilySearch value, colour and kind. Name and year
+   similarity come from PersonFS `matching.py` (copied unchanged with its
+   tests).
+5. **Services** (phases 4–5). Compare, Auto-link and Import as plain classes
+   that take a source, the database, a per-run cache, a progress callback and
+   a cancel flag. They decide what to download, call the engine and write
+   through the adapter.
+6. **UI** (phases 4–5). The gramplet and the tools only render `Difference`s
+   and options. Network work runs in a worker thread; results come back to
+   GTK with `GLib.idle_add`. A progress bar and a cancel button are always
+   available.
+
+## Colours and tags
+
+Kept from PersonFS (see its README):
+
+| Colour | Meaning |
+|---|---|
+| green | same on both sides |
+| yellow | written differently, or only in Gramps (or a relative not linked yet) |
+| dark yellow | only in FamilySearch |
+| orange | on both sides but different (a relative linked to a person FamilySearch does not show in that role) |
+| red | contradiction in essential data (name, sex, years of birth/christening/death/burial more than 2 apart) |
+
+Only red and orange set a tag. Section → tag: essentials → `FS_Essentials`,
+other names → `FS_Names`, parents → `FS_Parents`, spouses/children/family
+events → `FS_Family`, other events → `FS_Facts`. No tag → `FS_Same`.
+`FS_Duplicates` and `FS_Records` come from the FamilySearch hints; when a
+hint could not be read, the current tag is kept. A Gramps parent is accepted
+if it is *any* FamilySearch parent of the person; spouses and children are
+compared against *all* the person's FamilySearch relationships.
+
+## Kept from PersonFS
+
+- `matching.py` (name/year similarity, Iberian spelling variants, tests).
+- Auto-link logic (`autolink.py`), ported in phase 4.
+- The `personfs_stato` table and the tag names (`fs_db.TAG_NAMES`): read and
+  kept, so existing trees keep their history; Esperanto tag names are renamed.
+- Sign-in with the system browser: the user signs in on FamilySearch and
+  pastes the "User Info (JWT)" block; its `sessionId` is the bearer token.
+  App key `a02j000000KTRjpAAH`, redirect
+  `https://misbach.github.io/fs-auth/index_raw.html`.
+- The fact type mapping of `fs_constants.py`.
+
+## Dropped
+
+`gedcomx_v1`, `instdep` (pip at runtime), `requests`, Selenium /
+`minibrowser` / `getcode`, password sign-in, Esperanto identifiers and
+strings, global state.
+
+## Phases
+
+0. This document.
+1. `fsclient/` + `model.py`, with tests on anonymised fixtures.
+2. `compare/` + `gramps_adapter/reader.py`; run over the capture and the test
+   tree and explain every difference with the PersonFS tags
+   (`dev/compare_report.py`).
+3. Gramps writer: link/unlink, tags, `personfs_stato`, copy single fields.
+4. Compare and Auto-link tools on the services, non-blocking, with progress
+   and cancel.
+5. Gramplet: side-by-side view, sign-in, copy actions; Import.
+6. Retire PersonFS (migration note), release 1.0.
+
+## Tests
+
+`python -m unittest discover tests` from `source/FamilySearchSync`. Fixtures
+in `tests/fixtures/` are built from the capture with names, ids and places
+replaced (`dev/make_fixtures.py`); the raw capture is personal data and is
+never committed. Tests of the Gramps adapter are skipped when Gramps cannot
+be imported.
