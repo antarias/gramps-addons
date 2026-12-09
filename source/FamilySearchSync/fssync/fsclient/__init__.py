@@ -6,7 +6,7 @@ FamilySearch client: pure standard library (urllib, json), no globals.
 
   session = Session(token)
   client = FsClient(NetworkSource(session))     # or FsClient(CaptureSource(folder))
-  view = client.person_view('L8P5-F5N')
+  view = client.person_view('XXXX-123')
 """
 from .errors import (FsError, SessionExpired, PersonNotFound, PersonDeleted,
                      NotCaptured)

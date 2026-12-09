@@ -115,7 +115,7 @@ class Name:
 
   @property
   def surname(self):
-    """ all the surnames as one string ('Gómez Berrocal') """
+    """ all the surnames as one string ('García López') """
     return ' '.join(s for s in self.surnames if s)
 
   def __str__(self):
