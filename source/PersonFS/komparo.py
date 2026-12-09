@@ -241,7 +241,8 @@ class FSKomparo(PluginWindows.ToolManagedWindowBatch):
       print("traitement "+grPersono.gramps_id+' '+fsid)
       if fsid in PersonFS.PersonFS.fs_Tree._persons:
         fsPersono = PersonFS.PersonFS.fs_Tree._persons.get(fsid)
-        kompariFsGr(fsPersono,grPersono,self.db,dupdok=True)
+        kompariFsGr(fsPersono,grPersono,self.db,dupdok=True,
+                    skip_unchanged=not devigi)
       else:
         print (' kompari_paro_p2 : '+_('FS ID %s ne trovita') % (fsid))
     cnt=0
@@ -474,6 +475,46 @@ def fsperso_datoj (db, fsPerso) :
     res = res + '....'
   return res
 
+def _fs_parent_ids(fsPersono):
+  """
+  FamilySearch parents of fsPersono: (all ids, father ids, mother ids).
+  The library links a relationship to a person only if the person was
+  already downloaded, so the global relationship indexes and the display
+  properties of the person are read as well.
+  """
+  fsid = fsPersono.id
+  ids, fathers, mothers = set(), [], []
+  cps = set(fsPersono._gepatrojCP)
+  for cp in list(gedcomx_v1.ChildAndParentsRelationship._indekso.values()):
+    if cp.child and cp.child.resourceId == fsid :
+      cps.add(cp)
+  for cp in cps :
+    if cp.parent1 and cp.parent1.resourceId :
+      ids.add(cp.parent1.resourceId)
+      fathers.append(cp.parent1.resourceId)
+    if cp.parent2 and cp.parent2.resourceId :
+      ids.add(cp.parent2.resourceId)
+      mothers.append(cp.parent2.resourceId)
+  rels = set(fsPersono._gepatroj)
+  for rel in list(gedcomx_v1.Relationship._indekso.values()):
+    if (rel.type == 'http://gedcomx.org/ParentChild'
+        and rel.person2 and rel.person2.resourceId == fsid) :
+      rels.add(rel)
+  for rel in rels :
+    for ref in (rel.person1, rel.person2) :
+      if ref and ref.resourceId and ref.resourceId != fsid :
+        ids.add(ref.resourceId)
+  if fsPersono.display :
+    for f in fsPersono.display.familiesAsChild or () :
+      if f.parent1 and f.parent1.resourceId :
+        ids.add(f.parent1.resourceId)
+      if f.parent2 and f.parent2.resourceId :
+        ids.add(f.parent2.resourceId)
+  ids.discard(fsid)
+  ids.discard('')
+  return ids, fathers, mothers
+
+
 def aldGepKomp(db, grPersono, fsPersono ) :
   """
   " aldonas gepatran komparon
@@ -497,49 +538,46 @@ def aldGepKomp(db, grPersono, fsPersono ) :
       mother = db.get_person_from_handle(mother_handle)
       mother_name = name_displayer.display(mother)
 
-  # FARINDAĴO : uzi _gepatrojCP
-  # FARINDAĴO : multoblaj gepatroj
-  #if len(fsPersono._gepatrojCP) > 0 :
-  if len(fsPersono._gepatroj) > 0 :
-    parents_ids = set()
-    for paro in fsPersono._gepatroj:
-      parents_ids.add(paro.person1.resourceId)
-      parents_ids.add(paro.person2.resourceId)
-    parents_ids.remove(fsPersono.id)
+  # every FamilySearch parent of the person, from all the sources the
+  # library may have filled (see _fs_parent_ids), and the father/mother
+  # each source gives when it says so
+  parents_ids, fs_fathers, fs_mothers = _fs_parent_ids(fsPersono)
+  if parents_ids :
     PersonFS.PersonFS.fs_Tree.add_persons(parents_ids)
-    fsfather_id = ''
-    fsFather = None
-    fsmother_id = ''
-    fsMother = None
-    for fsid in parents_ids :
-      fs2 = gedcomx_v1.Person._indekso.get(fsid) or gedcomx_v1.Person()
-      if fs2.gender and fs2.gender.type == "http://gedcomx.org/Male" :
-        fsfather_id = fsid
-        fsFather = fs2
-      elif fs2.gender and fs2.gender.type == "http://gedcomx.org/Female" :
-        fsmother_id = fsid
-        fsMother = fs2
-    if fsFather :
-      nomo = fsFather.akPrefNomo()
-      fs_father_name = nomo.akSurname() + ', ' + nomo.akGiven()
-    else :
-      fs_father_name = ''
-    if fsMother :
-      nomo = fsMother.akPrefNomo()
-      fs_mother_name = nomo.akSurname() + ', ' + nomo.akGiven()
-    else :
-      fs_mother_name = ''
-  else :
-    fsfather_id = ''
-    fsmother_id = ''
-    fsFather = None
-    fsMother = None
-    fs_father_name = ''
-    fs_mother_name = ''
   fatherFsid = utila.get_fsftid(father)
   motherFsid = utila.get_fsftid(mother)
+
+  def choose(grFsid, by_role, gender):
+    # the Gramps parent if FamilySearch has it among the parents, else the
+    # parent FamilySearch gives in that role, else one of that gender
+    if grFsid and grFsid in parents_ids :
+      return grFsid
+    for fsid in by_role :
+      return fsid
+    for fsid in sorted(parents_ids) :
+      fs2 = gedcomx_v1.Person._indekso.get(fsid)
+      if fs2 and fs2.gender and fs2.gender.type == gender :
+        return fsid
+    return ''
+
+  fsfather_id = choose(fatherFsid, fs_fathers, "http://gedcomx.org/Male")
+  fsmother_id = choose(motherFsid, fs_mothers, "http://gedcomx.org/Female")
+  if fsmother_id == fsfather_id :
+    fsmother_id = ''
+  fsFather = gedcomx_v1.Person._indekso.get(fsfather_id) if fsfather_id else None
+  fsMother = gedcomx_v1.Person._indekso.get(fsmother_id) if fsmother_id else None
+  if fsFather :
+    nomo = fsFather.akPrefNomo()
+    fs_father_name = nomo.akSurname() + ', ' + nomo.akGiven()
+  else :
+    fs_father_name = ''
+  if fsMother :
+    nomo = fsMother.akPrefNomo()
+    fs_mother_name = nomo.akSurname() + ', ' + nomo.akGiven()
+  else :
+    fs_mother_name = ''
   koloro = "orange"
-  if (fatherFsid == fsfather_id) :
+  if fatherFsid == fsfather_id and (fatherFsid or not father) :
     koloro = "green"
   elif father and fsfather_id == '' :
     koloro = "yellow"
@@ -555,7 +593,7 @@ def aldGepKomp(db, grPersono, fsPersono ) :
         , False, 'patro', father_handle ,fatherFsid
         ) )
   koloro = "orange"
-  if (motherFsid == fsmother_id) :
+  if motherFsid == fsmother_id and (motherFsid or not mother) :
     koloro = "green"
   elif mother and fsmother_id == '' :
     koloro = "yellow"
@@ -685,6 +723,12 @@ def aldEdzKomp(db, grPersono, fsPerso) :
   """
   grFamilioj = grPersono.get_family_handle_list()
   fsEdzoj = fsPerso._paroj.copy()
+  # couples downloaded before fsPerso was known are not in _paroj
+  for rel in list(gedcomx_v1.Relationship._indekso.values()):
+    if (rel.type == 'http://gedcomx.org/Couple'
+        and ((rel.person1 and rel.person1.resourceId == fsPerso.id)
+             or (rel.person2 and rel.person2.resourceId == fsPerso.id))) :
+      fsEdzoj.add(rel)
   # ajouter dans fsEdzoj les familles manquantes, qui sont dans familiesAsParent
   if fsPerso.display :
     for f in fsPerso.display.familiesAsParent :
@@ -1076,18 +1120,25 @@ def aldAliajFaktojKomp(db, person, fsPerso ) :
         ] )
   return res
 
-def kompariFsGr(fsPersono,grPersono,db,model=None,dupdok=False):
+def kompariFsGr(fsPersono,grPersono,db,model=None,dupdok=False,skip_unchanged=False):
   dbPersono= fs_db.db_stato(db,grPersono.handle)
   dbPersono.get()
-  if (model == None and hasattr(fsPersono,'_datmod')
-      and dbPersono.stat_dato > fsPersono._datmod
-      and dbPersono.stat_dato > grPersono.change):
-    # rien n'a changé depuis la dernière comparaison
-    print(f"  individu {fsPerson.fsid} pas changé")
-    if db.transaction :
-      dbPersono.stat_dato = int(time.time())
-      dbPersono.commit(transaction)
-    return
+  # skip_unchanged (Compare without "Force comparison"): keep the tags of a
+  # person whose own record changed neither in Gramps nor in FamilySearch
+  # since it was last compared. fsPersono._datemod is the Last-Modified
+  # date read by the tool just before. Changes of relatives are not seen.
+  fs_datemod = getattr(fsPersono, '_datemod', None)
+  if (skip_unchanged and model is None
+      and dbPersono.stat_dato and dbPersono.gramps_datomod
+      and dbPersono.fs_datomod and fs_datemod
+      and grPersono.change <= dbPersono.gramps_datomod
+      and fs_datemod <= dbPersono.fs_datomod):
+    print(f"  {grPersono.gramps_id} unchanged since the last comparison")
+    dbPersono.stat_dato = int(time.time())
+    if db.transaction is None :
+      with DbTxn(_("FamilySearch etikedoj"), db) as txn :
+        dbPersono.commit(txn)
+    return list()
   if not fsPersono.identifiers and fsPersono.id:
     print(f"chargement de {fsPersono.id}")
     PersonFS.PersonFS.fs_Tree.add_persono(fsPersono.id)

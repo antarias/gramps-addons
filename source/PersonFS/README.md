@@ -163,7 +163,12 @@ gramplet. Tags created by older versions with Esperanto names (`FS_Esenco`,
 `FS_Gepatro`…) are renamed the first time the tool runs.
 
 Options: *Number of days* skips persons compared less than that many days ago,
-and *Force comparison* compares them anyway. The tool can be cancelled.
+and *Force comparison* (on by default) compares everyone anyway. Without
+*Force comparison*, a person whose own record has changed neither in Gramps
+nor in FamilySearch since the last comparison keeps its tags and is not
+downloaded again, which makes later runs much faster; changes made only to
+relatives or families are not noticed then, so force the comparison after
+linking or fixing relatives. The tool can be cancelled.
 
 To see the tags, add the **Tag** column in the People view
 (*View → Configure…*) or use the **Tag** field of the filter sidebar.
