@@ -1,0 +1,318 @@
+{
+ "body": {
+  "childAndParentsRelationships": [
+   {
+    "child": {
+     "resourceId": "KA00-118"
+    },
+    "id": "KA00-119",
+    "parent1": {
+     "resourceId": "KA00-120"
+    },
+    "parent2": {
+     "resourceId": "KA00-117"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-121"
+    },
+    "id": "KA00-122",
+    "parent1": {
+     "resourceId": "KA00-120"
+    },
+    "parent2": {
+     "resourceId": "KA00-117"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-123"
+    },
+    "id": "KA00-124",
+    "parent1": {
+     "resourceId": "KA00-120"
+    },
+    "parent2": {
+     "resourceId": "KA00-117"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-125"
+    },
+    "id": "KA00-126",
+    "parent1": {
+     "resourceId": "KA00-120"
+    },
+    "parent2": {
+     "resourceId": "KA00-117"
+    }
+   }
+  ],
+  "persons": [
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1873-10-19",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "19 October 1873"
+      },
+      "id": "d9a6a363-cebe-4933-8a9d-8e46c3e60c47",
+      "place": {
+       "original": "Place 33"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1873-10-26",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "26 October 1873"
+      },
+      "id": "e710a62a-ae49-4a0f-b60d-6830f39f2a65",
+      "place": {
+       "original": "Place 34"
+      },
+      "type": "data:,Baptism"
+     },
+     {
+      "date": {
+       "formal": "+1943-01-14",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "14 January 1943"
+      },
+      "id": "b14f590f-457c-4b2b-bcd5-b707422fc38c",
+      "place": {
+       "original": "Place 33"
+      },
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "888ce80b-cf23-4bb5-a706-84aca6ebb7f5",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-118",
+    "living": false,
+    "names": [
+     {
+      "id": "fd9004bf-73fd-47fe-9c0c-35e5ec31fe5f",
+      "nameForms": [
+       {
+        "fullText": "Tefo Tega Tele",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Tefo"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Tega Tele"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "id": "aa31da7c-edf9-431b-8013-c30cc9228142",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "df1aa2ff-599b-49a4-a975-2ef3d84f91b8",
+     "type": "http://gedcomx.org/Female"
+    },
+    "id": "KA00-125",
+    "living": false,
+    "names": [
+     {
+      "id": "7c4f1d0d-762f-4945-84c0-d8c93c6f9c98",
+      "nameForms": [
+       {
+        "fullText": "Tepu Tega Tele",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Tepu"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Tega Tele"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "id": "6d9b5e5c-e373-4c1d-807a-93eb03d56c2e",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "6044ae70-ee72-403e-b7db-edd62bc2dfd5",
+     "type": "http://gedcomx.org/Female"
+    },
+    "id": "KA00-123",
+    "living": false,
+    "names": [
+     {
+      "id": "4a872742-e100-40b3-a164-7498140a774c",
+      "nameForms": [
+       {
+        "fullText": "Tesi Tega Tele",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Tesi"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Tega Tele"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "id": "1c9ce1d3-cc8b-4964-abc4-762f8e78f618",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "dfaedfe9-fb40-45c2-a84a-24aab8eb0c0d",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-121",
+    "living": false,
+    "names": [
+     {
+      "id": "043fbce3-d0f1-4230-b8ed-c0267c561832",
+      "nameForms": [
+       {
+        "fullText": "Teto Tega Tele",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Teto"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Tega Tele"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "id": "P2KA00-119",
+    "person1": {
+     "resourceId": "KA00-117"
+    },
+    "person2": {
+     "resourceId": "KA00-118"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-122",
+    "person1": {
+     "resourceId": "KA00-117"
+    },
+    "person2": {
+     "resourceId": "KA00-121"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-124",
+    "person1": {
+     "resourceId": "KA00-117"
+    },
+    "person2": {
+     "resourceId": "KA00-123"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-126",
+    "person1": {
+     "resourceId": "KA00-117"
+    },
+    "person2": {
+     "resourceId": "KA00-125"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   }
+  ]
+ },
+ "final_url": "https://api.familysearch.org/platform/tree/persons/KA00-117/children",
+ "headers": {
+  "Content-Type": "application/x-fs-v1+json"
+ },
+ "status": 200,
+ "url": "https://api.familysearch.org/platform/tree/persons/KA00-117/children"
+}

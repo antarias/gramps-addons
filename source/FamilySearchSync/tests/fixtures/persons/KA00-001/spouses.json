@@ -1,0 +1,304 @@
+{
+ "body": {
+  "childAndParentsRelationships": [
+   {
+    "child": {
+     "resourceId": "KA00-002"
+    },
+    "id": "KA00-003",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-005"
+    },
+    "id": "KA00-006",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-007"
+    },
+    "id": "KA00-008",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-009"
+    },
+    "id": "KA00-010",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-011"
+    },
+    "id": "KA00-012",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-013"
+    },
+    "id": "KA00-014",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-015"
+    },
+    "id": "KA00-016",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-017"
+    },
+    "id": "KA00-018",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-019"
+    },
+    "id": "KA00-020",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-021"
+    },
+    "id": "KA00-022",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   }
+  ],
+  "persons": [
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1804-12-27",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "27 December 1804"
+      },
+      "id": "96cfdbe1-cd87-4e54-8121-11a1a6ccb497",
+      "place": {
+       "original": "Place 5"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1805-01-01",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1 January 1805"
+      },
+      "id": "58cbf24c-7c58-49e4-9e4e-e8c6b40208e8",
+      "place": {
+       "original": "Place 5"
+      },
+      "type": "data:,Baptism"
+     },
+     {
+      "date": {
+       "formal": "+1805-01-01",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1 de enero de 1805"
+      },
+      "id": "ac462efc-52a4-4f64-a80c-4e34f06a0e59",
+      "place": {
+       "original": "Place 6"
+      },
+      "type": "http://gedcomx.org/Christening"
+     },
+     {
+      "date": {
+       "formal": "+1845-05-21",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "21 May 1845"
+      },
+      "id": "12491b71-2ef7-4744-b4f9-9c760165ccb1",
+      "place": {
+       "original": "Place 1"
+      },
+      "type": "http://gedcomx.org/Residence",
+      "value": "value"
+     },
+     {
+      "date": {
+       "formal": "/+1863",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "before 1863"
+      },
+      "id": "22f71816-be91-423f-a438-3a6bc321f67e",
+      "type": "http://gedcomx.org/Death"
+     },
+     {
+      "id": "6634d387-2f34-4326-9f9c-71297cee134d",
+      "type": "http://gedcomx.org/Occupation",
+      "value": "value"
+     },
+     {
+      "id": "37be8826-cccf-4b90-8935-2c527908db28",
+      "place": {
+       "original": "Place 6"
+      },
+      "type": "http://gedcomx.org/Residence"
+     }
+    ],
+    "gender": {
+     "id": "db45d946-65d7-47d1-934f-577de18405d7",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-004",
+    "living": false,
+    "names": [
+     {
+      "id": "5d9337f8-dfda-458d-b2d5-b65266fa6fe1",
+      "nameForms": [
+       {
+        "fullText": "Lomi Lono Bara Lole",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Lomi"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Lono Bara Lole"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     },
+     {
+      "id": "77845408-5799-47d3-afb5-7274d2a24a71",
+      "nameForms": [
+       {
+        "fullText": "Lomi Bara Lole",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Lomi"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Bara Lole"
+         }
+        ]
+       }
+      ],
+      "preferred": false,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "id": "KA00-037",
+    "person1": {
+     "resourceId": "KA00-004"
+    },
+    "person2": {
+     "resourceId": "KA00-001"
+    },
+    "type": "http://gedcomx.org/Couple"
+   }
+  ]
+ },
+ "final_url": "https://api.familysearch.org/platform/tree/persons/KA00-001/spouses",
+ "headers": {
+  "Content-Type": "application/x-fs-v1+json"
+ },
+ "status": 200,
+ "url": "https://api.familysearch.org/platform/tree/persons/KA00-001/spouses"
+}

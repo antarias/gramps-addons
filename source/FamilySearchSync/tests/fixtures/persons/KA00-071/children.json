@@ -1,0 +1,1377 @@
+{
+ "body": {
+  "childAndParentsRelationships": [
+   {
+    "child": {
+     "resourceId": "KA00-072"
+    },
+    "id": "KA00-073",
+    "parent1": {
+     "resourceId": "KA00-074"
+    },
+    "parent1Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-071"
+    },
+    "parent2Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   },
+   {
+    "child": {
+     "resourceId": "KA00-075"
+    },
+    "id": "KA00-076",
+    "parent1": {
+     "resourceId": "KA00-074"
+    },
+    "parent1Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-071"
+    },
+    "parent2Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   },
+   {
+    "child": {
+     "resourceId": "KA00-077"
+    },
+    "id": "KA00-078",
+    "parent2": {
+     "resourceId": "KA00-071"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-077"
+    },
+    "id": "KA00-079",
+    "parent1": {
+     "resourceId": "KA00-074"
+    },
+    "parent1Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-071"
+    },
+    "parent2Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   },
+   {
+    "child": {
+     "resourceId": "KA00-080"
+    },
+    "id": "KA00-081",
+    "parent1": {
+     "resourceId": "KA00-074"
+    },
+    "parent1Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-071"
+    },
+    "parent2Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   },
+   {
+    "child": {
+     "resourceId": "KA00-082"
+    },
+    "id": "KA00-083",
+    "parent2": {
+     "resourceId": "KA00-071"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-082"
+    },
+    "id": "KA00-084",
+    "parent1": {
+     "resourceId": "KA00-074"
+    },
+    "parent1Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-071"
+    },
+    "parent2Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   },
+   {
+    "child": {
+     "resourceId": "KA00-085"
+    },
+    "id": "KA00-086",
+    "parent1": {
+     "resourceId": "KA00-074"
+    },
+    "parent1Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-071"
+    },
+    "parent2Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   },
+   {
+    "child": {
+     "resourceId": "KA00-087"
+    },
+    "id": "KA00-088",
+    "parent2": {
+     "resourceId": "KA00-071"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-087"
+    },
+    "id": "KA00-089",
+    "parent1": {
+     "resourceId": "KA00-074"
+    },
+    "parent1Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-071"
+    },
+    "parent2Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   },
+   {
+    "child": {
+     "resourceId": "KA00-090"
+    },
+    "id": "KA00-091",
+    "parent1": {
+     "resourceId": "KA00-074"
+    },
+    "parent1Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-071"
+    },
+    "parent2Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   },
+   {
+    "child": {
+     "resourceId": "KA00-092"
+    },
+    "id": "KA00-093",
+    "parent1": {
+     "resourceId": "KA00-094"
+    },
+    "parent2": {
+     "resourceId": "KA00-071"
+    }
+   }
+  ],
+  "persons": [
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1784",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1784"
+      },
+      "id": "a3ca8aea-4b58-4dbf-aecf-8fd8437e7791",
+      "place": {
+       "original": "Place 14"
+      },
+      "type": "http://gedcomx.org/Residence"
+     },
+     {
+      "date": {
+       "formal": "+1784-09-26",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "26 Sep 1784"
+      },
+      "id": "94461359-56f6-4ce3-b35c-86e778d441eb",
+      "place": {
+       "original": "Place 12"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1784-09-29",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "29 Sep 1784"
+      },
+      "id": "4474d31c-e0d3-40af-a37a-d84e4555c04f",
+      "place": {
+       "original": "Place 13"
+      },
+      "type": "http://gedcomx.org/Christening"
+     },
+     {
+      "id": "ddb21ddf-0042-4808-af3c-5b2e94e08922",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "a29ee816-0494-4634-abd6-52092bb6a350",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-090",
+    "living": false,
+    "names": [
+     {
+      "id": "ddfa08c7-905a-4cbf-b994-9d4514d2af50",
+      "nameForms": [
+       {
+        "fullText": "Rasu Rano Raba",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Rasu"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Rano Raba"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     },
+     {
+      "id": "0ca3ae4f-95c7-4dfa-bd6c-7be6d049400e",
+      "nameForms": [
+       {
+        "fullText": "Rasu Rano Raba",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Rasu"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Rano Raba"
+         }
+        ]
+       }
+      ],
+      "preferred": false,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1782-08-03",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "3 August 1782"
+      },
+      "id": "ebe0d4fe-20f8-4dad-b4b8-c69c03d0f100",
+      "place": {
+       "original": "Place 22"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1782-08-09",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "09 AUG 1782"
+      },
+      "id": "fb32b179-b61e-42ac-a43f-192eae4a6c1b",
+      "place": {
+       "original": "Place 16"
+      },
+      "type": "http://gedcomx.org/Christening"
+     },
+     {
+      "id": "ddb21ddf-0042-4808-af3c-5b2e94e08922",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "a29ee816-0494-4634-abd6-52092bb6a350",
+     "type": "http://gedcomx.org/Female"
+    },
+    "id": "KA00-087",
+    "living": false,
+    "names": [
+     {
+      "id": "970ee2de-e481-4fa0-a7c8-bf4b3b3e24b7",
+      "nameForms": [
+       {
+        "fullText": "Rave Rano",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Rave"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Rano"
+         }
+        ]
+       }
+      ],
+      "preferred": false,
+      "type": "http://gedcomx.org/BirthName"
+     },
+     {
+      "id": "ddfa08c7-905a-4cbf-b994-9d4514d2af50",
+      "nameForms": [
+       {
+        "fullText": "Rave Rano Raba",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Rave"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Rano Raba"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1770-08-23",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "23 August 1770"
+      },
+      "id": "0590b254-9c0c-444c-b98d-af27463a6425",
+      "place": {
+       "original": "Place 12"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1770-08-29",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "29 AUG 1770"
+      },
+      "id": "fb32b179-b61e-42ac-a43f-192eae4a6c1b",
+      "place": {
+       "original": "Place 16"
+      },
+      "type": "http://gedcomx.org/Christening"
+     },
+     {
+      "id": "9381f219-2889-4bfc-9b03-5527232282c1",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "a29ee816-0494-4634-abd6-52092bb6a350",
+     "type": "http://gedcomx.org/Female"
+    },
+    "id": "KA00-077",
+    "living": false,
+    "names": [
+     {
+      "id": "0ca3ae4f-95c7-4dfa-bd6c-7be6d049400e",
+      "nameForms": [
+       {
+        "fullText": "Raca Rano Raba",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Raca Rano"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Raba"
+         }
+        ]
+       }
+      ],
+      "preferred": false,
+      "type": "http://gedcomx.org/BirthName"
+     },
+     {
+      "id": "970ee2de-e481-4fa0-a7c8-bf4b3b3e24b7",
+      "nameForms": [
+       {
+        "fullText": "Raca Rano",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Raca"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Rano"
+         }
+        ]
+       }
+      ],
+      "preferred": false,
+      "type": "http://gedcomx.org/BirthName"
+     },
+     {
+      "id": "991a0a6e-291e-4f21-a0db-159dd32b100f",
+      "nameForms": [
+       {
+        "fullText": "Raca Radi Rami",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Raca"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Radi Rami"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1775-06-22",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "22 June 1775"
+      },
+      "id": "ebe0d4fe-20f8-4dad-b4b8-c69c03d0f100",
+      "place": {
+       "original": "Place 12"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1775-06-26",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "26 JUN 1775"
+      },
+      "id": "40f0a628-7c4f-4a56-89af-dcdc1099d457",
+      "place": {
+       "original": "Place 16"
+      },
+      "type": "http://gedcomx.org/Christening"
+     },
+     {
+      "id": "689dd5f0-4e0e-47e7-9415-6db71c0d6dba",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "a29ee816-0494-4634-abd6-52092bb6a350",
+     "type": "http://gedcomx.org/Female"
+    },
+    "id": "KA00-082",
+    "living": false,
+    "names": [
+     {
+      "id": "0ca3ae4f-95c7-4dfa-bd6c-7be6d049400e",
+      "nameForms": [
+       {
+        "fullText": "Rafo Rano Raba",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Rafo"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Rano Raba"
+         }
+        ]
+       }
+      ],
+      "preferred": false,
+      "type": "http://gedcomx.org/BirthName"
+     },
+     {
+      "id": "c60e6900-39c4-4acf-babb-36da82093b30",
+      "nameForms": [
+       {
+        "fullText": "Rafo Rano Raba",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Rafo"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Rano Raba"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1875",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1875 (estimated)"
+      },
+      "id": "7777e193-0e88-4d4c-ad34-61fe0109d3c5",
+      "place": {
+       "original": "Place 23"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1930",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1930"
+      },
+      "id": "b61c5674-653f-413a-90b4-95767e64a911",
+      "place": {
+       "original": "Place 24"
+      },
+      "type": "http://gedcomx.org/Residence"
+     },
+     {
+      "date": {
+       "formal": "+1935",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1935"
+      },
+      "id": "54c786c7-e070-4283-a2c9-c07a2d508a7b",
+      "place": {
+       "original": "Place 23"
+      },
+      "type": "http://gedcomx.org/Residence"
+     },
+     {
+      "date": {
+       "formal": "+1940",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1940"
+      },
+      "id": "39851c7c-4d24-4ec2-8dd3-e4c97bf117a7",
+      "place": {
+       "original": "Place 24"
+      },
+      "type": "http://gedcomx.org/Residence"
+     },
+     {
+      "date": {
+       "formal": "+1941-10-18",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "October 18, 1941"
+      },
+      "id": "27e7219e-fa4d-4a18-8b81-0d1eb6c27ca0",
+      "place": {
+       "original": "Place 23"
+      },
+      "type": "http://gedcomx.org/Death"
+     },
+     {
+      "date": {
+       "formal": "+1941-10-18",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "18 October 1941"
+      },
+      "id": "c01f9da9-5b6c-41c8-957b-7d8c0904081c",
+      "place": {
+       "original": "Place 25"
+      },
+      "type": "data:,Death%20Registration"
+     },
+     {
+      "id": "fead85b2-94b6-415e-8dc8-d999000cddf5",
+      "type": "data:,Marital%20Status",
+      "value": "value"
+     },
+     {
+      "id": "ea60a30e-b70d-4bbc-8bbd-2724869beb8e",
+      "type": "http://gedcomx.org/Ethnicity",
+      "value": "value"
+     },
+     {
+      "id": "712d56d3-e982-472a-afee-48202d48ae51",
+      "type": "data:,Marital%20Status",
+      "value": "value"
+     },
+     {
+      "id": "84b636a8-23ba-4117-bc2e-b02165bf7cb7",
+      "place": {
+       "original": "Place 23"
+      },
+      "type": "data:,Marriage%20Registration"
+     }
+    ],
+    "gender": {
+     "id": "07b17f8e-9b4d-4598-a101-eb22f00b75fa",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-092",
+    "living": false,
+    "names": [
+     {
+      "id": "a7776be4-1c05-45c1-9789-3be3e9f21fe9",
+      "nameForms": [
+       {
+        "fullText": "Badi Rano Loto",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Badi"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Rano Loto"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1766-01-03",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "3 de enero de 1766"
+      },
+      "id": "7b67460c-14ec-47bd-8806-6d6adebff86d",
+      "place": {
+       "original": "Place 26"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1766-01-11",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "11 de enero de 1766"
+      },
+      "id": "fb32b179-b61e-42ac-a43f-192eae4a6c1b",
+      "place": {
+       "original": "Place 27"
+      },
+      "type": "http://gedcomx.org/Christening"
+     },
+     {
+      "id": "ddb21ddf-0042-4808-af3c-5b2e94e08922",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "a29ee816-0494-4634-abd6-52092bb6a350",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-072",
+    "living": false,
+    "names": [
+     {
+      "id": "ddfa08c7-905a-4cbf-b994-9d4514d2af50",
+      "nameForms": [
+       {
+        "fullText": "Raga Radi Rale",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Raga"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Radi Rale"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     },
+     {
+      "id": "0ca3ae4f-95c7-4dfa-bd6c-7be6d049400e",
+      "nameForms": [
+       {
+        "fullText": "Raga Radi",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Raga"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Radi"
+         }
+        ]
+       }
+      ],
+      "preferred": false,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1779-04-02",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "2 April 1779"
+      },
+      "id": "94461359-56f6-4ce3-b35c-86e778d441eb",
+      "place": {
+       "original": "Place 12"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1779-04-09",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "09 Apr 1779"
+      },
+      "id": "4474d31c-e0d3-40af-a37a-d84e4555c04f",
+      "place": {
+       "original": "Place 13"
+      },
+      "type": "http://gedcomx.org/Christening"
+     },
+     {
+      "date": {
+       "formal": "+1779",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1779"
+      },
+      "id": "272688ba-9db5-4a83-94df-1744d94ed9fd",
+      "place": {
+       "original": "Place 14"
+      },
+      "type": "http://gedcomx.org/Residence"
+     },
+     {
+      "id": "ddb21ddf-0042-4808-af3c-5b2e94e08922",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "a29ee816-0494-4634-abd6-52092bb6a350",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-085",
+    "living": false,
+    "names": [
+     {
+      "id": "ddfa08c7-905a-4cbf-b994-9d4514d2af50",
+      "nameForms": [
+       {
+        "fullText": "Lote Losi Raca Rano Raba",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Lote Losi Raca"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Rano Raba"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1773",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1773"
+      },
+      "id": "272688ba-9db5-4a83-94df-1744d94ed9fd",
+      "place": {
+       "original": "Place 14"
+      },
+      "type": "http://gedcomx.org/Residence"
+     },
+     {
+      "date": {
+       "formal": "+1773-11-01",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "01 Nov 1773"
+      },
+      "id": "94461359-56f6-4ce3-b35c-86e778d441eb",
+      "place": {
+       "original": "Place 12"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1773-11-06",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "06 Nov 1773"
+      },
+      "id": "40f0a628-7c4f-4a56-89af-dcdc1099d457",
+      "place": {
+       "original": "Place 13"
+      },
+      "type": "http://gedcomx.org/Christening"
+     },
+     {
+      "id": "9381f219-2889-4bfc-9b03-5527232282c1",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "a29ee816-0494-4634-abd6-52092bb6a350",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-080",
+    "living": false,
+    "names": [
+     {
+      "id": "ddfa08c7-905a-4cbf-b994-9d4514d2af50",
+      "nameForms": [
+       {
+        "fullText": "Rapu Rano Raba",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Rapu"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Rano Raba"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1768",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1768"
+      },
+      "id": "272688ba-9db5-4a83-94df-1744d94ed9fd",
+      "place": {
+       "original": "Place 14"
+      },
+      "type": "http://gedcomx.org/Residence"
+     },
+     {
+      "date": {
+       "formal": "+1768-07-31",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "31 July 1768"
+      },
+      "id": "7b67460c-14ec-47bd-8806-6d6adebff86d",
+      "place": {
+       "original": "Place 12"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1768-08-08",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "08 Aug 1768"
+      },
+      "id": "fb32b179-b61e-42ac-a43f-192eae4a6c1b",
+      "place": {
+       "original": "Place 13"
+      },
+      "type": "http://gedcomx.org/Christening"
+     },
+     {
+      "id": "ddb21ddf-0042-4808-af3c-5b2e94e08922",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "a29ee816-0494-4634-abd6-52092bb6a350",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-075",
+    "living": false,
+    "names": [
+     {
+      "id": "970ee2de-e481-4fa0-a7c8-bf4b3b3e24b7",
+      "nameForms": [
+       {
+        "fullText": "Rasi Rano",
+        "lang": "x-Latn",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Rasi"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Rano"
+         }
+        ]
+       }
+      ],
+      "preferred": false,
+      "type": "http://gedcomx.org/AlsoKnownAs"
+     },
+     {
+      "id": "ddfa08c7-905a-4cbf-b994-9d4514d2af50",
+      "nameForms": [
+       {
+        "fullText": "Rasi Radi Rato",
+        "lang": "es",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Rasi"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Radi Rato"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "id": "P2KA00-073",
+    "person1": {
+     "resourceId": "KA00-071"
+    },
+    "person2": {
+     "resourceId": "KA00-072"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-076",
+    "person1": {
+     "resourceId": "KA00-071"
+    },
+    "person2": {
+     "resourceId": "KA00-075"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-078",
+    "person1": {
+     "resourceId": "KA00-071"
+    },
+    "person2": {
+     "resourceId": "KA00-077"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-079",
+    "person1": {
+     "resourceId": "KA00-071"
+    },
+    "person2": {
+     "resourceId": "KA00-077"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-081",
+    "person1": {
+     "resourceId": "KA00-071"
+    },
+    "person2": {
+     "resourceId": "KA00-080"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-083",
+    "person1": {
+     "resourceId": "KA00-071"
+    },
+    "person2": {
+     "resourceId": "KA00-082"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-084",
+    "person1": {
+     "resourceId": "KA00-071"
+    },
+    "person2": {
+     "resourceId": "KA00-082"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-086",
+    "person1": {
+     "resourceId": "KA00-071"
+    },
+    "person2": {
+     "resourceId": "KA00-085"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-088",
+    "person1": {
+     "resourceId": "KA00-071"
+    },
+    "person2": {
+     "resourceId": "KA00-087"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-089",
+    "person1": {
+     "resourceId": "KA00-071"
+    },
+    "person2": {
+     "resourceId": "KA00-087"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-091",
+    "person1": {
+     "resourceId": "KA00-071"
+    },
+    "person2": {
+     "resourceId": "KA00-090"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-093",
+    "person1": {
+     "resourceId": "KA00-071"
+    },
+    "person2": {
+     "resourceId": "KA00-092"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   }
+  ]
+ },
+ "final_url": "https://api.familysearch.org/platform/tree/persons/KA00-071/children",
+ "headers": {
+  "Content-Type": "application/x-fs-v1+json"
+ },
+ "status": 200,
+ "url": "https://api.familysearch.org/platform/tree/persons/KA00-071/children"
+}

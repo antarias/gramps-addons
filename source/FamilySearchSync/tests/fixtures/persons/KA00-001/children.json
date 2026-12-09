@@ -1,0 +1,1025 @@
+{
+ "body": {
+  "childAndParentsRelationships": [
+   {
+    "child": {
+     "resourceId": "KA00-002"
+    },
+    "id": "KA00-003",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-005"
+    },
+    "id": "KA00-006",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-007"
+    },
+    "id": "KA00-008",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-009"
+    },
+    "id": "KA00-010",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-011"
+    },
+    "id": "KA00-012",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-013"
+    },
+    "id": "KA00-014",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-015"
+    },
+    "id": "KA00-016",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-017"
+    },
+    "id": "KA00-018",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-019"
+    },
+    "id": "KA00-020",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-021"
+    },
+    "id": "KA00-022",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   }
+  ],
+  "persons": [
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1847-01-11",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "11 de enero de 1847"
+      },
+      "id": "9c1e86ae-bd12-41e9-9681-6dbdf291da09",
+      "place": {
+       "original": "Place 1"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "id": "49f64ae4-4ec3-43e7-b5cb-86116f32883d",
+      "type": "http://gedcomx.org/Death"
+     },
+     {
+      "id": "28299004-657a-4cd9-ba52-817fb3079ef5",
+      "place": {
+       "original": "Place 1"
+      },
+      "type": "http://gedcomx.org/Christening"
+     }
+    ],
+    "gender": {
+     "id": "bdc91594-13cc-4d8e-b8a3-4945cad9b7d3",
+     "type": "http://gedcomx.org/Female"
+    },
+    "id": "KA00-021",
+    "living": false,
+    "names": [
+     {
+      "id": "acf5c85e-1c3f-4353-a6e2-855466033f44",
+      "nameForms": [
+       {
+        "fullText": "Baba Balo Bami Bara Bate",
+        "lang": "es",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Baba Balo Bami"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Bara Bate"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1837",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1837"
+      },
+      "id": "ebe0d4fe-20f8-4dad-b4b8-c69c03d0f100",
+      "place": {
+       "original": "Place 2"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "/+1865-12-31",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "before 31 December 1865"
+      },
+      "id": "f1e514fe-d22c-45c0-ae4b-c14cb21b15a0",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "4d6d2211-2c19-4c86-8954-8c2061de445b",
+     "type": "http://gedcomx.org/Female"
+    },
+    "id": "KA00-011",
+    "living": false,
+    "names": [
+     {
+      "id": "ddfa08c7-905a-4cbf-b994-9d4514d2af50",
+      "nameForms": [
+       {
+        "fullText": "Basu Bara Bate",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Basu"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Bara Bate"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1826-05-09",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "9 de mayo de 1826"
+      },
+      "id": "8895865e-3b53-4a2b-b281-6b66df5e3c3e",
+      "place": {
+       "original": "Place 3"
+      },
+      "type": "http://gedcomx.org/Christening"
+     },
+     {
+      "id": "ddb6c029-1a96-4183-bad8-2a232988d753",
+      "place": {
+       "original": "Place 3"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "id": "e268bf26-2c93-4ece-b2d9-0af0cb3b08c0",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "7923bbd0-5938-40ce-bf5c-c1c6770e9b08",
+     "type": "http://gedcomx.org/Female"
+    },
+    "id": "KA00-005",
+    "living": false,
+    "names": [
+     {
+      "id": "45100418-c23d-46a4-a2ea-92fa730b46f3",
+      "nameForms": [
+       {
+        "fullText": "Bano Bave Baca Bara Bate",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Bano Bave Baca"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Bara Bate"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1827-12-15",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "15 December 1827"
+      },
+      "id": "5269a761-05f9-4615-930e-8a90273f1cee",
+      "place": {
+       "original": "Place 2"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1827-12-17",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "17 December 1827"
+      },
+      "id": "2c259fbc-b8b0-4ec8-b083-9c71d962565d",
+      "place": {
+       "original": "Place 4"
+      },
+      "type": "data:,Baptism"
+     },
+     {
+      "date": {
+       "formal": "+1827-12-17",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "17 December 1827"
+      },
+      "id": "ccda5374-9ff4-4599-a348-0a525d8b27f9",
+      "place": {
+       "original": "Place 1"
+      },
+      "type": "http://gedcomx.org/Christening"
+     },
+     {
+      "date": {
+       "formal": "/+1891",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "before 1891"
+      },
+      "id": "b4272425-a1e2-4580-aa99-a9272749c8f0",
+      "type": "http://gedcomx.org/Death"
+     },
+     {
+      "id": "4eac980b-9df6-41e0-9ebc-ceb38b1ef369",
+      "place": {
+       "original": "Place 2"
+      },
+      "type": "http://gedcomx.org/Occupation",
+      "value": "value"
+     }
+    ],
+    "gender": {
+     "id": "645710d4-6d93-416d-a9d3-9f386af493a7",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-007",
+    "living": false,
+    "names": [
+     {
+      "id": "38a39f2f-8e6b-4bfb-a2c9-aa4d98a12d89",
+      "nameForms": [
+       {
+        "fullText": "Badi Bafo Baga Bate",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Badi Bafo"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Baga Bate"
+         }
+        ]
+       }
+      ],
+      "preferred": false,
+      "type": "http://gedcomx.org/BirthName"
+     },
+     {
+      "id": "000ba83a-c046-4c41-ab3e-ff6cb869c6e9",
+      "nameForms": [
+       {
+        "fullText": "Badi Bafo Bara Bate",
+        "lang": "es",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Badi Bafo"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Bara Bate"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1830-01-26",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "26 de enero de 1830"
+      },
+      "id": "4050f6d1-332d-4ae3-b1a1-06cccf7f0c0b",
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1830-01-30",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "30 de enero de 1830"
+      },
+      "id": "a494f198-22b4-4308-965f-8d1ed0bbd278",
+      "place": {
+       "original": "Place 3"
+      },
+      "type": "http://gedcomx.org/Christening"
+     },
+     {
+      "id": "25118fff-533d-4d4a-977f-8c56c852b168",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "36de48d8-8a09-42b2-bb8d-fce0470c12c6",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-009",
+    "living": false,
+    "names": [
+     {
+      "id": "774046d2-8d32-41c8-948b-790669faff3d",
+      "nameForms": [
+       {
+        "fullText": "Bale Bami Bara Bate",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Bale Bami"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Bara Bate"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1825-01-03",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "3 January 1825"
+      },
+      "id": "7fef97a8-5579-4c78-bf11-975a71b0fb0c",
+      "place": {
+       "original": "Place 2"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1825",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1825"
+      },
+      "id": "b3c1c9c2-cc01-4197-a519-ca610df6df82",
+      "place": {
+       "original": "Place 3"
+      },
+      "type": "http://gedcomx.org/Christening"
+     },
+     {
+      "date": {
+       "formal": "+1842-04-07",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "7 de abril de 1842"
+      },
+      "id": "2fcb9d30-e983-42c2-88da-3a9e3eda2863",
+      "place": {
+       "original": "Place 3"
+      },
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "1ed06d1b-d5fc-459c-aa16-d193d4c0fb9c",
+     "type": "http://gedcomx.org/Female"
+    },
+    "id": "KA00-002",
+    "living": false,
+    "names": [
+     {
+      "id": "3c372324-e9c0-4d24-b977-67aaaa6fb5f1",
+      "nameForms": [
+       {
+        "fullText": "Bami Bapu Basi Bato Loba Bara Bate",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Bami Bapu Basi Bato Loba"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Bara Bate"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1845-05-21",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "21 de mayo de 1845"
+      },
+      "id": "c9055d0a-6815-4232-bc3e-58e1b8f8348e",
+      "place": {
+       "original": "Place 1"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "id": "09472ddd-a136-40c7-9d6b-4f1e11c037ee",
+      "type": "http://gedcomx.org/Death"
+     },
+     {
+      "id": "bae05198-5334-4b18-b0e6-329074cbb677",
+      "place": {
+       "original": "Place 1"
+      },
+      "type": "http://gedcomx.org/Christening"
+     }
+    ],
+    "gender": {
+     "id": "6f240dea-2fd4-41b6-bbc4-ddcdbbeff328",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-019",
+    "living": false,
+    "names": [
+     {
+      "id": "1def93a8-2299-4c0b-8b2d-a2c8c923050b",
+      "nameForms": [
+       {
+        "fullText": "Lolo Bara Bate",
+        "lang": "es",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Lolo"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Bara Bate"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "A+1837",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "about 1837"
+      },
+      "id": "210aae09-20e8-4e19-bc5a-dc2a07764349",
+      "place": {
+       "original": "Place 2"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1875-02-15",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "15 February 1875"
+      },
+      "id": "8fee4011-f964-4069-8863-bace6f43044a",
+      "place": {
+       "original": "Place 2"
+      },
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "3e587f02-a056-4de6-995a-a92683d6e142",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-013",
+    "living": false,
+    "names": [
+     {
+      "id": "8332e56d-ccfc-4f1b-b153-aaaa9c84c9a0",
+      "nameForms": [
+       {
+        "fullText": "Lomi Lora Bara Bate",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Lomi Lora"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Bara Bate"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1839-12-08",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "8 de diciembre de 1839"
+      },
+      "id": "18c13fcc-20f9-42a1-9026-caafec35ea74",
+      "place": {
+       "original": "Place 3"
+      },
+      "type": "http://gedcomx.org/Christening"
+     },
+     {
+      "date": {
+       "formal": "+1839-12",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "diciembre de 1839"
+      },
+      "id": "64ba8e34-ac6e-44e7-aa13-b8a779d049d3",
+      "type": "data:,Unknown"
+     },
+     {
+      "id": "2f3fd444-ea10-46d7-a521-b33f56f3c027",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "e7c8cde5-a1d1-4fcf-929f-bcc1de59eda3",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-015",
+    "living": false,
+    "names": [
+     {
+      "id": "18cf2a85-1449-4be4-8657-4ace9bdc9dd7",
+      "nameForms": [
+       {
+        "fullText": "Lote Bami Losu Lono Bate",
+        "lang": "es",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Lote Bami Losu"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Lono Bate"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1841-05-30",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "30 de mayo de 1841"
+      },
+      "id": "af92f42f-fe32-4916-9437-54a9b3ccb0d7",
+      "place": {
+       "original": "Place 3"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1849-11-30",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "30 de noviembre de 1849"
+      },
+      "id": "f001fbce-9872-436d-a7f4-f59cb8a0c1b5",
+      "place": {
+       "original": "Place 1"
+      },
+      "type": "http://gedcomx.org/Death"
+     },
+     {
+      "id": "c53393a5-5678-4e6a-a57f-02ee4c0cd388",
+      "place": {
+       "original": "Place 3"
+      },
+      "type": "http://gedcomx.org/Christening"
+     }
+    ],
+    "gender": {
+     "id": "40deca01-2931-44b8-94b8-16871a89d62b",
+     "type": "http://gedcomx.org/Female"
+    },
+    "id": "KA00-017",
+    "living": false,
+    "names": [
+     {
+      "id": "5386c38d-30d7-4ecd-8c69-5d5cffe62130",
+      "nameForms": [
+       {
+        "fullText": "Love Bara Bate",
+        "lang": "es",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Love"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Bara Bate"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "id": "P2KA00-003",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-002"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-006",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-005"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-008",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-007"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-010",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-009"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-012",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-011"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-014",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-013"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-016",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-015"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-018",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-017"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-020",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-019"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-022",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-021"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   }
+  ]
+ },
+ "final_url": "https://api.familysearch.org/platform/tree/persons/KA00-001/children",
+ "headers": {
+  "Content-Type": "application/x-fs-v1+json"
+ },
+ "status": 200,
+ "url": "https://api.familysearch.org/platform/tree/persons/KA00-001/children"
+}

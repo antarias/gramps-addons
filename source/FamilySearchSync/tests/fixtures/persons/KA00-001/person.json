@@ -1,0 +1,443 @@
+{
+ "body": {
+  "childAndParentsRelationships": [
+   {
+    "child": {
+     "resourceId": "KA00-001"
+    },
+    "id": "KA00-023",
+    "parent1": {
+     "resourceId": "KA00-024"
+    },
+    "parent2": {
+     "resourceId": "KA00-025"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-002"
+    },
+    "id": "KA00-003",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-005"
+    },
+    "id": "KA00-006",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-007"
+    },
+    "id": "KA00-008",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-009"
+    },
+    "id": "KA00-010",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-011"
+    },
+    "id": "KA00-012",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-013"
+    },
+    "id": "KA00-014",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-015"
+    },
+    "id": "KA00-016",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-017"
+    },
+    "id": "KA00-018",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-019"
+    },
+    "id": "KA00-020",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   },
+   {
+    "child": {
+     "resourceId": "KA00-021"
+    },
+    "id": "KA00-022",
+    "parent1": {
+     "resourceId": "KA00-004"
+    },
+    "parent2": {
+     "resourceId": "KA00-001"
+    }
+   }
+  ],
+  "persons": [
+   {
+    "facts": [
+     {
+      "id": "7acb7a94-beb6-45da-96ff-34d20271a653",
+      "place": {
+       "original": "Place 2"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "id": "77244ebd-55fe-4815-acf0-a1af79a0a947",
+      "type": "http://gedcomx.org/Death"
+     },
+     {
+      "date": {
+       "formal": "+1815",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1815"
+      },
+      "id": "94a85055-7365-4ec6-9836-abf90a7f7642",
+      "place": {
+       "original": "Place 1"
+      },
+      "type": "http://gedcomx.org/Christening"
+     }
+    ],
+    "gender": {
+     "id": "6c857b1e-c616-477b-af52-4b91a344cde3",
+     "type": "http://gedcomx.org/Female"
+    },
+    "id": "KA00-001",
+    "living": false,
+    "names": [
+     {
+      "id": "90fc9a9f-b0ce-4299-bc08-737faccc7f14",
+      "nameForms": [
+       {
+        "fullText": "Loba Bate Lodi",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Loba"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Bate Lodi"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "id": "KA00-037",
+    "person1": {
+     "resourceId": "KA00-004"
+    },
+    "person2": {
+     "resourceId": "KA00-001"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "id": "P1KA00-023",
+    "person1": {
+     "resourceId": "KA00-024"
+    },
+    "person2": {
+     "resourceId": "KA00-001"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-023",
+    "person1": {
+     "resourceId": "KA00-025"
+    },
+    "person2": {
+     "resourceId": "KA00-001"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P1KA00-003",
+    "person1": {
+     "resourceId": "KA00-004"
+    },
+    "person2": {
+     "resourceId": "KA00-002"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-003",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-002"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P1KA00-006",
+    "person1": {
+     "resourceId": "KA00-004"
+    },
+    "person2": {
+     "resourceId": "KA00-005"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-006",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-005"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P1KA00-008",
+    "person1": {
+     "resourceId": "KA00-004"
+    },
+    "person2": {
+     "resourceId": "KA00-007"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-008",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-007"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P1KA00-010",
+    "person1": {
+     "resourceId": "KA00-004"
+    },
+    "person2": {
+     "resourceId": "KA00-009"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-010",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-009"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P1KA00-012",
+    "person1": {
+     "resourceId": "KA00-004"
+    },
+    "person2": {
+     "resourceId": "KA00-011"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-012",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-011"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P1KA00-014",
+    "person1": {
+     "resourceId": "KA00-004"
+    },
+    "person2": {
+     "resourceId": "KA00-013"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-014",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-013"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P1KA00-016",
+    "person1": {
+     "resourceId": "KA00-004"
+    },
+    "person2": {
+     "resourceId": "KA00-015"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-016",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-015"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P1KA00-018",
+    "person1": {
+     "resourceId": "KA00-004"
+    },
+    "person2": {
+     "resourceId": "KA00-017"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-018",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-017"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P1KA00-020",
+    "person1": {
+     "resourceId": "KA00-004"
+    },
+    "person2": {
+     "resourceId": "KA00-019"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-020",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-019"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P1KA00-022",
+    "person1": {
+     "resourceId": "KA00-004"
+    },
+    "person2": {
+     "resourceId": "KA00-021"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-022",
+    "person1": {
+     "resourceId": "KA00-001"
+    },
+    "person2": {
+     "resourceId": "KA00-021"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   }
+  ]
+ },
+ "final_url": "https://api.familysearch.org/platform/tree/persons/KA00-001",
+ "headers": {
+  "Content-Type": "application/x-fs-v1+json"
+ },
+ "status": 200,
+ "url": "https://api.familysearch.org/platform/tree/persons/KA00-001"
+}

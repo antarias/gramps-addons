@@ -1,0 +1,311 @@
+{
+ "body": {
+  "childAndParentsRelationships": [
+   {
+    "child": {
+     "resourceId": "KA00-001"
+    },
+    "id": "KA00-023",
+    "parent1": {
+     "resourceId": "KA00-024"
+    },
+    "parent2": {
+     "resourceId": "KA00-025"
+    }
+   }
+  ],
+  "persons": [
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1768-03-11",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "11 March 1768"
+      },
+      "id": "10c38d1a-0b4e-4093-8c22-f7dc571e997f",
+      "place": {
+       "original": "Place 2"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1768",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1768"
+      },
+      "id": "7ada8c69-5899-4d18-bb11-c26863a82744",
+      "place": {
+       "original": "Place 3"
+      },
+      "type": "http://gedcomx.org/Christening"
+     },
+     {
+      "date": {
+       "formal": "/+1837-11-19",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "before 19 November 1837"
+      },
+      "id": "5da13c09-5b1e-452e-bb9f-3a145a09bafa",
+      "type": "http://gedcomx.org/Death"
+     },
+     {
+      "id": "1f0a32d1-6262-4a6c-b366-75dba2729c4d",
+      "place": {
+       "original": "Place 3"
+      },
+      "type": "http://gedcomx.org/Residence"
+     }
+    ],
+    "gender": {
+     "id": "2263bb54-4846-44d8-b18c-fbd33c258201",
+     "type": "http://gedcomx.org/Female"
+    },
+    "id": "KA00-025",
+    "living": false,
+    "names": [
+     {
+      "id": "eece59d8-a728-470a-b36c-76cd0ecdc4e1",
+      "nameForms": [
+       {
+        "fullText": "Bami Loca Lodi Lofo",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Bami Loca"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Lodi Lofo"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "/+1837-11-19",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "before 19 November 1837"
+      },
+      "id": "4ace4d78-25ac-44ac-be75-918a22acb58d",
+      "type": "http://gedcomx.org/Death"
+     },
+     {
+      "id": "7b6dda26-1515-483e-aeb3-2f1f31bb9b2a",
+      "place": {
+       "original": "Place 2"
+      },
+      "type": "http://gedcomx.org/Birth"
+     }
+    ],
+    "gender": {
+     "id": "9cf04468-25f2-4ad7-97bb-9fe16c1a900e",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-024",
+    "living": false,
+    "names": [
+     {
+      "id": "8efa9d76-a6ee-4b0f-a0f6-f26f2ef066d7",
+      "nameForms": [
+       {
+        "fullText": "Bale Bate Loga",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Bale"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Bate Loga"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "id": "KA00-026",
+    "person1": {
+     "resourceId": "KA00-027"
+    },
+    "person2": {
+     "resourceId": "KA00-021"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1860-10-20",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "20 October 1860"
+      },
+      "place": {
+       "original": "Place 2"
+      },
+      "type": "http://gedcomx.org/Marriage"
+     }
+    ],
+    "id": "KA00-028",
+    "person1": {
+     "resourceId": "KA00-029"
+    },
+    "person2": {
+     "resourceId": "KA00-011"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "facts": [
+     {
+      "type": "http://gedcomx.org/Marriage"
+     }
+    ],
+    "id": "KA00-030",
+    "person1": {
+     "resourceId": "KA00-024"
+    },
+    "person2": {
+     "resourceId": "KA00-025"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1853-08-25",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "25 de agosto de 1853"
+      },
+      "place": {
+       "original": "Place 3"
+      },
+      "type": "http://gedcomx.org/Marriage"
+     }
+    ],
+    "id": "KA00-031",
+    "person1": {
+     "resourceId": "KA00-032"
+    },
+    "person2": {
+     "resourceId": "KA00-005"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "id": "KA00-033",
+    "person1": {
+     "resourceId": "KA00-007"
+    },
+    "person2": {
+     "resourceId": "KA00-034"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "id": "KA00-035",
+    "person1": {
+     "resourceId": "KA00-019"
+    },
+    "person2": {
+     "resourceId": "KA00-036"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "id": "KA00-037",
+    "person1": {
+     "resourceId": "KA00-004"
+    },
+    "person2": {
+     "resourceId": "KA00-001"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "id": "P1KA00-023",
+    "person1": {
+     "resourceId": "KA00-024"
+    },
+    "person2": {
+     "resourceId": "KA00-001"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-023",
+    "person1": {
+     "resourceId": "KA00-025"
+    },
+    "person2": {
+     "resourceId": "KA00-001"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   }
+  ]
+ },
+ "final_url": "https://api.familysearch.org/platform/tree/persons/KA00-001/parents",
+ "headers": {
+  "Content-Type": "application/x-fs-v1+json"
+ },
+ "status": 200,
+ "url": "https://api.familysearch.org/platform/tree/persons/KA00-001/parents"
+}

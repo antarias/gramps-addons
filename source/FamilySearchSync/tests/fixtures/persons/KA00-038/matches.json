@@ -1,0 +1,393 @@
+{
+ "body": {
+  "entries": [
+   {
+    "confidence": 5,
+    "content": {
+     "gedcomx": {
+      "persons": [
+       {
+        "facts": [
+         {
+          "type": "http://gedcomx.org/Death"
+         }
+        ],
+        "gender": {
+         "type": "http://gedcomx.org/Female"
+        },
+        "id": "KA00-047",
+        "living": false,
+        "names": [
+         {
+          "nameForms": [
+           {
+            "fullText": "Mive Mica Miba Midi",
+            "parts": [
+             {
+              "type": "http://gedcomx.org/Given",
+              "value": "Mive Mica"
+             },
+             {
+              "type": "http://gedcomx.org/Surname",
+              "value": "Miba Midi"
+             }
+            ]
+           }
+          ],
+          "preferred": true,
+          "type": "http://gedcomx.org/BirthName"
+         }
+        ],
+        "principal": true
+       },
+       {
+        "facts": [
+         {
+          "type": "http://gedcomx.org/Death"
+         }
+        ],
+        "gender": {
+         "type": "http://gedcomx.org/Male"
+        },
+        "id": "KA00-048",
+        "living": false,
+        "names": [
+         {
+          "nameForms": [
+           {
+            "fullText": "Badi Losi Loto Miba",
+            "parts": [
+             {
+              "type": "http://gedcomx.org/Given",
+              "value": "Badi"
+             },
+             {
+              "type": "http://gedcomx.org/Surname",
+              "value": "Losi Loto Miba"
+             }
+            ]
+           }
+          ],
+          "preferred": true,
+          "type": "http://gedcomx.org/BirthName"
+         }
+        ]
+       },
+       {
+        "facts": [
+         {
+          "date": {
+           "formal": "+1784-02-11",
+           "normalized": [
+            {
+             "lang": "en",
+             "value": "value"
+            }
+           ],
+           "original": "11 February 1784"
+          },
+          "place": {
+           "original": "Place 7"
+          },
+          "type": "http://gedcomx.org/Birth"
+         },
+         {
+          "date": {
+           "formal": "+1861-03-02",
+           "normalized": [
+            {
+             "lang": "en",
+             "value": "value"
+            }
+           ],
+           "original": "2 March 1861"
+          },
+          "type": "http://gedcomx.org/Death"
+         },
+         {
+          "date": {
+           "formal": "+1784-02-16",
+           "normalized": [
+            {
+             "lang": "en",
+             "value": "value"
+            }
+           ],
+           "original": "16 Feb 1784"
+          },
+          "place": {
+           "original": "Place 8"
+          },
+          "type": "http://gedcomx.org/Christening"
+         }
+        ],
+        "gender": {
+         "type": "http://gedcomx.org/Female"
+        },
+        "id": "KA00-039",
+        "living": false,
+        "names": [
+         {
+          "nameForms": [
+           {
+            "fullText": "Lopu Losi Loto Miba",
+            "parts": [
+             {
+              "type": "http://gedcomx.org/Given",
+              "value": "Lopu"
+             },
+             {
+              "type": "http://gedcomx.org/Surname",
+              "value": "Losi Loto Miba"
+             }
+            ]
+           }
+          ],
+          "preferred": true,
+          "type": "http://gedcomx.org/BirthName"
+         },
+         {
+          "nameForms": [
+           {
+            "fullText": "Lopu Losi Loto",
+            "parts": [
+             {
+              "type": "http://gedcomx.org/Given",
+              "value": "Lopu"
+             },
+             {
+              "type": "http://gedcomx.org/Surname",
+              "value": "Losi Loto"
+             }
+            ]
+           }
+          ],
+          "preferred": false,
+          "type": "http://gedcomx.org/BirthName"
+         },
+         {
+          "nameForms": [
+           {
+            "fullText": "Milo Losi Loto",
+            "parts": [
+             {
+              "type": "http://gedcomx.org/Given",
+              "value": "Milo"
+             },
+             {
+              "type": "http://gedcomx.org/Surname",
+              "value": "Losi Loto"
+             }
+            ]
+           }
+          ],
+          "preferred": false,
+          "type": "http://gedcomx.org/BirthName"
+         }
+        ]
+       },
+       {
+        "facts": [
+         {
+          "date": {
+           "formal": "+1787-01-21",
+           "normalized": [
+            {
+             "lang": "en",
+             "value": "value"
+            }
+           ],
+           "original": "21 January 1787"
+          },
+          "place": {
+           "original": "Place 12"
+          },
+          "type": "http://gedcomx.org/Birth"
+         },
+         {
+          "type": "http://gedcomx.org/Death"
+         },
+         {
+          "date": {
+           "formal": "+1787-01-27",
+           "normalized": [
+            {
+             "lang": "en",
+             "value": "value"
+            }
+           ],
+           "original": "27 Jan 1787"
+          },
+          "place": {
+           "original": "Place 13"
+          },
+          "type": "http://gedcomx.org/Christening"
+         },
+         {
+          "date": {
+           "formal": "+1787",
+           "normalized": [
+            {
+             "lang": "en",
+             "value": "value"
+            }
+           ],
+           "original": "1787"
+          },
+          "place": {
+           "original": "Place 14"
+          },
+          "type": "http://gedcomx.org/Residence"
+         }
+        ],
+        "gender": {
+         "type": "http://gedcomx.org/Male"
+        },
+        "id": "KA00-042",
+        "living": false,
+        "names": [
+         {
+          "nameForms": [
+           {
+            "fullText": "Misu Loto Miba",
+            "parts": [
+             {
+              "type": "http://gedcomx.org/Given",
+              "value": "Misu"
+             },
+             {
+              "type": "http://gedcomx.org/Surname",
+              "value": "Loto Miba"
+             }
+            ]
+           }
+          ],
+          "preferred": true,
+          "type": "http://gedcomx.org/BirthName"
+         },
+         {
+          "nameForms": [
+           {
+            "fullText": "Misu",
+            "parts": [
+             {
+              "type": "http://gedcomx.org/Given",
+              "value": "Misu"
+             }
+            ]
+           }
+          ],
+          "preferred": false,
+          "type": "http://gedcomx.org/BirthName"
+         },
+         {
+          "nameForms": [
+           {
+            "fullText": "Misu Loto",
+            "parts": [
+             {
+              "type": "http://gedcomx.org/Given",
+              "value": "Misu"
+             },
+             {
+              "type": "http://gedcomx.org/Surname",
+              "value": "Loto"
+             }
+            ]
+           }
+          ],
+          "preferred": false,
+          "type": "http://gedcomx.org/BirthName"
+         },
+         {
+          "nameForms": [
+           {
+            "fullText": "Misu Losi Loto",
+            "parts": [
+             {
+              "type": "http://gedcomx.org/Given",
+              "value": "Misu"
+             },
+             {
+              "type": "http://gedcomx.org/Surname",
+              "value": "Losi Loto"
+             }
+            ]
+           }
+          ],
+          "preferred": false,
+          "type": "http://gedcomx.org/BirthName"
+         },
+         {
+          "nameForms": [
+           {
+            "fullText": "Misu Mino",
+            "parts": [
+             {
+              "type": "http://gedcomx.org/Given",
+              "value": "Misu"
+             },
+             {
+              "type": "http://gedcomx.org/Surname",
+              "value": "Mino"
+             }
+            ]
+           }
+          ],
+          "preferred": false,
+          "type": "http://gedcomx.org/BirthName"
+         }
+        ]
+       }
+      ],
+      "relationships": [
+       {
+        "person1": {
+         "resourceId": "KA00-047"
+        },
+        "person2": {
+         "resourceId": "KA00-048"
+        },
+        "type": "http://gedcomx.org/Couple"
+       },
+       {
+        "person1": {
+         "resourceId": "KA00-047"
+        },
+        "person2": {
+         "resourceId": "KA00-039"
+        },
+        "type": "http://gedcomx.org/ParentChild"
+       },
+       {
+        "person1": {
+         "resourceId": "KA00-047"
+        },
+        "person2": {
+         "resourceId": "KA00-042"
+        },
+        "type": "http://gedcomx.org/ParentChild"
+       }
+      ]
+     }
+    },
+    "id": "KA00-047",
+    "matchInfo": [
+     {
+      "status": "http://familysearch.org/v1/Pending"
+     }
+    ],
+    "published": 1772441034592,
+    "score": 0.9998932
+   }
+  ],
+  "id": "KA00-038",
+  "results": 1
+ },
+ "final_url": "https://api.familysearch.org/platform/tree/persons/KA00-038/matches",
+ "headers": {
+  "Content-Type": "application/x-gedcomx-atom+json"
+ },
+ "status": 200,
+ "url": "https://api.familysearch.org/platform/tree/persons/KA00-038/matches"
+}

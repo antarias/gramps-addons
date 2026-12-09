@@ -1,0 +1,495 @@
+{
+ "body": {
+  "childAndParentsRelationships": [
+   {
+    "child": {
+     "resourceId": "KA00-072"
+    },
+    "id": "KA00-073",
+    "parent1": {
+     "resourceId": "KA00-074"
+    },
+    "parent1Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-071"
+    },
+    "parent2Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   },
+   {
+    "child": {
+     "resourceId": "KA00-075"
+    },
+    "id": "KA00-076",
+    "parent1": {
+     "resourceId": "KA00-074"
+    },
+    "parent1Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-071"
+    },
+    "parent2Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   },
+   {
+    "child": {
+     "resourceId": "KA00-077"
+    },
+    "id": "KA00-079",
+    "parent1": {
+     "resourceId": "KA00-074"
+    },
+    "parent1Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-071"
+    },
+    "parent2Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   },
+   {
+    "child": {
+     "resourceId": "KA00-080"
+    },
+    "id": "KA00-081",
+    "parent1": {
+     "resourceId": "KA00-074"
+    },
+    "parent1Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-071"
+    },
+    "parent2Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   },
+   {
+    "child": {
+     "resourceId": "KA00-082"
+    },
+    "id": "KA00-084",
+    "parent1": {
+     "resourceId": "KA00-074"
+    },
+    "parent1Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-071"
+    },
+    "parent2Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   },
+   {
+    "child": {
+     "resourceId": "KA00-085"
+    },
+    "id": "KA00-086",
+    "parent1": {
+     "resourceId": "KA00-074"
+    },
+    "parent1Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-071"
+    },
+    "parent2Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   },
+   {
+    "child": {
+     "resourceId": "KA00-087"
+    },
+    "id": "KA00-089",
+    "parent1": {
+     "resourceId": "KA00-074"
+    },
+    "parent1Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-071"
+    },
+    "parent2Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   },
+   {
+    "child": {
+     "resourceId": "KA00-090"
+    },
+    "id": "KA00-091",
+    "parent1": {
+     "resourceId": "KA00-074"
+    },
+    "parent1Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-071"
+    },
+    "parent2Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   },
+   {
+    "child": {
+     "resourceId": "KA00-092"
+    },
+    "id": "KA00-093",
+    "parent1": {
+     "resourceId": "KA00-094"
+    },
+    "parent2": {
+     "resourceId": "KA00-071"
+    }
+   }
+  ],
+  "persons": [
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1739",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1739"
+      },
+      "id": "f47723ec-e7d6-4628-8b82-0f1e6194d01e",
+      "place": {
+       "original": "Place 26"
+      },
+      "type": "http://gedcomx.org/Residence"
+     },
+     {
+      "date": {
+       "formal": "+1739-12-19",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "19 de diciembre de 1739"
+      },
+      "id": "94461359-56f6-4ce3-b35c-86e778d441eb",
+      "place": {
+       "original": "Place 26"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1739-12-20",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "20 de diciembre de 1739"
+      },
+      "id": "453dddf0-cce9-4ea8-bf89-7f0161420bc3",
+      "place": {
+       "original": "Place 30"
+      },
+      "type": "http://gedcomx.org/Christening"
+     },
+     {
+      "id": "9381f219-2889-4bfc-9b03-5527232282c1",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "a29ee816-0494-4634-abd6-52092bb6a350",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-074",
+    "living": false,
+    "names": [
+     {
+      "id": "0ca3ae4f-95c7-4dfa-bd6c-7be6d049400e",
+      "nameForms": [
+       {
+        "fullText": "Badi Rano",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Badi"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Rano"
+         }
+        ]
+       }
+      ],
+      "preferred": false,
+      "type": "http://gedcomx.org/BirthName"
+     },
+     {
+      "id": "970ee2de-e481-4fa0-a7c8-bf4b3b3e24b7",
+      "nameForms": [
+       {
+        "fullText": "Badi Rano Tera",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Badi"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Rano Tera"
+         }
+        ]
+       }
+      ],
+      "preferred": false,
+      "type": "http://gedcomx.org/BirthName"
+     },
+     {
+      "id": "991a0a6e-291e-4f21-a0db-159dd32b100f",
+      "nameForms": [
+       {
+        "fullText": "Badi Radi Temi",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Badi"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Radi Temi"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1860",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1860"
+      },
+      "id": "24c2c334-7d4c-4360-ba2d-4cc7e5a2d8ac",
+      "place": {
+       "original": "Place 31"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "date": {
+       "formal": "+1910",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1910"
+      },
+      "id": "68974885-8786-42c6-9011-73f37dcb1227",
+      "place": {
+       "original": "Place 23"
+      },
+      "type": "http://gedcomx.org/Residence"
+     },
+     {
+      "date": {
+       "formal": "+1910",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "1910"
+      },
+      "id": "fcb75327-1822-490b-aef9-8650dbc8ed94",
+      "place": {
+       "original": "Place 32"
+      },
+      "type": "http://gedcomx.org/Residence"
+     },
+     {
+      "id": "782e0daa-6c63-4026-977b-b6c01deebf53",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "fd0237e1-70d5-4d62-a7e0-aab060cabecc",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-094",
+    "living": false,
+    "names": [
+     {
+      "id": "ee7b3263-56e4-4d32-9a9b-9ceadb37a5b5",
+      "nameForms": [
+       {
+        "fullText": "Badi Teve Radi Teca Tedi",
+        "lang": "en",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Badi Teve"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Radi Teca Tedi"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1764-06-18",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "18 June 1764"
+      },
+      "id": "27913e02-f2f7-4653-9bc3-9a13a0896872",
+      "place": {
+       "original": "Place 28"
+      },
+      "type": "http://gedcomx.org/Marriage"
+     }
+    ],
+    "id": "KA00-100",
+    "person1": {
+     "resourceId": "KA00-074"
+    },
+    "person2": {
+     "resourceId": "KA00-071"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "id": "KA00-110",
+    "person1": {
+     "resourceId": "KA00-094"
+    },
+    "person2": {
+     "resourceId": "KA00-071"
+    },
+    "type": "http://gedcomx.org/Couple"
+   }
+  ]
+ },
+ "final_url": "https://api.familysearch.org/platform/tree/persons/KA00-071/spouses",
+ "headers": {
+  "Content-Type": "application/x-fs-v1+json"
+ },
+ "status": 200,
+ "url": "https://api.familysearch.org/platform/tree/persons/KA00-071/spouses"
+}

@@ -1,0 +1,484 @@
+{
+ "body": {
+  "childAndParentsRelationships": [
+   {
+    "child": {
+     "resourceId": "KA00-071"
+    },
+    "id": "KA00-096",
+    "parent1": {
+     "resourceId": "KA00-097"
+    },
+    "parent1Facts": [
+     {
+      "id": "4ee16f4a-e4fb-43fe-a03d-d34cd333631f",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ],
+    "parent2": {
+     "resourceId": "KA00-098"
+    },
+    "parent2Facts": [
+     {
+      "id": "941173f3-5939-4f2e-a82c-b6d7f48a6515",
+      "type": "http://gedcomx.org/BiologicalParent"
+     }
+    ]
+   }
+  ],
+  "persons": [
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "A+1719",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "about 1719"
+      },
+      "id": "0590b254-9c0c-444c-b98d-af27463a6425",
+      "place": {
+       "original": "Place 12"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "id": "9381f219-2889-4bfc-9b03-5527232282c1",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "a29ee816-0494-4634-abd6-52092bb6a350",
+     "type": "http://gedcomx.org/Female"
+    },
+    "id": "KA00-098",
+    "living": false,
+    "names": [
+     {
+      "id": "991a0a6e-291e-4f21-a0db-159dd32b100f",
+      "nameForms": [
+       {
+        "fullText": "Tete Telo",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Tete"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Telo"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     },
+     {
+      "id": "0ca3ae4f-95c7-4dfa-bd6c-7be6d049400e",
+      "nameForms": [
+       {
+        "fullText": "Tete Telo",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Tete"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Telo"
+         }
+        ]
+       }
+      ],
+      "preferred": false,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "A+1715",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "about 1715"
+      },
+      "id": "0590b254-9c0c-444c-b98d-af27463a6425",
+      "place": {
+       "original": "Place 12"
+      },
+      "type": "http://gedcomx.org/Birth"
+     },
+     {
+      "id": "9381f219-2889-4bfc-9b03-5527232282c1",
+      "type": "http://gedcomx.org/Death"
+     }
+    ],
+    "gender": {
+     "id": "a29ee816-0494-4634-abd6-52092bb6a350",
+     "type": "http://gedcomx.org/Male"
+    },
+    "id": "KA00-097",
+    "living": false,
+    "names": [
+     {
+      "id": "991a0a6e-291e-4f21-a0db-159dd32b100f",
+      "nameForms": [
+       {
+        "fullText": "Tesu Raba",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Tesu"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Raba"
+         }
+        ]
+       }
+      ],
+      "preferred": true,
+      "type": "http://gedcomx.org/BirthName"
+     },
+     {
+      "id": "0ca3ae4f-95c7-4dfa-bd6c-7be6d049400e",
+      "nameForms": [
+       {
+        "fullText": "Teno Raba",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Teno"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Raba"
+         }
+        ]
+       }
+      ],
+      "preferred": false,
+      "type": "http://gedcomx.org/BirthName"
+     },
+     {
+      "id": "970ee2de-e481-4fa0-a7c8-bf4b3b3e24b7",
+      "nameForms": [
+       {
+        "fullText": "Tesu Raba",
+        "nameFormInfo": [
+         {
+          "order": "http://familysearch.org/v1/Eurotypic"
+         }
+        ],
+        "parts": [
+         {
+          "type": "http://gedcomx.org/Given",
+          "value": "Tesu"
+         },
+         {
+          "type": "http://gedcomx.org/Surname",
+          "value": "Raba"
+         }
+        ]
+       }
+      ],
+      "preferred": false,
+      "type": "http://gedcomx.org/BirthName"
+     }
+    ]
+   }
+  ],
+  "relationships": [
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "A+1741",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "about 1741"
+      },
+      "place": {
+       "original": "Place 12"
+      },
+      "type": "http://gedcomx.org/Marriage"
+     }
+    ],
+    "id": "KA00-099",
+    "person1": {
+     "resourceId": "KA00-097"
+    },
+    "person2": {
+     "resourceId": "KA00-098"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1764-06-18",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "18 June 1764"
+      },
+      "place": {
+       "original": "Place 28"
+      },
+      "type": "http://gedcomx.org/Marriage"
+     }
+    ],
+    "id": "KA00-100",
+    "person1": {
+     "resourceId": "KA00-074"
+    },
+    "person2": {
+     "resourceId": "KA00-071"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "id": "KA00-101",
+    "person1": {
+     "resourceId": "KA00-074"
+    },
+    "person2": {
+     "resourceId": "KA00-095"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1811-03-23",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "23 MAR 1811"
+      },
+      "place": {
+       "original": "Place 16"
+      },
+      "type": "http://gedcomx.org/Marriage"
+     }
+    ],
+    "id": "KA00-102",
+    "person1": {
+     "resourceId": "KA00-103"
+    },
+    "person2": {
+     "resourceId": "KA00-087"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1796-11-05",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "5 November 1796"
+      },
+      "place": {
+       "original": "Place 16"
+      },
+      "type": "http://gedcomx.org/Marriage"
+     }
+    ],
+    "id": "KA00-104",
+    "person1": {
+     "resourceId": "KA00-105"
+    },
+    "person2": {
+     "resourceId": "KA00-077"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1923-09-10",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "10 September 1923"
+      },
+      "type": "http://gedcomx.org/Marriage"
+     }
+    ],
+    "id": "KA00-106",
+    "person1": {
+     "resourceId": "KA00-092"
+    },
+    "person2": {
+     "resourceId": "KA00-107"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1793-10-23",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "23 de octubre de 1793"
+      },
+      "place": {
+       "original": "Place 29"
+      },
+      "type": "http://gedcomx.org/Marriage"
+     }
+    ],
+    "id": "KA00-108",
+    "person1": {
+     "resourceId": "KA00-072"
+    },
+    "person2": {
+     "resourceId": "KA00-109"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "id": "KA00-110",
+    "person1": {
+     "resourceId": "KA00-094"
+    },
+    "person2": {
+     "resourceId": "KA00-071"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "id": "KA00-111",
+    "person1": {
+     "resourceId": "KA00-094"
+    },
+    "person2": {
+     "resourceId": "KA00-112"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "facts": [
+     {
+      "date": {
+       "formal": "+1794-12-22",
+       "normalized": [
+        {
+         "lang": "en-US",
+         "value": "value"
+        }
+       ],
+       "original": "22 DEC 1794"
+      },
+      "place": {
+       "original": "Place 16"
+      },
+      "type": "http://gedcomx.org/Marriage"
+     }
+    ],
+    "id": "KA00-113",
+    "person1": {
+     "resourceId": "KA00-075"
+    },
+    "person2": {
+     "resourceId": "KA00-114"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "id": "KA00-115",
+    "person1": {
+     "resourceId": "KA00-075"
+    },
+    "person2": {
+     "resourceId": "KA00-116"
+    },
+    "type": "http://gedcomx.org/Couple"
+   },
+   {
+    "id": "P1KA00-096",
+    "person1": {
+     "resourceId": "KA00-097"
+    },
+    "person2": {
+     "resourceId": "KA00-071"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   },
+   {
+    "id": "P2KA00-096",
+    "person1": {
+     "resourceId": "KA00-098"
+    },
+    "person2": {
+     "resourceId": "KA00-071"
+    },
+    "type": "http://gedcomx.org/ParentChild"
+   }
+  ]
+ },
+ "final_url": "https://api.familysearch.org/platform/tree/persons/KA00-071/parents",
+ "headers": {
+  "Content-Type": "application/x-fs-v1+json"
+ },
+ "status": 200,
+ "url": "https://api.familysearch.org/platform/tree/persons/KA00-071/parents"
+}

@@ -1,0 +1,56 @@
+#
+# FamilySearch Sync - Copyright © 2026 Antonio Arias - GPL-3.0-or-later
+#
+""" high-level reads: one call per person, the result in the neutral model """
+from .errors import FsError, NotCaptured, SessionExpired
+from . import parse
+
+RELATIVE_ENDPOINTS = ('parents', 'spouses', 'children')
+
+
+class FsClient:
+  """
+  Reads FamilySearch persons through a Source (network or capture).
+  It keeps no state between calls: caching belongs to the run that uses it.
+  """
+
+  def __init__(self, source):
+    self.source = source
+
+  def person_view(self, fsid, relatives=True, hints=True):
+    """
+    PersonView of fsid with its parents, spouses and children (relatives),
+    and the duplicate and record hints (hints). If FamilySearch merged the
+    person into another one, the view has the new id and forwarded_from.
+    """
+    response = self.source.get('person', fsid)
+    current = fsid
+    if response.forwarded_id and response.forwarded_id != fsid:
+      current = response.forwarded_id
+    body = response.body if isinstance(response.body, dict) else {}
+    persons = body.get('persons') or ()
+    if persons and persons[0].get('id') and persons[0]['id'] != fsid:
+      current = persons[0]['id']
+
+    relative_responses = []
+    if relatives:
+      for name in RELATIVE_ENDPOINTS:
+        relative_responses.append(self.source.get(name, current))
+    duplicates = record_hints = None
+    if hints:
+      duplicates = parse.duplicates_from(self._optional('matches', current))
+      record_hints = parse.record_hints_from(self._optional('record-matches', current))
+    view = parse.build_view(current, response, relative_responses,
+                            duplicates=duplicates, record_hints=record_hints)
+    if current != fsid:
+      view.forwarded_from = fsid
+    return view
+
+  def _optional(self, name, fsid):
+    """ a hint request: failing only makes the hint unknown """
+    try:
+      return self.source.get(name, fsid)
+    except SessionExpired:
+      raise
+    except FsError:            # NotCaptured included
+      return None
