@@ -1,0 +1,764 @@
+# Portuguese translations for gramps-kromprogramoj. package
+# Traduções em português brasileiro para o pacote gramps-kromprogramoj..
+# Copyright (C) 2025 THE gramps-kromprogramoj.'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the gramps-kromprogramoj. package.
+# Automatically generated, 2025.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: gramps-kromprogramoj. 60\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-12-03 18:04+0100\n"
+"PO-Revision-Date: 2025-08-16 19:00+0200\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: PersonFS/Importo.py:213
+msgid "Konstrui FSID listo por lokoj"
+msgstr "Construa a lista de FSID para lugares"
+
+#: PersonFS/Importo.py:488 PersonFS/Importo.py:489 PersonFS/Importo.py:520
+msgid "Repository"
+msgstr "Repositório"
+
+#: PersonFS/Importo.py:490 PersonFS/Importo.py:491 PersonFS/Importo.py:518
+msgid "Source:"
+msgstr "Fonte:"
+
+#: PersonFS/Importo.py:492 PersonFS/Importo.py:493 PersonFS/Importo.py:516
+msgid "Volume/Page:"
+msgstr "Volume/Página:"
+
+#: PersonFS/Importo.py:494 PersonFS/Importo.py:495 PersonFS/Importo.py:521
+msgid "Confidence:"
+msgstr "Confiança:"
+
+#: PersonFS/Importo.py:554 PersonFS/Importo.py:675
+msgid "Very High"
+msgstr "Muito alto"
+
+#: PersonFS/Importo.py:556 PersonFS/Importo.py:677
+msgid "High"
+msgstr "Alto"
+
+#: PersonFS/Importo.py:558 PersonFS/Importo.py:679
+msgid "Normal"
+msgstr "Normal"
+
+#: PersonFS/Importo.py:560 PersonFS/Importo.py:681
+msgid "Low"
+msgstr "Baixo"
+
+#: PersonFS/Importo.py:562 PersonFS/Importo.py:683
+msgid "Very Low"
+msgstr "Muito baixo"
+
+#: PersonFS/Importo.py:633 PersonFS/Importo.py:693 PersonFS/utila.py:152
+msgid "Internet Address"
+msgstr "Editor de endereço de Internet"
+
+#: PersonFS/Importo.py:828
+msgid "FamilySearch Importo"
+msgstr "Importação de pesquisa em família"
+
+#: PersonFS/Importo.py:828 PersonFS/komparo.py:114
+msgid "Starting"
+msgstr "Iniciando"
+
+#: PersonFS/Importo.py:837
+msgid "Ne konekta al FamilySearch"
+msgstr "Não conectado ao FamilySearch"
+
+#: PersonFS/Importo.py:885
+msgid "Elŝutante personojn… (3/11)"
+msgstr "Download de pessoas ... (3/11)"
+
+#: PersonFS/Importo.py:886
+msgid "Elŝutante personon…"
+msgstr "Baixando uma pessoa ..."
+
+#: PersonFS/Importo.py:890
+msgid "Elŝutante ascendantojn… (4/11)"
+msgstr "Download de ascendentes… (4/11)"
+
+#: PersonFS/Importo.py:899
+#, python-format
+msgid "Elŝutante %d generaciojn de ascendantojn…"
+msgstr "Download %d gerações de ascendentes ..."
+
+#: PersonFS/Importo.py:902
+msgid "Elŝutante posteulojn… (5/11)"
+msgstr "Download descendentes ... (5/11)"
+
+#: PersonFS/Importo.py:910
+#, python-format
+msgid "Elŝutante %d generaciojn de posteulojn…"
+msgstr "Download %d gerações de descendentes ..."
+
+#: PersonFS/Importo.py:917
+msgid "Elŝutante edzojn… (6/11)"
+msgstr "Download de maridos… (6/11)"
+
+#: PersonFS/Importo.py:918
+msgid "Elŝutante edzojn…"
+msgstr "Download de maridos ..."
+
+#: PersonFS/Importo.py:923
+msgid "Elŝutante notojn… (7/11)"
+msgstr "Download Notes… (7/11)"
+
+#: PersonFS/Importo.py:924
+msgid "Elŝutante notojn kaj fontojn…"
+msgstr "Download de notas e fontes ..."
+
+#: PersonFS/Importo.py:947
+msgid "Importado…"
+msgstr "Importação ..."
+
+#: PersonFS/Importo.py:965
+msgid "Importado de lokoj… (8/11)"
+msgstr "Lugares de importação… (8/11)"
+
+#: PersonFS/Importo.py:966
+msgid "Importado de lokoj…"
+msgstr "Importando lugares ..."
+
+#: PersonFS/Importo.py:970
+msgid "Importado de personoj… (9/11)"
+msgstr "Importação de pessoas ... (11 de setembro)"
+
+#: PersonFS/Importo.py:971
+msgid "Importado de personoj…"
+msgstr "Importando pessoas ..."
+
+#: PersonFS/Importo.py:976
+msgid "Importado de familioj… (10/11)"
+msgstr "Importação de famílias ... (10/11)"
+
+#: PersonFS/Importo.py:977
+msgid "Importado de familioj…"
+msgstr "Importação de famílias ..."
+
+#: PersonFS/Importo.py:983
+msgid "Importado de infanoj… (11/11)"
+msgstr "Crianças importantes ... (11/11)"
+
+#: PersonFS/Importo.py:984
+msgid "Importado de infanoj…"
+msgstr "Importando crianças ..."
+
+#: PersonFS/Importo.py:1034 PersonFS/Importo.py:1102
+msgid "sengepatra familio ???"
+msgstr "Família dos pais ???"
+
+#: PersonFS/Importo.py:1171
+msgid "Kromprogramoj"
+msgstr "Plugins"
+
+#: PersonFS/Importo.py:1178 PersonFS/Importo.py:1233
+msgid "FamilySearch Importo Opcionoj"
+msgstr "Opções de importação do FamilySearch"
+
+#: PersonFS/Importo.py:1179
+msgid "FamilySearch ID"
+msgstr "FamilySearch ID"
+
+#: PersonFS/Importo.py:1180
+msgid "identiga numero por esti prenita de FamilySearch retejo"
+msgstr "Número de identificação a ser retirado do site da FamilySearch"
+
+#: PersonFS/Importo.py:1182
+msgid "Nombro ascentontaj"
+msgstr "Número de subida"
+
+#: PersonFS/Importo.py:1183
+msgid "Nombro de generacioj por supreniri"
+msgstr "Numericamente de geração para subir"
+
+#: PersonFS/Importo.py:1185
+msgid "Nombro descendontaj"
+msgstr "Número para descer"
+
+#: PersonFS/Importo.py:1186
+msgid "Nombro de generacioj descendontaj"
+msgstr "Numericamente de geração para descer"
+
+#: PersonFS/Importo.py:1188
+msgid "Ne reimporti ekzistantajn personojn"
+msgstr "Não re -imaginar pessoas existentes"
+
+#: PersonFS/Importo.py:1189
+msgid "Importi nur neekzistantajn personojn"
+msgstr "Importar apenas pessoas não existentes"
+
+#: PersonFS/Importo.py:1191
+msgid "Aldoni geedzoj"
+msgstr "Adicione cônjuges"
+
+#: PersonFS/Importo.py:1192
+msgid "Aldoni informojn pri geedzoj"
+msgstr "Adicione informações sobre cônjuges"
+
+#: PersonFS/Importo.py:1194 PersonFS/Importo.py:1195
+msgid "Aldoni fontoj"
+msgstr "Adicione fontes"
+
+#: PersonFS/Importo.py:1197 PersonFS/Importo.py:1198
+msgid "Aldoni notoj"
+msgstr "Adicione notas"
+
+#: PersonFS/Importo.py:1200
+msgid "Vorteco"
+msgstr "Vocabulário"
+
+#: PersonFS/Importo.py:1201
+msgid "Vorteca nivelo de 0 (minimuma) ĝis 3 (tre vorta)"
+msgstr "Nível de vocabulário de 0 (mínimo) a 3 (muito palavra)"
+
+#: PersonFS/Importo.py:1205
+msgid "Menuo Aldonita"
+msgstr "Menu adicionado"
+
+#: PersonFS/Importo.py:1227
+msgid "FamilySearch Import Tool"
+msgstr "Ferramenta de importação do FamilySearch"
+
+#: PersonFS/PersonFS.gpr.py:31
+msgid "PersonFS"
+msgstr "Personfs"
+
+#: PersonFS/PersonFS.gpr.py:32
+msgid "interfaco por FamilySearch"
+msgstr "Interface para o FamilySearch"
+
+#: PersonFS/PersonFS.gpr.py:38
+msgid "FS"
+msgstr "Fs"
+
+#: PersonFS/PersonFS.gpr.py:50
+msgid "Importo de FamilySearch datumoj"
+msgstr "Importar dados de pesquisa em família"
+
+#: PersonFS/PersonFS.gpr.py:51
+msgid "FamilySearch."
+msgstr "FamilySearch."
+
+#: PersonFS/PersonFS.gpr.py:65
+msgid "FamilySearch : kompari"
+msgstr "FamilySearch: Compare"
+
+#: PersonFS/PersonFS.gpr.py:66
+msgid "FamilySearch : kompari gramps personojn kun FS personojn."
+msgstr "FamilySearch: Compare Gramps com pessoas com FS."
+
+#: PersonFS/PersonFS.py:99
+msgid "PersonFS : minibrowser ne havebla."
+msgstr "Personfs: Minibrowser não está disponível."
+
+#: PersonFS/PersonFS.py:105
+msgid "PersonFS : minibrowser2 ne havebla."
+msgstr "Personfs: Minibrowser2 não está disponível."
+
+#: PersonFS/PersonFS.py:111
+msgid "PersonFS : getcode ne havebla."
+msgstr "Personfs: getCode não está disponível."
+
+#: PersonFS/PersonFS.py:320
+msgid "Pasvorta erraro. La funkcioj de FamilySearch ne estos disponeblaj."
+msgstr "Erro de senha. As funções do FamilySearch não estarão disponíveis."
+
+#: PersonFS/PersonFS.py:322 PersonFS/PersonFS.py:361
+msgid "Malsukcesa konekto. La funkcioj de FamilySearch ne estos disponeblaj."
+msgstr "Conexão com falha. As funções do FamilySearch não estarão disponíveis."
+
+#: PersonFS/PersonFS.py:358
+msgid "Pasvorta eraro. La funkcioj de FamilySearch ne estos disponeblaj."
+msgstr "Erro de senha. As funções do FamilySearch não estarão disponíveis."
+
+#: PersonFS/PersonFS.py:718
+msgid "\tTitolo estas postulata.\n\nAldonu citaĵotipan noton al via citaĵo:\nla unua linio servos kiel titolo."
+msgstr ""
+"\ttitle é necessário. \n"
+" \n"
+"aldonu citação Nota para sua cotação: \n"
+"A primeira linha servirá como um título."
+
+#: PersonFS/PersonFS.py:881
+msgid "kopii al gramps"
+msgstr "Copie para Gramps"
+
+#: PersonFS/PersonFS.py:1028
+#, python-format
+msgid "Redakti : %s - %s - %s"
+msgstr "Editar: %s - %s - %s"
+
+#: PersonFS/PersonFS.py:1059
+msgid "Ligi la du."
+msgstr "Para amarrar os dois."
+
+#: PersonFS/PersonFS.py:1064
+msgid "Kopii elekton de gramps al FS"
+msgstr "Copie uma opção de Gramps para FS"
+
+#: PersonFS/PersonFS.py:1069
+msgid "Kopii elekton de FS al gramps"
+msgstr "Copie uma opção de FS para Gramps"
+
+#: PersonFS/PersonFS.py:1131
+msgid "Pardonu, nur edzaj, eventaj, nomaj aŭ notaj linioj povas esti elektitaj."
+msgstr "Desculpe, apenas o marido, o evento, o nome ou as linhas de anotações podem ser escolhidos."
+
+#: PersonFS/PersonFS.py:1137 PersonFS/PersonFS.py:1152
+#: PersonFS/PersonFS.py:1167
+msgid "Koloro"
+msgstr "Cor"
+
+#: PersonFS/PersonFS.py:1138 PersonFS/PersonFS.py:1153
+msgid "Propreco"
+msgstr "Peculiaridade"
+
+#: PersonFS/PersonFS.py:1139 PersonFS/PersonFS.py:1168
+msgid "Dato"
+msgstr "Data"
+
+#: PersonFS/PersonFS.py:1140 PersonFS/PersonFS.py:1155
+msgid "Gramps Valoro"
+msgstr "Valor de Gramps"
+
+#: PersonFS/PersonFS.py:1141 PersonFS/PersonFS.py:1171
+msgid "FS Dato"
+msgstr "Data do FS"
+
+#: PersonFS/PersonFS.py:1142 PersonFS/PersonFS.py:1157
+msgid "FS Valoro"
+msgstr "Valor FS"
+
+#: PersonFS/PersonFS.py:1145 PersonFS/PersonFS.py:1160
+#: PersonFS/PersonFS.py:1175
+msgid "xTipo"
+msgstr "Xtipo"
+
+#: PersonFS/PersonFS.py:1146 PersonFS/PersonFS.py:1161
+#: PersonFS/PersonFS.py:1176
+msgid "xGr"
+msgstr "xgr"
+
+#: PersonFS/PersonFS.py:1147 PersonFS/PersonFS.py:1162
+#: PersonFS/PersonFS.py:1177
+msgid "xFs"
+msgstr "XFS"
+
+#: PersonFS/PersonFS.py:1148 PersonFS/PersonFS.py:1163
+#: PersonFS/PersonFS.py:1178
+msgid "xGr2"
+msgstr "xgr2"
+
+#: PersonFS/PersonFS.py:1149 PersonFS/PersonFS.py:1164
+#: PersonFS/PersonFS.py:1179
+msgid "xFs2"
+msgstr "XFS2"
+
+#: PersonFS/PersonFS.py:1154 PersonFS/PersonFS.py:1169
+msgid "Titolo"
+msgstr "Título"
+
+#: PersonFS/PersonFS.py:1156 PersonFS/PersonFS.py:1172
+msgid "FS Titolo"
+msgstr "Título FS"
+
+#: PersonFS/PersonFS.py:1170
+msgid "Gramps URL"
+msgstr "Gramps URL"
+
+#: PersonFS/PersonFS.py:1173
+msgid "FS URL"
+msgstr "FS URL"
+
+#: PersonFS/PersonFS.py:1202 PersonFS/komparo.py:1204 PersonFS/utila.py:187
+msgid "FamilySearch etikedoj"
+msgstr "Tags de pesquisa em família"
+
+#: PersonFS/PersonFS.py:1408 PersonFS/PersonFS.py:1452
+msgid "score"
+msgstr "pontuação"
+
+#: PersonFS/PersonFS.py:1409 PersonFS/PersonFS.py:1453
+msgid "FS Id"
+msgstr "Fs id"
+
+#: PersonFS/PersonFS.py:1410 PersonFS/PersonFS.py:1454
+msgid "Nomo, antaŭnomo"
+msgstr "Primeiro nome"
+
+#: PersonFS/PersonFS.py:1411 PersonFS/PersonFS.py:1455
+msgid "Birth"
+msgstr "Nascimento"
+
+#: PersonFS/PersonFS.py:1412 PersonFS/PersonFS.py:1456
+msgid "Death"
+msgstr "Falecimento"
+
+#: PersonFS/PersonFS.py:1413 PersonFS/PersonFS.py:1457
+msgid "Parents"
+msgstr "Pais"
+
+#: PersonFS/PersonFS.py:1414 PersonFS/PersonFS.py:1458
+msgid "Spouses"
+msgstr "Cônjuges"
+
+#: PersonFS/PersonFS.py:1432
+msgid "Eraro: neniuj datumoj."
+msgstr "Erro: sem dados."
+
+#: PersonFS/PersonFS.py:1440
+#, python-format
+msgid "Neniuj verŝajnaj duplikatoj por la persono %s trovita de la retejo \"FamilySearch\"."
+msgstr "Não há duplicações prováveis para a pessoa que %s encontrou no site \"FamilySearch\"."
+
+#: PersonFS/PersonFS.py:1787 PersonFS/PersonFS.py:1884
+#: PersonFS/PersonFS.py:2020 PersonFS/komparo.py:112 PersonFS/komparo.py:1052
+msgid "Ne konektita al FamilySearch"
+msgstr "Não conectado ao FamilySearch"
+
+#: PersonFS/PersonFS.py:1922 PersonFS/PersonFS.py:1928
+msgid "Persono"
+msgstr "Uma pessoa"
+
+#: PersonFS/PersonFS.py:2005 PersonFS/PersonFS.py:2007
+msgid "Familio"
+msgstr "Família"
+
+#: PersonFS/fs_constants.py:63
+msgid "Vivskizo"
+msgstr "Esboço da vida"
+
+#: PersonFS/fs_constants.py:64 PersonFS/fs_constants.py:65
+msgid "Deklaro de naskiĝo"
+msgstr "Uma declaração de nascimento"
+
+#: PersonFS/fs_constants.py:66 PersonFS/fs_constants.py:67
+msgid "Deklaro de morto"
+msgstr "Declaração de morte"
+
+#: PersonFS/fs_constants.py:68
+msgid "Nekrologo"
+msgstr "Um obituário"
+
+#: PersonFS/fs_constants.py:69
+msgid "Civitaneco"
+msgstr "Cidadania"
+
+#: PersonFS/fs_db.py:68
+msgid "FamilySearch : krei etikadojn"
+msgstr "FamilySearch: Crie ética"
+
+#: PersonFS/instdep.py:43
+msgid "PersonGN : pip ne trovita."
+msgstr "Personn: pip não encontrado."
+
+#: PersonFS/instdep.py:71
+#, python-format
+msgid "dependeco %s ne trovita"
+msgstr "Dependência %s não encontrado"
+
+#: PersonFS/instdep.py:74
+#, python-format
+msgid "dependeco %s instalita, versio %s"
+msgstr "Dependência %s instalado, versão %s"
+
+#: PersonFS/komparo.py:71
+msgid "FamilySearch Komparo Opcionoj"
+msgstr "Opções de comparação do FamilySearch"
+
+#: PersonFS/komparo.py:72
+msgid "Nombro tagoj"
+msgstr "Dias numéricos"
+
+#: PersonFS/komparo.py:73
+msgid "Nombro da tagoj inter du komparoj"
+msgstr "Número de dias entre duas comparações"
+
+#: PersonFS/komparo.py:76
+msgid "Devigi komparo"
+msgstr "Para forçar uma comparação"
+
+#: PersonFS/komparo.py:77
+msgid "Kompari sendepende de la nombro da tagoj."
+msgstr "Compare independentemente do número de dias."
+
+#: PersonFS/komparo.py:81
+msgid "Person Filter"
+msgstr "Filtro de pessoas"
+
+#: PersonFS/komparo.py:88
+#, python-format
+msgid "All %s"
+msgstr "Todos %s"
+
+#: PersonFS/komparo.py:88
+msgid "Persons"
+msgstr "Pessoas"
+
+#: PersonFS/komparo.py:103
+msgid "FamilySearch Komparo"
+msgstr "Comparação de pesquisa em família"
+
+#: PersonFS/komparo.py:107
+msgid "Options"
+msgstr "Opções"
+
+#: PersonFS/komparo.py:114
+msgid "FamilySearch : Komparo"
+msgstr "FamilySearch: Comparação"
+
+#: PersonFS/komparo.py:132
+msgid "Konstruante la ordigitan liston (1/2)"
+msgstr "Construindo a lista ordenada (1/2)"
+
+#: PersonFS/komparo.py:158
+msgid "Procesante la liston (2/2)"
+msgstr "Processando a lista (2/2)"
+
+#: PersonFS/komparo.py:199 PersonFS/komparo.py:218
+#, python-format
+msgid "FS ID %s ne trovita"
+msgstr "Fs id %s não encontrado"
+
+#: PersonFS/komparo.py:267 PersonFS/komparo.py:273
+msgid "male"
+msgstr "masculino"
+
+#: PersonFS/komparo.py:269 PersonFS/komparo.py:275
+msgid "female"
+msgstr "feminino"
+
+#: PersonFS/komparo.py:271 PersonFS/komparo.py:277
+msgid "unknown"
+msgstr "desconhecido"
+
+#: PersonFS/komparo.py:281
+msgid "Sekso:"
+msgstr "Sexo:"
+
+#: PersonFS/komparo.py:342 PersonFS/komparo.py:358 PersonFS/komparo.py:365
+msgid "Name"
+msgstr "Nome"
+
+#: PersonFS/komparo.py:515
+msgid "Father"
+msgstr "Pai"
+
+#: PersonFS/komparo.py:528
+msgid "Mother"
+msgstr "Mãe"
+
+#: PersonFS/komparo.py:586 PersonFS/komparo.py:605 PersonFS/komparo.py:689
+#: PersonFS/komparo.py:850
+msgid "Spouse"
+msgstr "Cônjuge"
+
+#: PersonFS/komparo.py:812 PersonFS/komparo.py:829 PersonFS/komparo.py:866
+#: PersonFS/komparo.py:881
+msgid "Child"
+msgstr "Filho"
+
+#: PersonFS/komparo.py:1059 PersonFS/komparo.py:1061 PersonFS/komparo.py:1063
+msgid "Esenco"
+msgstr "Essência"
+
+#: PersonFS/komparo.py:1073 PersonFS/komparo.py:1075 PersonFS/komparo.py:1077
+msgid "Aliaj nomoj"
+msgstr "Outros nomes"
+
+#: PersonFS/komparo.py:1088 PersonFS/komparo.py:1090 PersonFS/komparo.py:1092
+msgid "Gepatroj"
+msgstr "Pais"
+
+#: PersonFS/komparo.py:1102 PersonFS/komparo.py:1104 PersonFS/komparo.py:1106
+msgid "Familioj"
+msgstr "Famílias"
+
+#: PersonFS/komparo.py:1116 PersonFS/komparo.py:1118 PersonFS/komparo.py:1120
+msgid "Faktoj"
+msgstr "Fatos"
+
+#: PersonFS/utila.py:23
+msgid "Konstrui FSID listo (1/"
+msgstr "Construa a lista de FSID (1//"
+
+#: PersonFS/utila.py:29 PersonFS/utila.py:33
+#, python-format
+msgid "«FamilySearch» duplikata ID : %s "
+msgstr "«FamilySearch» Duplicado ID: %S"
+
+#: PersonFS/utila.py:32
+msgid "Duplikata FSFTID"
+msgstr "Duplicado fsftid"
+
+#: PersonFS/utila.py:34
+msgid "_Daŭru averton"
+msgstr "_Al um aviso"
+
+#: PersonFS/utila.py:34
+msgid "_Ĉesu averton"
+msgstr "_ Cell Um aviso"
+
+#: PersonFS/utila.py:41
+msgid "Konstrui FSID listo por lokoj (2/"
+msgstr "Construa a lista FSID para locais (2/"
+
+#: PersonFS/PersonFS.glade:19 PersonFS/PersonFS.glade:279
+#: PersonFS/PersonFS.glade:751
+msgid "xxxx-xxx"
+msgstr "xxxx-xxx"
+
+#: PersonFS/PersonFS.glade:36
+msgid "………"
+msgstr "………"
+
+#: PersonFS/PersonFS.glade:128
+msgid "PersonFS Preferoj"
+msgstr "PERSONFS Preferências"
+
+#: PersonFS/PersonFS.glade:154
+msgid "Alklakante la Apliki-Butonon, mi konsentas\nPersonFS ŝatus scii viajn bazajn FamilySearch-profilinformojn kaj alirdatenojn pri viaj prapatroj de la FamilySearch genealogia arbo.\nPersonFS uzos ĉi tiujn informojn konforme al iliaj respektivaj servokondiĉoj kaj privatecaj politikoj.\n"
+msgstr ""
+"Ao clicar no botão do aplicativo, eu concordo que os \n"
+"personfs gostariam de conhecer suas informações básicas de perfil familiar e acesso a namoro sobre seus ancestrais da árvore genealógica da FamilySearch.\n"
+
+#: PersonFS/PersonFS.glade:171
+msgid "FamilySearch identeco :"
+msgstr "Identidade do FamilySearch:"
+
+#: PersonFS/PersonFS.glade:194
+msgid "FamilySearch pasvorto :"
+msgstr "Senha do FamilySearch:"
+
+#: PersonFS/PersonFS.glade:218
+msgid "Konservi mian pasvorton, mi konscias pri la riskoj."
+msgstr "Salve minha senha, estou ciente dos riscos."
+
+#: PersonFS/PersonFS.glade:243
+msgid "ŝalti aŭtomatan etikedadon"
+msgstr "Ligue a etiqueta automática"
+
+#: PersonFS/PersonFS.glade:247
+msgid "Se ĉi tiu skatolo estas nemarkita, la etikedoj ne estos kreitaj per la «gramplet», nek per la importo. Nur la ilo \"FamilySearch : Komparo\" difinos la etikedojn."
+msgstr "Se esta caixa não estiver marcada, as tags não serão criadas pelo \"Glammment\" ou pela importação. Somente a ferramenta \"FamilySearch: comparação\" definirá as tags."
+
+#: PersonFS/PersonFS.glade:296
+msgid "Ligi"
+msgstr "Para anexar"
+
+#: PersonFS/PersonFS.glade:332
+msgid "Nomo :"
+msgstr "Nome:"
+
+#: PersonFS/PersonFS.glade:353
+msgid "Antaŭnomo :"
+msgstr "Primeiro nome:"
+
+#: PersonFS/PersonFS.glade:374
+msgid "Sekso :"
+msgstr "Sexo:"
+
+#: PersonFS/PersonFS.glade:395
+msgid "Nasko :"
+msgstr "Aniversário:"
+
+#: PersonFS/PersonFS.glade:416
+msgid "Loko :"
+msgstr "Localização:"
+
+#: PersonFS/PersonFS.glade:435
+msgid "Lanĉi"
+msgstr "Lançar"
+
+#: PersonFS/PersonFS.glade:450
+msgid "Morto :"
+msgstr "Morte:"
+
+#: PersonFS/PersonFS.glade:554
+msgid "Aldoni mian personon al FamilySearch"
+msgstr "Adicione minha pessoa à pesquisa em família"
+
+#: PersonFS/PersonFS.glade:642
+msgid "Reĝimo :  "
+msgstr "Regime:"
+
+#: PersonFS/PersonFS.glade:651
+msgid "Serĉi"
+msgstr "Procurar"
+
+#: PersonFS/PersonFS.glade:670
+msgid "Ĉefa"
+msgstr "Principal"
+
+#: PersonFS/PersonFS.glade:671
+msgid "Notoj"
+msgstr "Notas"
+
+#: PersonFS/PersonFS.glade:672
+msgid "Fontoj"
+msgstr "Fontes"
+
+#: PersonFS/PersonFS.glade:697
+msgid "Vidi FS duplikatojn"
+msgstr "Veja duplicatas FS"
+
+#: PersonFS/PersonFS.glade:710
+msgid "1-klaka importo"
+msgstr "Importação de 1 clique"
+
+#: PersonFS/PersonFS.glade:714
+msgid "Importas edzoj, gepatroj kaj infanoj kun unu kliko"
+msgstr "Importar maridos, pais e filhos com uma camarilha"
+
+#: PersonFS/PersonFS.glade:724
+msgid "importi"
+msgstr "Importar"
+
+#: PersonFS/PersonFS.glade:737
+msgid "FamilySearch Identiga N° :"
+msgstr "FamilySearch Identificando não:"
+
+#: PersonFS/PersonFS.glade:741
+msgid "Klaku min por kopii FSFTID al tondujo"
+msgstr "Clique em mim para copiar o fsftid para a área de transferência"
+
+#: PersonFS/PersonFS.glade:791
+msgid "Statuso de esencaj informoj (precipa nomo/antaŭnomo, sekso, datoj de naskiĝo kaj morto)"
+msgstr "Status da informação essencial (nome principal/primeiro nome, gênero, datas de nascimento e morte)"
+
+#: PersonFS/PersonFS.glade:811
+msgid "Statuso de familiaj ligoj (gepatroj, geedzoj, infanoj)"
+msgstr "Status dos laços familiares (pais, cônjuges, filhos)"
+
+#: PersonFS/PersonFS.glade:831
+msgid "Statuso de eventoj"
+msgstr "Status dos eventos"
+
+#: PersonFS/PersonFS.glade:851
+msgid "Statuso de dokumentoj"
+msgstr "Status de documentos"
+
+#: PersonFS/PersonFS.glade:871
+msgid "Statuso de duploj"
+msgstr "Status duplica"
+
+#: PersonFS/PersonFS.glade:890
+msgid "refreŝigi"
+msgstr "Atualizar"
+
+#: PersonFS/PersonFS.glade:909
+msgid "  "
+msgstr "[null,null,eo"
+
+#: PersonFS/PersonFS.glade:920
+msgid "markita kiel konforma"
+msgstr "marcado como conformado"
