@@ -38,7 +38,9 @@ from gramps.gen.const import GRAMPS_LOCALE as glocale
 try:
     _trans = glocale.get_addon_translator(__file__)
 except ValueError:
-    _trans = glocale.translation
+    # no translation of this addon in the user's language: fall back to
+    # English instead of showing the Esperanto source strings
+    _trans = glocale.get_addon_translator(__file__, languages=list(glocale.language) + ["en"])
 _ = _trans.gettext
 
 stato_tags = (
