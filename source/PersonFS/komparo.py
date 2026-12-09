@@ -578,7 +578,7 @@ def aldEdzKompNotoj(db, grPersono, fsPerso) :
   """
   grFamilioj = grPersono.get_family_handle_list()
   fsEdzoj = fsPerso._paroj.copy()
-  fsInfanoj = fsPerso._infanojCP.copy()
+  fsInfanoj = _fs_children_cp(fsPerso)
   fsid = fsPerso.id
   res = list()
   
@@ -652,6 +652,33 @@ def aldEdzKompNotoj(db, grPersono, fsPerso) :
 
 
 
+def _fs_children_cp(fsPerso):
+  """
+  All child-and-parents relationships where fsPerso is a parent.
+  fsPerso._infanojCP misses the ones downloaded before fsPerso itself was
+  in the gedcomx_v1 index (the library links them only to persons already
+  known), so the whole relationship index is searched too.
+  """
+  fsid = fsPerso.id
+  res = set(fsPerso._infanojCP)
+  for cp in list(gedcomx_v1.ChildAndParentsRelationship._indekso.values()):
+    if ((cp.parent1 and cp.parent1.resourceId == fsid)
+        or (cp.parent2 and cp.parent2.resourceId == fsid)):
+      res.add(cp)
+  return res
+
+
+def _fs_child_ids(fsPerso, fsInfanoj):
+  """ FamilySearch ids of the children of fsPerso, or None if unknown """
+  ids = {cp.child.resourceId for cp in fsInfanoj if cp.child}
+  if fsPerso.display :
+    for f in fsPerso.display.familiesAsParent or () :
+      ids |= {c.resourceId for c in (f.children or ()) if c}
+  elif not ids :
+    return None
+  return ids
+
+
 def aldEdzKomp(db, grPersono, fsPerso) :
   """
   " aldonas edzan komparon
@@ -670,7 +697,7 @@ def aldEdzKomp(db, grPersono, fsPerso) :
         if f2.person1.resourceId == f.parent1.resourceId and f2.person2.resourceId == f.parent2.resourceId :
           trovita = True
           break
-        if f2.person1.resourceId == f.parent2.resourceId and f2.person1.resourceId == f.parent2.resourceId :
+        if f2.person1.resourceId == f.parent2.resourceId and f2.person2.resourceId == f.parent1.resourceId :
           trovita = True
           break
       if trovita == False :
@@ -680,7 +707,8 @@ def aldEdzKomp(db, grPersono, fsPerso) :
         f2.person1.resourceId = f.parent1.resourceId
         f2.person2.resourceId = f.parent2.resourceId
         fsEdzoj.add(f2)
-  fsInfanoj = fsPerso._infanojCP.copy()
+  fsInfanoj = _fs_children_cp(fsPerso)
+  fsChildIds = _fs_child_ids(fsPerso, fsInfanoj)
   fsid = fsPerso.id
   res = list()
   
@@ -845,8 +873,8 @@ def aldEdzKomp(db, grPersono, fsPerso) :
             fsInfanoj.remove(triopo)
             break
         koloro = "yellow"
-        if infanoFsid and not any(t.child and t.child.resourceId == infanoFsid
-                                  for t in fsPerso._infanojCP) :
+        if (infanoFsid and fsChildIds is not None
+            and infanoFsid not in fsChildIds) :
           # linked in Gramps to a person FamilySearch does not show as child
           koloro = "orange"
         if fsInfanoId != '' and fsInfanoId == infanoFsid :
