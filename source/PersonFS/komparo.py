@@ -545,6 +545,9 @@ def aldGepKomp(db, grPersono, fsPersono ) :
     koloro = "yellow"
   elif father is None and fsfather_id != '':
     koloro = "yellow3"
+  elif father and not fatherFsid :
+    # not linked yet (the auto-link tool can link it): not a contradiction
+    koloro = "yellow"
   if father or fsFather :
     res.append ( ( koloro , _trans.gettext('Father')
         , grperso_datoj(db, father) , ' ' + father_name + ' [' + fatherFsid  + ']'
@@ -558,6 +561,9 @@ def aldGepKomp(db, grPersono, fsPersono ) :
     koloro = "yellow"
   elif mother is None and fsmother_id != '':
     koloro = "yellow3"
+  elif mother and not motherFsid :
+    # not linked yet (the auto-link tool can link it): not a contradiction
+    koloro = "yellow"
   if mother or fsMother :
     res.append( ( koloro , _trans.gettext('Mother')
         , grperso_datoj(db, mother) , ' ' + mother_name + ' [' + motherFsid + ']'
@@ -711,6 +717,9 @@ def aldEdzKomp(db, grPersono, fsPerso) :
           break
       
       koloro = "yellow"
+      if edzoFsid and fsEdzoId == '' :
+        # linked in Gramps to a person FamilySearch does not show as spouse
+        koloro = "orange"
       if edzoFsid and edzoFsid == fsEdzoId :
         koloro = "green"
       if edzo_handle == None and fsEdzoId == '' :
@@ -836,6 +845,10 @@ def aldEdzKomp(db, grPersono, fsPerso) :
             fsInfanoj.remove(triopo)
             break
         koloro = "yellow"
+        if infanoFsid and not any(t.child and t.child.resourceId == infanoFsid
+                                  for t in fsPerso._infanojCP) :
+          # linked in Gramps to a person FamilySearch does not show as child
+          koloro = "orange"
         if fsInfanoId != '' and fsInfanoId == infanoFsid :
           koloro = "green"
         if PersonFS.PersonFS.fs_Tree :
@@ -985,7 +998,9 @@ def aldAliajFaktojKomp(db, person, fsPerso ) :
         fsFaktoLoko = fsFakto.place.original or ''
       fsFaktoPriskribo = fsFakto.value or ''
       if (grFaktoDato != fsFaktoDato) :
-        koloro = "orange"
+        koloro = "yellow"
+        if matching.year_colour(_gramps_year(event), _fs_year(fsFakto)) == matching.RED :
+          koloro = "orange"
     if fsFaktoLoko == '' :
       fsValoro = fsFaktoPriskribo
     else :
@@ -1101,7 +1116,7 @@ def kompariFsGr(fsPersono,grPersono,db,model=None,dupdok=False):
   # Komparo de aliaj nomoj
   if len(resNomoj)>0 :
     for linio in resNomoj:
-      if linio[0] != "green" : FS_Nomo = True
+      if linio[0] in ("red", "orange") : FS_Nomo = True
     if model :
       if not PersonFS.PersonFS.fs_Tree:
         nomo_id = model.add(['white',_('Aliaj nomoj'),'==========','============================','==========',colFS,'',False,'Aliaj nomoj',None,None,None,None]  )
@@ -1116,7 +1131,7 @@ def kompariFsGr(fsPersono,grPersono,db,model=None,dupdok=False):
   res = aldGepKomp(db, grPersono, fsPersono)
   FS_Gepatro=False
   for linio in res:
-    if linio[0] != "green" : FS_Gepatro = True
+    if linio[0] in ("red", "orange") : FS_Gepatro = True
   if(model and len(res)) :
     if not PersonFS.PersonFS.fs_Tree:
       gepatro_id = model.add(['white',_('Gepatroj'),'==========','============================','==========',colFS,'',False,'Gepatroj',None,None,None,None]  )
@@ -1130,7 +1145,7 @@ def kompariFsGr(fsPersono,grPersono,db,model=None,dupdok=False):
   # Komparo de familioj
   res = aldEdzKomp(db, grPersono, fsPersono)
   for linio in res:
-    if linio[0] != "green" : FS_Familio = True
+    if linio[0] in ("red", "orange") : FS_Familio = True
   if(model and len(res)) :
     if not PersonFS.PersonFS.fs_Tree:
       familio_id = model.add(['white',_('Familioj'),'==========','============================','==========',colFS,'',False,'Familioj',None,None,None,None]  )
@@ -1144,7 +1159,7 @@ def kompariFsGr(fsPersono,grPersono,db,model=None,dupdok=False):
   # Komparo de aliaj faktoj
   res = aldAliajFaktojKomp(db, grPersono, fsPersono)
   for linio in res:
-    if linio[0] != "green" : FS_Fakto = True
+    if linio[0] in ("red", "orange") : FS_Fakto = True
   if model and len(res):
     if not PersonFS.PersonFS.fs_Tree:
       fakto_id = model.add(['white',_('Faktoj'),'==========','============================','==========',colFS,'',False,'Faktoj',None,None,None,None]  )
