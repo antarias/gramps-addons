@@ -278,7 +278,10 @@ class FSAutoLink(PluginWindows.ToolManagedWindowBatch):
     progress = ProgressMeter(self.get_title(), '', can_cancel=True, parent=self.uistate.window)
     try:
       for generation in range(1, generations + 1):
-        current = [(handle, fsid) for handle, fsid in current if handle not in visited]
+        # with pedigree collapse the same ancestor is reached through several
+        # children: keep each person once (order kept for a stable report)
+        current = list(dict.fromkeys((handle, fsid) for handle, fsid in current
+                                     if handle not in visited))
         if not current:
           break
         visited.update(handle for handle, _fsid in current)
@@ -298,6 +301,7 @@ class FSAutoLink(PluginWindows.ToolManagedWindowBatch):
 
         proposals = []
         next_generation = []
+        handled_parents = set()
         for handle, fsid in current:
           child = self.db.get_person_from_handle(handle)
           child_name = name_displayer.display(child)
@@ -313,6 +317,12 @@ class FSAutoLink(PluginWindows.ToolManagedWindowBatch):
           for role, gramps_parent, fs_candidates in (
               (_("father of %s") % child_name, father, fs_fathers),
               (_("mother of %s") % child_name, mother, fs_mothers)):
+            # siblings in the same generation share their parents: propose
+            # and report each parent only once
+            if gramps_parent:
+              if gramps_parent.get_handle() in handled_parents:
+                continue
+              handled_parents.add(gramps_parent.get_handle())
             self._handle_role(role, gramps_parent, fs_candidates, used_fsids, proposals,
                               next_generation, stats, report)
 
