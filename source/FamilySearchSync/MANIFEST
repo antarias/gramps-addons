@@ -1,0 +1,5 @@
+FamilySearchSync/fssync/*.py
+FamilySearchSync/fssync/*/*.py
+FamilySearchSync/LICENSE
+FamilySearchSync/README.md
+FamilySearchSync/ARCHITECTURE.md

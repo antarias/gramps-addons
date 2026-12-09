@@ -6,6 +6,7 @@
 
 class FsError(Exception):
   """ FamilySearch could not answer (network, server error, unexpected status) """
+  quiet = True            # expected: shown to the user, no traceback in the log
 
   def __init__(self, message, status=None, url=None):
     super().__init__(message)

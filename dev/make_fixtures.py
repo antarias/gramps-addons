@@ -16,7 +16,9 @@ import os
 import re
 import sys
 
-ID_RE = re.compile(r'\b[A-Z0-9]{4}-[A-Z0-9]{2,4}\b')
+# FamilySearch ids (also inside relationship ids such as P2SM3B-889); a match
+# without letters is a date such as 1837-03 and is left alone
+ID_RE = re.compile(r'[A-Z0-9]{4}-[A-Z0-9]{2,4}\b')
 DROP_KEYS = {'attribution', 'links', 'identifiers', 'sourceDescriptions',
              'places', 'description', 'sources', 'personInfo', 'display',
              'sortKey', 'changeMessage', 'contributor', 'resource',
@@ -61,7 +63,10 @@ class Anonymiser:
     return self.places[text]
 
   def ids_in(self, text):
-    return ID_RE.sub(lambda m: self.fsid(m.group(0)), text)
+    def replace(match):
+      text = match.group(0)
+      return self.fsid(text) if re.search('[A-Z]', text) else text
+    return ID_RE.sub(replace, text)
 
   def walk(self, obj, parent_key=''):
     if isinstance(obj, dict):

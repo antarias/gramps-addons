@@ -72,14 +72,21 @@ other addons in Gramps' `sys.path` (PersonFS used flat names like `tree`).
    field, Gramps value, FamilySearch value, colour and kind. Name and year
    similarity come from PersonFS `matching.py` (copied unchanged with its
    tests).
-5. **Services** (phases 4–5). Compare, Auto-link and Import as plain classes
-   that take a source, the database, a per-run cache, a progress callback and
-   a cancel flag. They decide what to download, call the engine and write
+5. **Services** (`fssync/services/`). Compare, Auto-link (and Import, phase 5)
+   as plain classes that take the database and a per-run `Cache` of
+   FamilySearch persons. Their steps are of two kinds: *fetch* steps only use
+   the network and may run in a worker thread; *plan/apply* steps read and
+   write Gramps and run in the GTK thread. They call the engine and write
    through the adapter.
-6. **UI** (phases 4–5). The gramplet and the tools only render `Difference`s
-   and options. Network work runs in a worker thread; results come back to
-   GTK with `GLib.idle_add`. A progress bar and a cancel button are always
-   available.
+6. **UI** (`fssync/ui/`, `FamilySearchSyncTools.py`). The tools collect
+   options and show progress and results. A `Job` runs the work in a thread;
+   `job.main(f)` runs a Gramps step in the GTK thread (via `GLib.idle_add`)
+   and returns its result, so the worker code stays linear. A small progress
+   window with Cancel is shown; changing the open tree cancels the run.
+   Sign-in (`fssync/auth.py` + `ui/signin.py`): the pasted block is checked
+   in a worker thread; the session lives only in memory (`SignIn`). For
+   development, `FSSYNC_CAPTURE=<capture folder>` reads a capture instead of
+   the network.
 
 ## Colours and tags
 
@@ -129,7 +136,8 @@ strings, global state.
 3. Gramps writer: link/unlink, tags, `personfs_stato`, copy single fields
    (done; `compare.tags.change_tags` keeps the PersonFS change tags).
 4. Compare and Auto-link tools on the services, non-blocking, with progress
-   and cancel.
+   and cancel (done, 0.4.0 beta: `FamilySearchSyncTools.py`, `fssync/services`,
+   `fssync/ui`, `fssync/auth.py`; installable next to PersonFS).
 5. Gramplet: side-by-side view, sign-in, copy actions; Import.
 6. Retire PersonFS (migration note), release 1.0.
 
