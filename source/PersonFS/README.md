@@ -14,8 +14,10 @@ full history and keeps its license (GPL v3, see [LICENSE](LICENSE)).
 Changes in this fork:
 
 - **New tool *FamilySearch: Auto-link Ancestors*** (see below).
-- **Sign-in with the system browser**, so accounts with two-step verification
-  (code by e-mail) can connect.
+- **Ready for two-step verification (MFA)**: sign-in with the system
+  browser, so accounts that receive a verification code (by e-mail or
+  otherwise) can connect. The gramplet and the three tools share the same
+  sign-in and the same session.
 - **English interface** when the addon has no translation in your language
   (the original showed its Esperanto source texts), English tool names in the
   menus and English names for the comparison tags.
@@ -61,11 +63,15 @@ If you had the original PersonFS installed from the `jmichault` project, this
 version replaces it. Back up your family tree first: the tools write links
 and tags into it.
 
-### Sign-in
+### Sign-in (two-step verification / MFA supported)
 
-The first time a FamilySearch function is used, PersonFS asks for your
-FamilySearch user name and password. If the password sign-in fails (for
-example because your account has two-step verification), it offers to sign in
+PersonFS works with FamilySearch accounts that have **two-step verification
+(MFA)** enabled; you do not need to turn it off.
+
+The first time a FamilySearch function is used (the FS gramplet or any of the
+tools), PersonFS asks for your FamilySearch user name and password. If the
+password sign-in is not possible (for example because your account has
+two-step verification, or you leave the password empty), it offers to sign in
 with your browser:
 
 1. Click **Open FamilySearch**; the sign-in page opens in your browser.
@@ -73,7 +79,13 @@ with your browser:
 3. Copy the text the final page shows and paste it in the dialog.
 4. Click **Connect**.
 
-The session lasts until Gramps is closed.
+The gramplet and the tools share this session, which lasts until Gramps is
+closed. If you cancel the sign-in started by the gramplet, it does not ask
+again at every person; open the gramplet preferences to sign in again.
+
+With MFA, leaving the password empty in the preferences goes straight to the
+browser sign-in. Your password and the verification code are typed only on
+the FamilySearch page.
 
 ## The FS gramplet
 

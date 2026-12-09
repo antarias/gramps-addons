@@ -330,6 +330,9 @@ class PersonFS(Gramplet):
   fs_client_id = CONFIG.get("preferences.fs_client_id") #
   # fs_etikedado = True se ne definita
   fs_etikedado = not CONFIG.get("preferences.fs_etikedado") == 'False'
+  # set when the user cancels or fails the sign-in started by the gramplet,
+  # so that it is not started again at every change of active person
+  login_declined = False
   print("fs_etikedado="+str(fs_etikedado))
   fs_Tree = None
   fs_TreeSercxo = None
@@ -452,29 +455,21 @@ class PersonFS(Gramplet):
     self.gui.WIDGET.show_all()
 
 
-  def konekti_FS(self):
-    if PersonFS.fs_sn == '' :
-      self.pref_clicked(None)
-    if not tree._FsSeanco:
-      print("konektas al FS")
-      tree._FsSeanco = gedcomx_v1.FsSession(PersonFS.fs_sn, PersonFS.fs_pasvorto, True, False, 2, PersonFS.lingvo)
-      #tree._FsSeanco = gedcomx_v1.FsSession(PersonFS.fs_sn, PersonFS.fs_pasvorto, False, False, 2, PersonFS.lingvo)
-    if PersonFS.fs_client_id != '':
-      tree._FsSeanco.client_id=PersonFS.fs_client_id
-      tree._FsSeanco.login_password()
-    else :
-      #tree._FsSeanco.login()
-      if not tree._FsSeanco.logged :
-        tree._FsSeanco.login_openid('a02j000000KTRjpAAH','https://misbach.github.io/fs-auth/index_raw.html')
-      if not tree._FsSeanco.logged :
-        login_selenium(0)
-      if not tree._FsSeanco.logged :
-        login_browser(0)
-    if tree._FsSeanco.stato == gedcomx_v1.fs_session.STATO_PASVORTA_ERARO :
-      WarningDialog(_('Pasvorta eraro. La funkcioj de FamilySearch ne estos disponeblaj.'))
+  def konekti_FS(self, force=False):
+    """
+    " connect the gramplet to FamilySearch through aki_sesio, the single
+    " sign-in chain shared with the tools (password, then the system browser,
+    " which also works with two-step verification)
+    """
+    if force:
+      # new credentials from the preferences: start a new session
+      tree._FsSeanco = None
+      PersonFS.login_declined = False
+    elif PersonFS.login_declined:
       return
-    elif not tree._FsSeanco.logged :
-      WarningDialog(_('Malsukcesa konekto. La funkcioj de FamilySearch ne estos disponeblaj.'))
+    session = PersonFS.aki_sesio(self)
+    if not session or not session.logged:
+      PersonFS.login_declined = True
       return
     if not PersonFS.fs_Tree:
       PersonFS.fs_Tree = tree.Tree()
@@ -1798,7 +1793,7 @@ class PersonFS(Gramplet):
         CONFIG.set("preferences.fs_pasvorto", PersonFS.fs_pasvorto) #
       CONFIG.set("preferences.fs_etikedado", str(PersonFS.fs_etikedado))
       CONFIG.save()
-      self.konekti_FS()
+      self.konekti_FS(force=True)
     
 
   def get_has_data(self, active_handle):
@@ -1823,7 +1818,7 @@ class PersonFS(Gramplet):
       self.set_has_data(False)
 
   def main(self):
-    if not tree._FsSeanco:
+    if not tree._FsSeanco or not tree._FsSeanco.logged:
       self.konekti_FS()
     active_handle = self.get_active('Person')
     self.modelKomp.cid=None
