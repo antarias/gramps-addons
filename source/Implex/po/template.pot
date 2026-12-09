@@ -33,6 +33,6 @@ msgstr ""
 #, python-format
 msgid ""
 "\n"
-"Pedigree Collapse (Implex) is calculated as (known-unique)/kwnon % of "
+"Pedigree Collapse (Implex) is calculated as (known-unique)/known % of "
 "ancestors per generation."
 msgstr ""

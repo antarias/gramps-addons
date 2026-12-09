@@ -30,7 +30,7 @@ def run(database, document, person):
     # Get ancestors from initial person
     ancestros_actuales = [person.get_handle()]
     
-    # Iterate for 12 gens
+    # Iterate for up to 11 generations
     for gen in range(1, 12): # Vamos hasta 11 generaciones
         siguiente_gen_handles = []
         
@@ -83,4 +83,4 @@ def run(database, document, person):
         ancestros_actuales = siguiente_gen_handles
 
     stab.write(sdoc)
-    sdoc.paragraph(_("\nPedigree Collapse (Implex) is calculated as (known-unique)/kwnon % of ancestors per generation."))    
+    sdoc.paragraph(_("\nPedigree Collapse (Implex) is calculated as (known-unique)/known % of ancestors per generation."))    
