@@ -17,10 +17,8 @@ matching, its tags and its comparison history are kept, so a tree already
 compared with PersonFS goes on where it was. Many thanks to Jean Michault.
 
 **Beta.** This version has the two tools and a gramplet that shows a person
-side by side with FamilySearch, searches, links and unlinks it, and copies
-FamilySearch data to Gramps. Importing relatives comes in a later version;
-until then you can keep PersonFS installed for it (from Jean Michault's
-repository). Both addons can be installed at the same time: they use the same
+side by side with FamilySearch, searches, links and unlinks it, copies
+FamilySearch data to Gramps and imports the relatives only in FamilySearch. Both addons can be installed at the same time: they use the same
 tags and the same comparison history. Back up your tree before trying a beta.
 
 ## Tools
@@ -113,8 +111,23 @@ and says whether FamilySearch suggests duplicates or records.
   date less precise than the Gramps one is not offered either.
   A place is looked up by name and created if there is none, so check new
   places if your places are a hierarchy. The whole copy is one transaction
-  (one *Undo*), and the person is compared and tagged again. Parents,
-  spouses and children are not copied yet.
+  (one *Undo*), and the person is compared and tagged again.
+- **Relatives**: the parents, spouses and children only in FamilySearch
+  (dark yellow) are marked with ← too. Copy to Gramps adds them without
+  duplicating anybody:
+  - a Gramps person already linked to that FamilySearch person is only
+    joined to the family;
+  - a Gramps person not linked yet that looks the same (name and years,
+    match 80 or more) is linked and joined (the row menu offers the other
+    candidates and *Create*);
+  - otherwise the relative is downloaded and created, with its names
+    (surnames split), sex, events and link, and joined.
+  A parent goes to the parent family with that place empty (the one with
+  the same other parent), or to a new family; a spouse to a new family; a
+  child to the family with the spouse that FamilySearch shows (add the
+  spouse first, or both at once). A Gramps relative not linked yet (yellow)
+  can be linked from its row. New persons are not tagged until you look at
+  them or run Compare.
 - The FamilySearch id opens the person on familysearch.org.
 - Right-click → *Copy the selected rows as text* (or Ctrl+C) and *Copy
   everything as text* put the comparison in the clipboard.

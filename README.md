@@ -4,7 +4,7 @@ Addons for [Gramps](https://gramps-project.org/) 6.0.
 
 | Addon | Type | Description |
 |---|---|---|
-| [FamilySearch Sync](source/FamilySearchSync) | Tools and gramplet | Compares and links the persons of a Gramps tree with the FamilySearch Family Tree. Tools: **Compare** tags the differences, **Auto-link Ancestors** links the ancestors generation by generation and tags them. Gramplet **FamilySearch**: the active person side by side with FamilySearch, search and link or unlink, and copy names, sex, events, dates and places to Gramps without losing data. Gramps stays usable while it works, downloads are cached, and sign-in uses your browser (works with two-step verification). Beta. |
+| [FamilySearch Sync](source/FamilySearchSync) | Tools and gramplet | Compares and links the persons of a Gramps tree with the FamilySearch Family Tree. Tools: **Compare** tags the differences, **Auto-link Ancestors** links the ancestors generation by generation and tags them. Gramplet **FamilySearch**: the active person side by side with FamilySearch, search and link or unlink, copy names, sex, events, dates and places to Gramps without losing data, and import the parents, spouses and children only in FamilySearch without duplicating anybody. Gramps stays usable while it works, downloads are cached, and sign-in uses your browser (works with two-step verification). Beta. |
 | [Implex](source/Implex) | Quick report | Pedigree collapse (implex) per generation. |
 
 ## Install from Gramps
@@ -37,8 +37,7 @@ up to commit `5fb0a07`). Many thanks to Jean Michault.
 FamilySearch Sync keeps PersonFS's tags and comparison history, so a tree
 compared with PersonFS goes on where it was. If you installed PersonFS from
 this repository, it is no longer updated from here: install FamilySearch Sync
-instead (both can be installed at the same time while FamilySearch Sync cannot
-import relatives yet). See [source/FamilySearchSync/README.md](source/FamilySearchSync/README.md)
+instead. See [source/FamilySearchSync/README.md](source/FamilySearchSync/README.md)
 for its tools, sign-in, cache and tests, and
 [ARCHITECTURE.md](source/FamilySearchSync/ARCHITECTURE.md) for its design.
 

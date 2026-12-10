@@ -25,7 +25,9 @@ Looking at a person never writes to the tree; Refresh, an explicit action,
 also updates the person's tags as the Compare tool does. Search… finds the
 FamilySearch person to link (or a better one); Unlink removes the link.
 Copy to Gramps copies the selected rows (names, sex, events, dates, places)
-without losing Gramps data; right-click a row for the other choices.
+without losing Gramps data, and imports the relatives only in FamilySearch
+(linking a Gramps person that looks the same instead of duplicating it);
+right-click a row for the other choices.
 """
 import time
 
@@ -41,7 +43,8 @@ from fssync.fsclient import (FsClient, FsError, NetworkSource, NotCached, Person
                              PersonNotFound, ResponseStore, SessionExpired, source_for)
 from fssync.gramps_adapter import get_fsid, read_person
 from fssync.services import CompareItem, CompareService
-from fssync.services.copy import actions_for, apply_actions, default_actions
+from fssync.services import relatives
+from fssync.services.copy import CopyAction, actions_for, apply_action, default_actions
 from fssync.services.search import link, linked_index, query_for, unlink
 from fssync.ui.cache import CACHE_DAYS, cache_path
 from fssync.ui.i18n import _
@@ -75,6 +78,7 @@ class FamilySearchSyncGramplet(Gramplet):
     self.fs_link.hide()
     self.gramps_view = None   # PersonView of the person shown
     self.differences = []     # comparison rows shown (COL_INDEX points here)
+    self.fs_view = None       # FamilySearch PersonView shown
 
   # -- widgets ----------------------------------------------------------
 
@@ -287,11 +291,13 @@ class FamilySearchSyncGramplet(Gramplet):
     groups = group(compare(gramps_view, fs_view), _)
     self.model.clear()
     self.differences = []
+    self.fs_view = fs_view
     for section in groups:
       parent = self.model.append(None, [COLOURS[section.colour], section.label, '', '',
                                         Pango.Weight.BOLD, '', -1])
       for row in section.rows:
-        copyable = bool(actions_for(row.difference, gramps_view))
+        copyable = (relatives.is_relative_row(row.difference)
+                    or bool(actions_for(row.difference, gramps_view)))
         self.model.append(parent, [COLOURS.get(row.colour, None), _(row.field) if row.field
                                    else '', row.gramps, row.fs, Pango.Weight.NORMAL,
                                    COPY_MARK if copyable else '', len(self.differences)])
@@ -431,16 +437,21 @@ class FamilySearchSyncGramplet(Gramplet):
       index = self.model[path][COL_INDEX]
       if index < 0 or index >= len(self.differences) or self.gramps_view is None:
         continue
-      actions = actions_for(self.differences[index], self.gramps_view)
+      difference = self.differences[index]
+      if relatives.is_relative_row(difference):
+        actions = relatives.plan(self.dbstate.db, self.gramps_view, self.fs_view, difference)
+      else:
+        actions = actions_for(difference, self.gramps_view)
       if defaults_only:
-        actions = default_actions(actions)
+        actions = [a for a in actions if not a.alternative]
       if actions:
         result.append((self.differences[index], actions))
     return result
 
   def _selection_changed(self):
-    _model, paths = self.view.get_selection().get_selected_rows()
-    self.copy_button.set_sensitive(bool(self._row_actions(paths)))
+    model, paths = self.view.get_selection().get_selected_rows()
+    # cheap: the mark of the rows (the relatives are planned only on click)
+    self.copy_button.set_sensitive(any(model[p][COL_COPY] for p in paths))
 
   def _button_pressed(self, view, event):
     if event.button != 3:
@@ -510,19 +521,74 @@ class FamilySearchSyncGramplet(Gramplet):
       self.copy(actions)
 
   def copy(self, actions):
-    """ apply copy actions to the person shown, in one transaction (one Undo) """
+    """
+    apply copy and relative actions to the person shown, in one transaction
+    (one Undo); the relatives to create are downloaded first
+    """
     view = self.gramps_view
     if view is None or view.handle != self.get_active('Person'):
+      return
+    db = self.dbstate.db
+    # spouses before children: a child joins the family of a spouse added now
+    order = {'father': 0, 'mother': 0, 'spouse': 1, 'child': 2}
+    actions = sorted(actions, key=lambda a: order.get(getattr(a, 'role', None), -1))
+    family = [a for a in actions if isinstance(a, relatives.RelativeAction)]
+    new_spouses = {a.fs.fsid for a in family if a.role == 'spouse'}
+    try:
+      for action in family:
+        if action.role == 'child' and action.other_parent in new_spouses:
+          continue
+        relatives.check(db, view.handle, action)
+    except relatives.CannotJoin as error:
+      self.status.set_text(_('Cannot import: %s.') % error)
       return
     text = '\n'.join('• ' + _(a.text) for a in actions)
     if not QuestionDialog2(_('Copy from FamilySearch to %s?') % view.gramps_id, text,
                            _('Copy'), _('Cancel'), parent=self.uistate.window).run():
       return
+    if not any(relatives.needs_download(a) for a in family):
+      self._write(view, actions)
+      return
+    session = auth.SignIn.current()
+    if session is None:
+      self.sign_in(lambda: self.copy(actions))
+      return
+    try:
+      store = self._open_store()
+    except Exception:
+      store = None
+    inner = NetworkSource(session)
+    source = source_for(store, inner, days=CACHE_DAYS) if store is not None else inner
+    self.spinner.start()
+    self.status.set_text(_('Downloading the relatives from FamilySearch…'))
+    job = Job(on_finish=lambda _done: self._write(view, actions),
+              on_error=self._copy_failed)
+    job.start(lambda _job: relatives.fetch(FsClient(source), family))
+
+  def _copy_failed(self, error):
+    self.spinner.stop()
+    if isinstance(error, SessionExpired):
+      auth.SignIn.forget()
+      self.sign_in_button.show()
+    self.status.set_text(_('The copy failed and nothing was changed: %s') % error)
+
+  def _write(self, view, actions):
+    self.spinner.stop()
+    if view.handle != self.get_active('Person'):
+      self.status.set_text(_('The active person changed: nothing was copied.'))
+      return
     db = self.dbstate.db
     self.writing = True
     try:
       with DbTxn(_('FamilySearch Sync: copy to %s') % view.gramps_id, db) as txn:
-        done = apply_actions(db, view.handle, actions, txn)
+        done = []
+        for action in actions:
+          if isinstance(action, relatives.RelativeAction):
+            changed = relatives.apply(db, view.handle, action, txn)
+          else:
+            changed = apply_action(db, view.handle, action, txn)
+          if changed:
+            done.append(action)
     except Exception as error:
       self.status.set_text(_('The copy failed and nothing was changed: %s') % error)
       return

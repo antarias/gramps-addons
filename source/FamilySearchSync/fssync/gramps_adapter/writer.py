@@ -17,7 +17,8 @@ Small writes to the Gramps database. Rules:
 from contextlib import contextmanager
 
 from gramps.gen.db import DbTxn
-from gramps.gen.lib import (Attribute, Date as GrampsDate, Event, EventRef, EventRoleType,
+from gramps.gen.lib import (Attribute, ChildRef, Date as GrampsDate, Event, EventRef,
+                            EventRoleType, Family,
                             Name as GrampsName, NameType, Note, NoteType, Person, Place, PlaceName,
                             StyledText, Surname, Tag)
 
@@ -475,7 +476,104 @@ def set_event_place(db, event_handle, place_text, replace=False, txn=None):
   return True
 
 
+
+# ----------------------------------------------------------------------
+# relatives: new persons and family links
+# ----------------------------------------------------------------------
+
+def create_person(db, view, txn):
+  """
+  a new Gramps person from a FamilySearch PersonView: names (surnames split),
+  sex, events and the _FSFTID link -> handle. The caller checks that it is
+  not in the tree yet.
+  """
+  from ..compare.copy import split_surnames
+  person = Person()
+  if view.gender in (model.MALE, model.FEMALE):
+    person.set_gender(Person.MALE if view.gender == model.MALE else Person.FEMALE)
+  else:
+    person.set_gender(Person.UNKNOWN)
+  names = []
+  for name in view.names or [model.Name(given='', surnames=[])]:
+    surnames = [part for text in name.surnames for part in split_surnames(text)]
+    names.append(_gramps_name(model.Name(given=name.given, surnames=surnames,
+                                         type=name.type), NameType.BIRTH))
+  person.set_primary_name(names[0])
+  for name in names[1:]:
+    person.add_alternate_name(name)
+  _set_fsid(person, view.id)
+  for fact in view.facts:
+    event = _new_event(db, fact, txn)
+    ref = EventRef()
+    ref.set_reference_handle(event.get_handle())
+    ref.set_role(EventRoleType.PRIMARY)
+    person.add_event_ref(ref)
+    kind = model.fact_type(fact.type)
+    if kind == model.BIRTH and person.get_birth_ref() is None:
+      person.set_birth_ref(ref)
+    if kind == model.DEATH and person.get_death_ref() is None:
+      person.set_death_ref(ref)
+  db.add_person(person, txn)
+  store = StatusStore(db)
+  store.ensure_table()
+  status = store.get(person.get_handle())
+  status.fsid = view.id
+  store.put(status)
+  return person.get_handle()
+
+
+def new_family(db, father, mother, txn):
+  """ a new family with these parents (handles or None) -> family handle """
+  family = Family()
+  family.set_father_handle(father)
+  family.set_mother_handle(mother)
+  db.add_family(family, txn)
+  for handle in (father, mother):
+    if handle:
+      person = db.get_person_from_handle(handle)
+      person.add_family_handle(family.get_handle())
+      db.commit_person(person, txn)
+  return family.get_handle()
+
+
+def set_parent(db, family_handle, handle, role, txn):
+  """ put a person as father or mother of a family whose slot is empty """
+  family = db.get_family_from_handle(family_handle)
+  current = family.get_father_handle() if role == 'father' else family.get_mother_handle()
+  if current == handle:
+    return False
+  if current:
+    raise WouldLoseData('the family already has a %s' % role)
+  if role == 'father':
+    family.set_father_handle(handle)
+  else:
+    family.set_mother_handle(handle)
+  db.commit_family(family, txn)
+  person = db.get_person_from_handle(handle)
+  if family_handle not in person.get_family_handle_list():
+    person.add_family_handle(family_handle)
+    db.commit_person(person, txn)
+  return True
+
+
+def add_child(db, family_handle, child_handle, txn):
+  """ add a child to a family (nothing if it is there) -> True if added """
+  family = db.get_family_from_handle(family_handle)
+  if child_handle in [ref.ref for ref in family.get_child_ref_list()]:
+    return False
+  ref = ChildRef()
+  ref.set_reference_handle(child_handle)
+  family.add_child_ref(ref)
+  db.commit_family(family, txn)
+  child = db.get_person_from_handle(child_handle)
+  if family_handle not in child.get_parent_family_handle_list():
+    child.add_parent_family_handle(family_handle)
+    db.commit_person(child, txn)
+  return True
+
+
 __all__ = ['WouldLoseData', 'transaction', 'link_person', 'unlink_person', 'link_event',
            'ensure_tags', 'current_tags', 'set_tags', 'has_contradiction_tag',
            'to_gramps_date', 'find_place', 'find_or_add_place', 'add_event', 'add_family_event',
-           'add_alternate_name', 'set_primary_name', 'set_gender', 'set_event_date', 'set_event_place', 'get_fsid']
+           'add_alternate_name', 'set_primary_name', 'set_gender', 'create_person', 'new_family',
+           'set_parent', 'add_child', 'set_event_date', 'set_event_place', 'get_fsid']

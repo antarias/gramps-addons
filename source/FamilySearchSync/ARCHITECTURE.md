@@ -161,7 +161,14 @@ strings, global state.
    surnames split, sex, add event, event date/place); `services/copy.py`
    applies them with the writer (`set_primary_name`, `set_gender`, …) in
    the caller's transaction; the gramplet offers them per row (← mark,
-   Copy to Gramps, right-click menu). Next: import relatives.
+   Copy to Gramps, right-click menu).
+   0.8.1-0.8.2: rows as text; `compare/equivalence.py` (same dates and
+   places written differently).
+   0.9.0: import relatives. `services/relatives.py` plans CONNECT / LINK /
+   CREATE / LINK_ONLY for the relative rows (Gramps candidates scored with
+   matching), fetch() downloads the persons to create, apply() joins them
+   with `writer.create_person`, `new_family`, `set_parent`, `add_child`.
+   Next: release 1.0.
 6. Retire PersonFS (migration note), release 1.0.
 
 ## Tests
