@@ -69,6 +69,7 @@ class Generation:
 @dataclass
 class Report:
   linked: int = 0
+  linked_handles: List[str] = field(default_factory=list)   # persons linked in this run
   already_linked: int = 0
   conflicts: List[str] = field(default_factory=list)
   rejected: List[str] = field(default_factory=list)
@@ -197,6 +198,7 @@ class AutoLinkService:
           self._used[proposal.fsid] = proposal.handle
           nxt.append((proposal.handle, proposal.fsid))
           self.report.linked += 1
+          self.report.linked_handles.append(proposal.handle)
     for proposal in generation.proposals:
       if id(proposal) not in accepted_ids:
         self.report.rejected.append('%s of %s: %s <-> %s [%s] (%d)' % (

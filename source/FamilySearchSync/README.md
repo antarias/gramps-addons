@@ -2,15 +2,25 @@
 
 FamilySearch Sync compares and links the persons of a
 [Gramps](https://gramps-project.org/) 6 family tree with the
-[FamilySearch](https://www.familysearch.org/) Family Tree. It is the successor
-of PersonFS, Jean Michault's addon, rewritten to be reliable and to keep
-Gramps responsive (see [ARCHITECTURE.md](ARCHITECTURE.md)).
+[FamilySearch](https://www.familysearch.org/) Family Tree.
+
+## A fork of PersonFS
+
+FamilySearch Sync is a fork of **PersonFS**, the FamilySearch addon for
+Gramps by Jean Michault. PersonFS is written by Jean Michault and comes from
+[jmichault/gramps-kromprogramoj](https://github.com/jmichault/gramps-kromprogramoj)
+(`fontoj/PersonFS`, branch `gramps60`); it was imported into this repository
+with its history (`source/PersonFS`, kept in the git history) and then
+rewritten as FamilySearch Sync to be reliable, tested and to keep Gramps
+responsive (see [ARCHITECTURE.md](ARCHITECTURE.md)). Its name and year
+matching, its tags and its comparison history are kept, so a tree already
+compared with PersonFS goes on where it was. Many thanks to Jean Michault.
 
 **Beta.** This version has the two tools below. The gramplet (side-by-side
 view of a person, copy of data) and the import come in later versions; until
-then keep PersonFS installed for them. Both addons can be installed at the
-same time: they use the same tags and the same comparison history, so you can
-use either one on the same tree. Back up your tree before trying a beta.
+then you can keep PersonFS installed for them (from Jean Michault's
+repository). Both addons can be installed at the same time: they use the same
+tags and the same comparison history. Back up your tree before trying a beta.
 
 ## Tools
 
@@ -43,7 +53,8 @@ checked against all the person's FamilySearch relationships. If FamilySearch
 merged a person into another one, the link is updated.
 
 Options: the person filter; *Compare everyone* (default) or skip persons
-compared in the last N days.
+compared in the last N days; how old the cached FamilySearch data may be (see
+[FamilySearch cache](#familysearch-cache)).
 
 ### FamilySearch Sync: Auto-link Ancestors
 
@@ -53,6 +64,25 @@ parent that matches best (names with spelling variants, sex, years). You tick
 the proposals of each generation before anything is written. Nothing is ever
 written to FamilySearch. At the end it lists new links, conflicts, rejected
 proposals and parents found only on one side.
+
+With *Compare and tag the persons linked* (on by default) the persons it links
+are then compared and tagged as the Compare tool does, reusing the data
+already downloaded, so there is no need to run Compare afterwards.
+
+## FamilySearch cache
+
+What the tools download from FamilySearch is kept in a cache, so running
+Compare again, or Compare after Auto-link, does not download everything
+again. The option **Reuse FamilySearch data downloaded in the last days**
+(7 by default) sets how old that data may be; **0 downloads everything again**
+and refreshes the cache. The results end with how many responses came from
+the cache and how many were downloaded.
+
+The cache is one file per tree, `familysearch-sync/<tree id>.sqlite` in the
+Gramps user folder (on Windows `%APPDATA%\gramps\gramps60amilysearch-sync`).
+It holds what FamilySearch showed you, including living persons, never the
+sign-in. It is not part of the tree or its backups, and you can delete it at
+any time.
 
 ## Sign-in
 
@@ -82,5 +112,6 @@ python -m unittest discover tests
 
 ## Credits and license
 
-Based on PersonFS © Jean Michault. FamilySearch Sync © Antonio Arias.
-GPL v3, see [LICENSE](LICENSE).
+Based on PersonFS © Jean Michault
+([jmichault/gramps-kromprogramoj](https://github.com/jmichault/gramps-kromprogramoj)).
+FamilySearch Sync © Antonio Arias. GPL v3, see [LICENSE](LICENSE).

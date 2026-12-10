@@ -35,12 +35,49 @@ from fssync.fsclient import SessionExpired
 from fssync.services import AutoLinkService, Cache, Cancelled, CompareService
 from fssync.services.compare import summary
 from fssync.ui.i18n import _
+from fssync.ui.cache import cached_client, cache_text
 from fssync.ui.progress import ProgressWindow
 from fssync.ui.signin import with_client
 from fssync.ui.worker import Job
 
 RESULTS = 'Results'   # tab name; Gramps translates it ("Resultados")
 BATCH = 20        # persons downloaded before they are written in one transaction
+CACHE_DAYS = 7    # default age of the FamilySearch data reused from the cache
+
+
+def add_cache_option(menu, category):
+  days = NumberOption(_('Reuse FamilySearch data downloaded in the last days'),
+                      CACHE_DAYS, 0, 365)
+  days.set_help(_('Persons downloaded from FamilySearch less than this many days ago '
+                  'are read from the local cache instead. 0 downloads everything again '
+                  '(refreshes the cache).'))
+  menu.add_option(category, 'cache_days', days)
+
+
+def compare_items(tool, job, service, items):
+  """ download and compare items (CompareItem) in batches -> outcomes """
+  outcomes = []
+  total = len(items)
+
+  def apply(chunk):
+    tool.check(job)
+    with DbTxn(_('FamilySearch Sync: Compare'), tool.db) as txn:
+      return [service.apply(item, txn) for item in chunk]
+
+  for start in range(0, total, BATCH):
+    if job.cancelled:
+      break
+    chunk = items[start:start + BATCH]
+    for index, item in enumerate(chunk, start):
+      if job.cancelled:
+        break
+      job.progress(_('Comparing %(id)s [%(fsid)s] (%(n)d of %(total)d)')
+                   % {'id': item.gramps_id, 'fsid': item.fsid, 'n': index + 1,
+                      'total': total}, index / total)
+      item.view, item.error = service.fetch(item)
+    chunk = [item for item in chunk if item.view is not None or item.error]
+    outcomes += job.main(apply, chunk)
+  return outcomes
 
 
 class _AsyncTool(PluginWindows.ToolManagedWindowBatch):
@@ -48,6 +85,8 @@ class _AsyncTool(PluginWindows.ToolManagedWindowBatch):
 
   job = None
   progress_window = None
+  cache_days = CACHE_DAYS
+  cached_source = None
 
   def initial_frame(self):
     return _('Options')
@@ -72,6 +111,11 @@ class _AsyncTool(PluginWindows.ToolManagedWindowBatch):
     with_client(self.window, self._start)
 
   def _start(self, client):
+    try:
+      client, self.cached_source = cached_client(client, self.db, self.cache_days)
+    except Exception as error:          # an unusable cache file must not stop the tool
+      print('FamilySearch Sync: cache not available (%s)' % error)
+      self.cached_source = None
     self.progress_window = ProgressWindow(self.window, self.get_title(), self._cancel)
     self.job = Job(on_finish=self._finished, on_error=self._failed,
                    on_progress=self.progress_window.update)
@@ -96,12 +140,18 @@ class _AsyncTool(PluginWindows.ToolManagedWindowBatch):
     except Exception:
       pass
     self.job = None
+    self._cache_line = cache_text(self.cached_source)
+    if self.cached_source is not None:
+      self.cached_source.store.close()
+      self.cached_source = None
 
   def _finished(self, text):
     cancelled = self.job is not None and self.job.cancelled
     self._end()
     if cancelled:
       text = _('Cancelled. What was done before cancelling is kept.') + '\n\n' + text
+    if self._cache_line:
+      text = text.rstrip('\n') + '\n\n' + self._cache_line
     self.show_results(text)
 
   def show_results(self, text):
@@ -170,6 +220,7 @@ class CompareOptions(MenuToolOptions):
     force = BooleanOption(_('Compare everyone'), True)
     force.set_help(_('Compare every linked person, however recently it was compared.'))
     menu.add_option(category, 'force', force)
+    add_cache_option(menu, category)
 
 
 class CompareTool(_AsyncTool):
@@ -184,6 +235,7 @@ class CompareTool(_AsyncTool):
                                             user=self._user))
     self.days = menu.get_option_by_name('days').get_value()
     self.force = menu.get_option_by_name('force').get_value()
+    self.cache_days = menu.get_option_by_name('cache_days').get_value()
     self.outcomes = []
 
   def partial_text(self):
@@ -200,26 +252,7 @@ class CompareTool(_AsyncTool):
     items = job.main(plan)
     if not items:
       return _('No person linked to FamilySearch in the filter.')
-    total = len(items)
-
-    def apply(chunk):
-      self.check(job)
-      with DbTxn(_('FamilySearch Sync: Compare'), self.db) as txn:
-        return [service.apply(item, txn) for item in chunk]
-
-    for start in range(0, total, BATCH):
-      if job.cancelled:
-        break
-      chunk = items[start:start + BATCH]
-      for index, item in enumerate(chunk, start):
-        if job.cancelled:
-          break
-        job.progress(_('Downloading %(id)s [%(fsid)s] (%(n)d of %(total)d)')
-                     % {'id': item.gramps_id, 'fsid': item.fsid, 'n': index + 1,
-                        'total': total}, index / total)
-        item.view, item.error = service.fetch(item)
-      chunk = [item for item in chunk if item.view is not None or item.error]
-      self.outcomes += job.main(apply, chunk)
+    self.outcomes = compare_items(self, job, service, items)
     return summary(self.outcomes)
 
 
@@ -244,6 +277,11 @@ class AutoLinkOptions(MenuToolOptions):
     medium = BooleanOption(_('Also tick medium-confidence proposals'), False)
     medium.set_help(_('If ticked, medium-confidence proposals come ticked too.'))
     menu.add_option(category, 'preselect_medium', medium)
+    tag = BooleanOption(_('Compare and tag the persons linked'), True)
+    tag.set_help(_('After linking, compare the new links with FamilySearch and set '
+                   'their tags, as the Compare tool does, reusing the downloaded data.'))
+    menu.add_option(category, 'tag', tag)
+    add_cache_option(menu, category)
 
 
 class AutoLinkTool(_AsyncTool):
@@ -260,10 +298,16 @@ class AutoLinkTool(_AsyncTool):
     self.start_handle = person.get_handle()
     self.generations = menu.get_option_by_name('generations').get_value()
     self.preselect_medium = menu.get_option_by_name('preselect_medium').get_value()
+    self.tag = menu.get_option_by_name('tag').get_value()
+    self.cache_days = menu.get_option_by_name('cache_days').get_value()
     self.service = None
+    self.outcomes = []
 
   def partial_text(self):
-    return self.service.report.text() if self.service else ''
+    text = self.service.report.text() if self.service else ''
+    if self.outcomes:
+      text += '\n' + _('Tags of the persons linked:') + '\n' + summary(self.outcomes)
+    return text
 
   def work(self, job, cache):
     service = self.service = AutoLinkService(self.db, cache)
@@ -299,7 +343,17 @@ class AutoLinkTool(_AsyncTool):
         self.check(job)
         return service.accept(generation, accepted)
       current = job.main(accept)
-    return service.report.text()
+    linked = service.report.linked_handles
+    if self.tag and linked and not job.cancelled:
+      compare_service = CompareService(self.db, cache)
+
+      def plan():
+        self.check(job)
+        items = compare_service.plan(linked, 0, True)
+        compare_service.prepare()
+        return items
+      self.outcomes = compare_items(self, job, compare_service, job.main(plan))
+    return self.partial_text()
 
   def confirm(self, generation):
     """ the proposals of one generation; the accepted ones, or None to stop """

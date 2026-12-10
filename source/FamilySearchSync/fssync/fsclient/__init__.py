@@ -7,14 +7,18 @@ FamilySearch client: pure standard library (urllib, json), no globals.
   session = Session(token)
   client = FsClient(NetworkSource(session))     # or FsClient(CaptureSource(folder))
   view = client.person_view('XXXX-123')
+  # with a persistent cache (store.py):
+  client = FsClient(CachedSource(NetworkSource(session), ResponseStore(path), fresh_after))
 """
 from .errors import (FsError, SessionExpired, PersonNotFound, PersonDeleted,
                      NotCaptured)
 from .session import Session, Response
 from .sources import Source, NetworkSource, CaptureSource, ENDPOINTS
 from .client import FsClient
+from .store import ResponseStore, CachedSource
 from . import parse
 
 __all__ = ['FsError', 'SessionExpired', 'PersonNotFound', 'PersonDeleted',
            'NotCaptured', 'Session', 'Response', 'Source', 'NetworkSource',
-           'CaptureSource', 'ENDPOINTS', 'FsClient', 'parse']
+           'CaptureSource', 'ENDPOINTS', 'FsClient', 'ResponseStore', 'CachedSource',
+           'parse']

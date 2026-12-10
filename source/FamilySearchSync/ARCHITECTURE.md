@@ -22,7 +22,9 @@ lines:
 
 ## Layers
 
-Each layer only imports the ones above it in this list.
+Each layer only imports the ones above it in this list. PersonFS itself was
+removed from this repository in 0.5.0; the paths `source/PersonFS/...` below
+refer to its git history.
 
 | # | Layer | Package | Depends on | Gramps? |
 |---|---|---|---|---|
@@ -138,6 +140,12 @@ strings, global state.
 4. Compare and Auto-link tools on the services, non-blocking, with progress
    and cancel (done, 0.4.0 beta: `FamilySearchSyncTools.py`, `fssync/services`,
    `fssync/ui`, `fssync/auth.py`; installable next to PersonFS).
+   0.5.0: persistent cache of FamilySearch responses
+   (`fsclient/store.py`: `ResponseStore` + `CachedSource`, one SQLite file
+   per tree in `<Gramps user folder>/gramps60/familysearch-sync`, placed by
+   `ui/cache.py`), option "Reuse FamilySearch data downloaded in the last
+   days", and Auto-link compares and tags the persons it links. PersonFS
+   removed from the repository (it stays in the git history).
 5. Gramplet: side-by-side view, sign-in, copy actions; Import.
 6. Retire PersonFS (migration note), release 1.0.
 
