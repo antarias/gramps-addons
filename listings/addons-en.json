@@ -1,15 +1,5 @@
 [
     {
-        "n": "PersonFS",
-        "i": "FS Gramplet",
-        "t": 10,
-        "d": "Interface for FamilySearch",
-        "v": "beta 2.1.9",
-        "g": "6.0",
-        "s": 3,
-        "z": "PersonFS.addon.tgz"
-    },
-    {
         "n": "Implex Calculator",
         "i": "implex",
         "t": 1,

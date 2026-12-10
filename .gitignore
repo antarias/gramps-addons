@@ -1,4 +1,2 @@
 __pycache__/
 *.pyc
-# compiled translations of PersonFS are built into the .addon.tgz
-source/PersonFS/locale/

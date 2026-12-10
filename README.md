@@ -4,7 +4,7 @@ Addons for [Gramps](https://gramps-project.org/) 6.0.
 
 | Addon | Type | Description |
 |---|---|---|
-| [PersonFS](source/PersonFS) | Gramplet + tools | FamilySearch integration: compare, import and link persons with the FamilySearch Family Tree, including an **auto-link ancestors** tool and sign-in with the system browser (works with two-step verification). |
+| [FamilySearch Sync](source/FamilySearchSync) | Tools (gramplet coming) | Compares and links the persons of a Gramps tree with the FamilySearch Family Tree: **Compare** tags the differences, **Auto-link Ancestors** links the ancestors generation by generation. Gramps stays usable while they run, downloads are cached, and sign-in uses your browser (works with two-step verification). Beta. |
 | [Implex](source/Implex) | Quick report | Pedigree collapse (implex) per generation. |
 
 ## Install from Gramps
@@ -17,33 +17,32 @@ Addons for [Gramps](https://gramps-project.org/) 6.0.
 ## Layout
 
 - `source/<Addon>/`: source code, one folder per addon, plus `make.py` from Gramps.
-- `download/`: built `<Addon>.addon.tgz` packages.
+- `download/`: built `<Addon>.addon.tgz` packages (`dev/build_fssync.py`
+  builds FamilySearch Sync).
 - `listings/`: addon index files (`addons-<lang>.json`) read by the Addon Manager.
+- `dev/`: development scripts (packaging, FamilySearch capture, reports).
 
-## PersonFS
+## FamilySearch Sync, a fork of PersonFS
 
-PersonFS is written by Jean Michault and comes from
+FamilySearch Sync is a fork of **PersonFS**. PersonFS is written by Jean
+Michault and comes from
 [jmichault/gramps-kromprogramoj](https://github.com/jmichault/gramps-kromprogramoj)
-(`fontoj/PersonFS`, branch `gramps60`), imported here with its history.
-See [source/PersonFS/README.md](source/PersonFS/README.md) for its tools,
-installation and use. Local changes on top of upstream:
+(`fontoj/PersonFS`, branch `gramps60`), imported here with its history. After
+fixing it here (versions 2.1.x: English menus and tags, sign-in with the
+browser, an Auto-link Ancestors tool, fewer false differences), it was
+rewritten as FamilySearch Sync, and PersonFS itself was removed from this
+repository; its code and history remain in the git history (`source/PersonFS`
+up to commit `5fb0a07`). Many thanks to Jean Michault.
 
-- English fallback when the addon has no translation in the user's language
-  (instead of the Esperanto source strings).
-- Sign-in with the system browser, for accounts with two-step verification.
-- New tool *FamilySearch: Auto-link Ancestors*; English tool names in the menus.
-- *FamilySearch: Compare*: English tag names (FS_Same, FS_Essentials…) and
-  fewer false differences (both surnames, spelling variants, years); the
-  red tags mark only contradictions.
-
-Unit tests that do not need Gramps:
-
-```
-cd source/PersonFS
-python -m unittest discover tests
-```
+FamilySearch Sync keeps PersonFS's tags and comparison history, so a tree
+compared with PersonFS goes on where it was. If you installed PersonFS from
+this repository, it is no longer updated from here: install FamilySearch Sync
+instead (both can be installed at the same time while the gramplet is not
+ready). See [source/FamilySearchSync/README.md](source/FamilySearchSync/README.md)
+for its tools, sign-in, cache and tests, and
+[ARCHITECTURE.md](source/FamilySearchSync/ARCHITECTURE.md) for its design.
 
 ## License
 
-GNU General Public License v3, see [LICENSE](LICENSE). PersonFS keeps its own
-[LICENSE](source/PersonFS/LICENSE) (GPL v3).
+GNU General Public License v3, see [LICENSE](LICENSE). FamilySearch Sync keeps
+its own [LICENSE](source/FamilySearchSync/LICENSE) (GPL v3).
