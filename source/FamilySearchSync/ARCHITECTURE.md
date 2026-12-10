@@ -155,8 +155,13 @@ strings, global state.
    (SearchQuery -> /platform/tree/search, parse_search -> SearchHit with
    parents and spouses), `compare/candidates.py` (query_for, rank: pure),
    `services/search.py` (linked_index, link, unlink), `ui/search.py`
-   (SearchDialog). Next: copy from FamilySearch without losing data,
-   import relatives.
+   (SearchDialog).
+   0.8.0: copy from FamilySearch to Gramps. `compare/copy.py` plans the
+   CopyActions of a comparison row (pure: primary/alternate name with
+   surnames split, sex, add event, event date/place); `services/copy.py`
+   applies them with the writer (`set_primary_name`, `set_gender`, …) in
+   the caller's transaction; the gramplet offers them per row (← mark,
+   Copy to Gramps, right-click menu). Next: import relatives.
 6. Retire PersonFS (migration note), release 1.0.
 
 ## Tests

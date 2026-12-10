@@ -33,6 +33,7 @@ class Row:
   gramps: str
   fs: str
   colour: str
+  difference: object = None      # the compare.Difference of the row
 
 
 @dataclass
@@ -53,7 +54,8 @@ def group(differences, translate=lambda text: text):
   by_section = {}
   for difference in differences:
     by_section.setdefault(difference.section, []).append(
-        Row(difference.field, difference.gramps, difference.fs, difference.colour))
+        Row(difference.field, difference.gramps, difference.fs, difference.colour,
+            difference))
   groups = []
   for section in SECTION_ORDER + tuple(s for s in by_section if s not in SECTION_ORDER):
     rows = by_section.get(section)

@@ -18,7 +18,7 @@ from contextlib import contextmanager
 
 from gramps.gen.db import DbTxn
 from gramps.gen.lib import (Attribute, Date as GrampsDate, Event, EventRef, EventRoleType,
-                            Name as GrampsName, NameType, Note, NoteType, Place, PlaceName,
+                            Name as GrampsName, NameType, Note, NoteType, Person, Place, PlaceName,
                             StyledText, Surname, Tag)
 
 from .. import model
@@ -328,6 +328,47 @@ def add_family_event(db, family_handle, fact, txn=None):
   return event.get_handle()
 
 
+def _gramps_surname(text, primary):
+  """ 'de la Fuente y' -> Surname(prefix 'de la', surname 'Fuente', connector 'y') """
+  from ..compare.copy import CONNECTORS, PARTICLES
+  words = (text or '').split()
+  connector = ''
+  if len(words) > 1 and words[-1].casefold() in CONNECTORS:
+    connector = words.pop()
+  prefix = []
+  while len(words) > 1 and words[0].casefold() in PARTICLES:
+    prefix.append(words.pop(0))
+  surname = Surname()
+  surname.set_prefix(' '.join(prefix))
+  surname.set_surname(' '.join(words))
+  surname.set_connector(connector)
+  surname.set_primary(primary)
+  return surname
+
+
+def _gramps_name(name, default_type=NameType.AKA):
+  """ model.Name -> Gramps Name, one Gramps surname per surname """
+  new = GrampsName()
+  new.set_first_name(name.given)
+  new.set_type(NameType(NAME_TYPES.get(name.type, default_type)))
+  for index, text in enumerate(name.surnames or ['']):
+    new.add_surname(_gramps_surname(text, index == 0))
+  return new
+
+
+def _same_name(existing, name):
+  """ a Gramps name with the same given name and surnames as a model.Name """
+  from ..compare.copy import CONNECTORS
+  from .reader import read_name
+
+  def bare(surnames):     # the reader leaves the connectors out
+    return [' '.join(w for i, w in enumerate(text.split())
+                     if not (i and w.casefold() in CONNECTORS and i == len(text.split()) - 1))
+            for text in surnames]
+  other = read_name(existing)
+  return other.given == name.given and bare(other.surnames) == bare(name.surnames)
+
+
 def add_alternate_name(db, handle, name, txn=None):
   """
   add a FamilySearch name to a Gramps person as an alternate name; the
@@ -336,19 +377,47 @@ def add_alternate_name(db, handle, name, txn=None):
   """
   person = db.get_person_from_handle(handle)
   for existing in [person.get_primary_name()] + person.get_alternate_names():
-    surnames = [s.get_surname() for s in existing.get_surname_list() if s.get_surname()]
-    if existing.get_first_name() == name.given and ' '.join(surnames) == name.surname:
+    if _same_name(existing, name):
       return False
-  new = GrampsName()
-  new.set_first_name(name.given)
-  new.set_type(NameType(NAME_TYPES.get(name.type, NameType.AKA)))
-  for index, text in enumerate(name.surnames or ['']):
-    surname = Surname()
-    surname.set_surname(text)
-    surname.set_primary(index == 0)
-    new.add_surname(surname)
   with transaction(db, 'FamilySearch: add name', txn) as t:
-    person.add_alternate_name(new)
+    person.add_alternate_name(_gramps_name(name))
+    db.commit_person(person, t)
+  return True
+
+
+def set_primary_name(db, handle, name, txn=None):
+  """
+  make a FamilySearch name the primary name of a Gramps person. The old
+  primary name, with its citations and notes, becomes an alternate name;
+  an alternate name equal to the new one is promoted instead of duplicated.
+  Returns False if the primary name is already this one.
+  """
+  person = db.get_person_from_handle(handle)
+  primary = person.get_primary_name()
+  if _same_name(primary, name):
+    return False
+  alternates = person.get_alternate_names()
+  promoted = next((a for a in alternates if _same_name(a, name)), None)
+  if promoted is not None:
+    alternates.remove(promoted)
+  else:
+    promoted = _gramps_name(name, NameType.BIRTH)
+  alternates.append(primary)
+  with transaction(db, 'FamilySearch: primary name', txn) as t:
+    person.set_primary_name(promoted)
+    person.set_alternate_names(alternates)
+    db.commit_person(person, t)
+  return True
+
+
+def set_gender(db, handle, gender, txn=None):
+  """ set the sex of a Gramps person (model.MALE / FEMALE) -> True if changed """
+  value = {model.MALE: Person.MALE, model.FEMALE: Person.FEMALE}[gender]
+  person = db.get_person_from_handle(handle)
+  if person.get_gender() == value:
+    return False
+  with transaction(db, 'FamilySearch: sex', txn) as t:
+    person.set_gender(value)
     db.commit_person(person, t)
   return True
 
@@ -409,4 +478,4 @@ def set_event_place(db, event_handle, place_text, replace=False, txn=None):
 __all__ = ['WouldLoseData', 'transaction', 'link_person', 'unlink_person', 'link_event',
            'ensure_tags', 'current_tags', 'set_tags', 'has_contradiction_tag',
            'to_gramps_date', 'find_place', 'find_or_add_place', 'add_event', 'add_family_event',
-           'add_alternate_name', 'set_event_date', 'set_event_place', 'get_fsid']
+           'add_alternate_name', 'set_primary_name', 'set_gender', 'set_event_date', 'set_event_place', 'get_fsid']

@@ -16,10 +16,11 @@ responsive (see [ARCHITECTURE.md](ARCHITECTURE.md)). Its name and year
 matching, its tags and its comparison history are kept, so a tree already
 compared with PersonFS goes on where it was. Many thanks to Jean Michault.
 
-**Beta.** This version has the two tools and a first gramplet that shows a
-person side by side with FamilySearch. Copying data and importing come in
-later versions; until then you can keep PersonFS installed for them (from
-Jean Michault's repository). Both addons can be installed at the same time: they use the same
+**Beta.** This version has the two tools and a gramplet that shows a person
+side by side with FamilySearch, searches, links and unlinks it, and copies
+FamilySearch data to Gramps. Importing relatives comes in a later version;
+until then you can keep PersonFS installed for it (from Jean Michault's
+repository). Both addons can be installed at the same time: they use the same
 tags and the same comparison history. Back up your tree before trying a beta.
 
 ## Tools
@@ -71,8 +72,8 @@ already downloaded, so there is no need to run Compare afterwards.
 
 ## The FamilySearch gramplet
 
-Add it to the People view sidebar or bottom bar (right-click → *Add a
-gramplet* → *FamilySearch Sync*). It shows the active person next to its
+Add it to the People view bottom bar or sidebar (right-click the tabs →
+*Add a gramplet* → *FamilySearch*). It shows the active person next to its
 FamilySearch person, grouped by section (essentials, other names, parents,
 spouses and children, other events), with the colours of the Compare tool,
 and says whether FamilySearch suggests duplicates or records.
@@ -90,6 +91,24 @@ and says whether FamilySearch suggests duplicates or records.
   Search… changes the link, after asking.
 - **Unlink** removes the `_FSFTID` attribute, the FamilySearch tags and the
   comparison status, after asking. Nothing changes in FamilySearch.
+- **Copy to Gramps** copies the selected rows marked with ← (several rows can
+  be selected) after showing what will change; right-click a row for the
+  other choices. Nothing in Gramps is lost:
+  - a FamilySearch name becomes the primary name and the old primary name,
+    with its citations, becomes an alternate name (or, from the menu, it is
+    added as an alternate name); the surnames are kept separate, split as
+    in Gramps when they are the same words (`Pérez Gómez` → `Pérez` +
+    `Gómez`, particles such as *de la* go to the surname prefix);
+  - other FamilySearch names are added as alternate names;
+  - an event only in FamilySearch is added; the date or place of an event
+    is set, and a replaced date or place is kept in a note on the event;
+    the event remembers its FamilySearch fact, so later comparisons pair
+    them;
+  - the sex is set.
+  A place is looked up by name and created if there is none, so check new
+  places if your places are a hierarchy. The whole copy is one transaction
+  (one *Undo*), and the person is compared and tagged again. Parents,
+  spouses and children are not copied yet.
 - The FamilySearch id opens the person on familysearch.org.
 - Only looking at a person never writes to the tree.
 

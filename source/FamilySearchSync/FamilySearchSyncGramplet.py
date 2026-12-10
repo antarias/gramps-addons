@@ -24,6 +24,8 @@ shows at once, even without signing in. Downloads run in a worker thread.
 Looking at a person never writes to the tree; Refresh, an explicit action,
 also updates the person's tags as the Compare tool does. Search… finds the
 FamilySearch person to link (or a better one); Unlink removes the link.
+Copy to Gramps copies the selected rows (names, sex, events, dates, places)
+without losing Gramps data; right-click a row for the other choices.
 """
 import time
 
@@ -39,6 +41,7 @@ from fssync.fsclient import (FsClient, FsError, NetworkSource, NotCached, Person
                              PersonNotFound, ResponseStore, SessionExpired, source_for)
 from fssync.gramps_adapter import get_fsid, read_person
 from fssync.services import CompareItem, CompareService
+from fssync.services.copy import actions_for, apply_actions, default_actions
 from fssync.services.search import link, linked_index, query_for, unlink
 from fssync.ui.cache import CACHE_DAYS, cache_path
 from fssync.ui.i18n import _
@@ -50,7 +53,8 @@ from fssync.ui.worker import Job
 FS_PERSON_URL = 'https://www.familysearch.org/tree/person/details/'
 
 # columns of the tree store
-COL_COLOUR, COL_FIELD, COL_GRAMPS, COL_FS, COL_WEIGHT = range(5)
+COL_COLOUR, COL_FIELD, COL_GRAMPS, COL_FS, COL_WEIGHT, COL_COPY, COL_INDEX = range(7)
+COPY_MARK = '←'            # the row has something to copy to Gramps
 
 
 class FamilySearchSyncGramplet(Gramplet):
@@ -70,6 +74,7 @@ class FamilySearchSyncGramplet(Gramplet):
     self.gui.WIDGET.show_all()
     self.fs_link.hide()
     self.gramps_view = None   # PersonView of the person shown
+    self.differences = []     # comparison rows shown (COL_INDEX points here)
 
   # -- widgets ----------------------------------------------------------
 
@@ -88,6 +93,13 @@ class FamilySearchSyncGramplet(Gramplet):
     self.refresh_button.set_tooltip_text(_('Download this person again from FamilySearch'))
     self.refresh_button.connect('clicked', lambda _b: self.refresh())
     header.pack_start(self.refresh_button, False, False, 0)
+    self.copy_button = Gtk.Button(label=_('Copy to Gramps'))
+    self.copy_button.set_tooltip_text(_('Copy the selected FamilySearch data (rows with %s) '
+                                        'to Gramps, keeping the old data. Right-click a row '
+                                        'for the other choices.') % COPY_MARK)
+    self.copy_button.connect('clicked', lambda _b: self.copy_selected())
+    self.copy_button.set_sensitive(False)
+    header.pack_start(self.copy_button, False, False, 0)
     self.search_button = Gtk.Button(label=_('Search…'))
     self.search_button.set_tooltip_text(_('Search FamilySearch for this person and link it'))
     self.search_button.connect('clicked', lambda _b: self.open_search())
@@ -110,9 +122,12 @@ class FamilySearchSyncGramplet(Gramplet):
     status.pack_start(self.status, True, True, 0)
     box.pack_start(status, False, False, 0)
 
-    self.model = Gtk.TreeStore(str, str, str, str, int)
+    self.model = Gtk.TreeStore(str, str, str, str, int, str, int)
     view = self.view = Gtk.TreeView(model=self.model)
     view.set_enable_search(False)
+    view.get_selection().set_mode(Gtk.SelectionMode.MULTIPLE)
+    view.get_selection().connect('changed', lambda _s: self._selection_changed())
+    view.connect('button-press-event', self._button_pressed)
     swatch = Gtk.CellRendererText()
     swatch.set_fixed_size(14, -1)
     column = Gtk.TreeViewColumn('', swatch, background=COL_COLOUR)
@@ -121,6 +136,7 @@ class FamilySearchSyncGramplet(Gramplet):
     view.append_column(column)
     for title, index, expand in ((_('Field'), COL_FIELD, False),
                                  ('Gramps', COL_GRAMPS, True),
+                                 ('', COL_COPY, False),
                                  ('FamilySearch', COL_FS, True)):
       renderer = Gtk.CellRendererText()
       renderer.set_property('ellipsize', Pango.EllipsizeMode.END)
@@ -269,13 +285,18 @@ class FamilySearchSyncGramplet(Gramplet):
     self.spinner.stop()
     groups = group(compare(gramps_view, fs_view), _)
     self.model.clear()
+    self.differences = []
     for section in groups:
       parent = self.model.append(None, [COLOURS[section.colour], section.label, '', '',
-                                        Pango.Weight.BOLD])
+                                        Pango.Weight.BOLD, '', -1])
       for row in section.rows:
+        copyable = bool(actions_for(row.difference, gramps_view))
         self.model.append(parent, [COLOURS.get(row.colour, None), _(row.field) if row.field
-                                   else '', row.gramps, row.fs, Pango.Weight.NORMAL])
+                                   else '', row.gramps, row.fs, Pango.Weight.NORMAL,
+                                   COPY_MARK if copyable else '', len(self.differences)])
+        self.differences.append(row.difference)
     self.view.expand_all()
+    self._selection_changed()
     lines = []
     bad = differing_sections(groups)
     lines.append(_('Differs from FamilySearch in: %s') % ', '.join(bad) if bad
@@ -399,6 +420,75 @@ class FamilySearchSyncGramplet(Gramplet):
     finally:
       GLib.idle_add(self._stop_writing)
     self.show_person()
+
+  # -- copy from FamilySearch -------------------------------------------
+
+  def _row_actions(self, paths, defaults_only=True):
+    """ [(difference, actions)] of the rows at paths """
+    result = []
+    for path in paths:
+      index = self.model[path][COL_INDEX]
+      if index < 0 or index >= len(self.differences) or self.gramps_view is None:
+        continue
+      actions = actions_for(self.differences[index], self.gramps_view)
+      if defaults_only:
+        actions = default_actions(actions)
+      if actions:
+        result.append((self.differences[index], actions))
+    return result
+
+  def _selection_changed(self):
+    _model, paths = self.view.get_selection().get_selected_rows()
+    self.copy_button.set_sensitive(bool(self._row_actions(paths)))
+
+  def _button_pressed(self, view, event):
+    if event.button != 3:
+      return False
+    hit = view.get_path_at_pos(int(event.x), int(event.y))
+    if hit is None:
+      return False
+    rows = self._row_actions([hit[0]], defaults_only=False)
+    if not rows:
+      return False
+    menu = Gtk.Menu()
+    for action in rows[0][1]:
+      item = Gtk.MenuItem(label=_(action.text))
+      item.connect('activate', lambda _i, a=action: self.copy([a]))
+      menu.append(item)
+    menu.show_all()
+    menu.attach_to_widget(view, None)
+    menu.popup_at_pointer(event)
+    return True
+
+  def copy_selected(self):
+    _model, paths = self.view.get_selection().get_selected_rows()
+    actions = [a for _d, row in self._row_actions(paths) for a in row]
+    if actions:
+      self.copy(actions)
+
+  def copy(self, actions):
+    """ apply copy actions to the person shown, in one transaction (one Undo) """
+    view = self.gramps_view
+    if view is None or view.handle != self.get_active('Person'):
+      return
+    text = '\n'.join('• ' + _(a.text) for a in actions)
+    if not QuestionDialog2(_('Copy from FamilySearch to %s?') % view.gramps_id, text,
+                           _('Copy'), _('Cancel'), parent=self.uistate.window).run():
+      return
+    db = self.dbstate.db
+    self.writing = True
+    try:
+      with DbTxn(_('FamilySearch Sync: copy to %s') % view.gramps_id, db) as txn:
+        done = apply_actions(db, view.handle, actions, txn)
+    except Exception as error:
+      self.status.set_text(_('The copy failed and nothing was changed: %s') % error)
+      return
+    finally:
+      GLib.idle_add(self._stop_writing)
+    self.to_tag.add(view.handle)        # compare and tag again (from the cache)
+    self.show_person()
+    if not done:
+      self.status.set_text(_('Nothing to copy: Gramps already has these data.'))
 
   def refresh(self):
     if auth.SignIn.current() is None:
