@@ -108,6 +108,10 @@ class FamilySearchSyncGramplet(Gramplet):
       column.set_resizable(True)
       column.set_expand(expand)
       view.append_column(column)
+      if index == COL_FIELD:
+        # the expander arrow goes in the first column by default and would
+        # hide the narrow colour column
+        view.set_expander_column(column)
     view.set_tooltip_column(COL_FS)
     scrolled = Gtk.ScrolledWindow()
     scrolled.set_vexpand(True)
