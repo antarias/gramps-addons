@@ -171,6 +171,10 @@ class FamilySearchSyncGramplet(Gramplet):
         # the expander arrow goes in the first column by default and would
         # hide the narrow colour column
         view.set_expander_column(column)
+        # wide enough for the usual field names next to the expander arrow
+        width = max(view.create_pango_layout(_(text)).get_pixel_size()[0]
+                    for text in ('Marriage', 'Christening', 'Baptism', 'Residence'))
+        column.set_min_width(width + 48)
     view.set_tooltip_column(COL_FS)
     scrolled = Gtk.ScrolledWindow()
     scrolled.set_vexpand(True)
