@@ -147,6 +147,11 @@ strings, global state.
    days", and Auto-link compares and tags the persons it links. PersonFS
    removed from the repository (it stays in the git history).
 5. Gramplet: side-by-side view, sign-in, copy actions; Import.
+   0.6.0: `FamilySearchSyncGramplet.py`, read-only side-by-side view of the
+   active person through the cache (`fsclient.store.source_for`: offline
+   `StoredSource` when not signed in, Refresh for one person), rows grouped
+   by `fssync/ui/rows.py` (no GTK, tested). Next: link/unlink and search,
+   copy from FamilySearch without losing data, import relatives.
 6. Retire PersonFS (migration note), release 1.0.
 
 ## Tests

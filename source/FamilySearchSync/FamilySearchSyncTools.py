@@ -35,14 +35,13 @@ from fssync.fsclient import SessionExpired
 from fssync.services import AutoLinkService, Cache, Cancelled, CompareService
 from fssync.services.compare import summary
 from fssync.ui.i18n import _
-from fssync.ui.cache import cached_client, cache_text
+from fssync.ui.cache import CACHE_DAYS, cached_client, cache_text
 from fssync.ui.progress import ProgressWindow
 from fssync.ui.signin import with_client
 from fssync.ui.worker import Job
 
 RESULTS = 'Results'   # tab name; Gramps translates it ("Resultados")
 BATCH = 20        # persons downloaded before they are written in one transaction
-CACHE_DAYS = 7    # default age of the FamilySearch data reused from the cache
 
 
 def add_cache_option(menu, category):

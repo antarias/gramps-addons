@@ -1,0 +1,283 @@
+#
+# FamilySearch Sync - a Gramps addon for the FamilySearch Family Tree
+#
+# Copyright © 2026 Antonio Arias
+# Based on PersonFS, Copyright © 2022 Jean Michault
+# License «GPL-3.0-or-later»
+#
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+"""
+Gramplet "FamilySearch": the active person side by side with its
+FamilySearch person, with the colours of the Compare tool.
+
+It reads FamilySearch through the tree's cache: a person already compared
+shows at once, even without signing in. Downloads run in a worker thread.
+Looking at a person never writes to the tree.
+"""
+import time
+
+from gi.repository import GLib, Gtk, Pango
+
+from gramps.gen.plug import Gramplet
+
+from fssync import auth
+from fssync.compare import compare
+from fssync.fsclient import (FsClient, FsError, NetworkSource, NotCached, PersonDeleted,
+                             PersonNotFound, ResponseStore, SessionExpired, source_for)
+from fssync.gramps_adapter import get_fsid, read_person
+from fssync.ui.cache import CACHE_DAYS, cache_path
+from fssync.ui.i18n import _
+from fssync.ui.rows import COLOURS, group, hint_text, differing_sections
+from fssync.ui.signin import SignInDialog
+from fssync.ui.worker import Job
+
+FS_PERSON_URL = 'https://www.familysearch.org/tree/person/details/'
+
+# columns of the tree store
+COL_COLOUR, COL_FIELD, COL_GRAMPS, COL_FS, COL_WEIGHT = range(5)
+
+
+class FamilySearchSyncGramplet(Gramplet):
+
+  def init(self):
+    self.request = 0          # number of the last request: older answers are dropped
+    self.store = None         # ResponseStore of the open tree
+    self.store_path = None
+    self.gui.WIDGET = self.build()
+    container = self.gui.get_container_widget()
+    container.remove(self.gui.textview)
+    container.add(self.gui.WIDGET)
+    self.gui.WIDGET.show_all()
+    self.fs_link.hide()
+
+  # -- widgets ----------------------------------------------------------
+
+  def build(self):
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+    box.set_border_width(4)
+
+    header = Gtk.Box(spacing=6)
+    self.title = Gtk.Label(xalign=0)
+    self.title.set_ellipsize(Pango.EllipsizeMode.END)
+    header.pack_start(self.title, True, True, 0)
+    self.fs_link = Gtk.LinkButton(uri='https://www.familysearch.org/', label='')
+    self.fs_link.set_tooltip_text(_('Open the person on FamilySearch'))
+    header.pack_start(self.fs_link, False, False, 0)
+    self.refresh_button = Gtk.Button(label=_('Refresh'))
+    self.refresh_button.set_tooltip_text(_('Download this person again from FamilySearch'))
+    self.refresh_button.connect('clicked', lambda _b: self.refresh())
+    header.pack_start(self.refresh_button, False, False, 0)
+    self.sign_in_button = Gtk.Button(label=_('Sign in'))
+    self.sign_in_button.set_tooltip_text(_('Sign in to FamilySearch with your browser'))
+    self.sign_in_button.connect('clicked', lambda _b: self.sign_in(self.show_person))
+    header.pack_start(self.sign_in_button, False, False, 0)
+    box.pack_start(header, False, False, 0)
+
+    status = Gtk.Box(spacing=6)
+    self.spinner = Gtk.Spinner()
+    status.pack_start(self.spinner, False, False, 0)
+    self.status = Gtk.Label(xalign=0)
+    self.status.set_line_wrap(True)
+    status.pack_start(self.status, True, True, 0)
+    box.pack_start(status, False, False, 0)
+
+    self.model = Gtk.TreeStore(str, str, str, str, int)
+    view = self.view = Gtk.TreeView(model=self.model)
+    view.set_enable_search(False)
+    swatch = Gtk.CellRendererText()
+    swatch.set_fixed_size(14, -1)
+    column = Gtk.TreeViewColumn('', swatch, background=COL_COLOUR)
+    column.set_sizing(Gtk.TreeViewColumnSizing.FIXED)
+    column.set_fixed_width(16)
+    view.append_column(column)
+    for title, index, expand in ((_('Field'), COL_FIELD, False),
+                                 ('Gramps', COL_GRAMPS, True),
+                                 ('FamilySearch', COL_FS, True)):
+      renderer = Gtk.CellRendererText()
+      renderer.set_property('ellipsize', Pango.EllipsizeMode.END)
+      column = Gtk.TreeViewColumn(title, renderer, text=index, weight=COL_WEIGHT)
+      column.set_resizable(True)
+      column.set_expand(expand)
+      view.append_column(column)
+    view.set_tooltip_column(COL_FS)
+    scrolled = Gtk.ScrolledWindow()
+    scrolled.set_vexpand(True)
+    scrolled.add(view)
+    box.pack_start(scrolled, True, True, 0)
+
+    legend = Gtk.Label(xalign=0)
+    legend.set_line_wrap(True)
+    legend.set_markup(' '.join(
+        '<span background="%s">  </span> %s' % (COLOURS[key], text)
+        for key, text in (('green', _('same')), ('yellow', _('variant or only in Gramps')),
+                          ('yellow3', _('only in FamilySearch')), ('orange', _('different')),
+                          ('red', _('contradiction')))))
+    box.pack_start(legend, False, False, 0)
+    return box
+
+  # -- Gramps signals ---------------------------------------------------
+
+  def db_changed(self):
+    self._close_store()
+    self.connect(self.dbstate.db, 'person-update', self._person_updated)
+    self.connect(self.dbstate.db, 'family-update', lambda *_a: self.update())
+
+  def active_changed(self, handle):
+    self.update()
+
+  def _person_updated(self, handles):
+    if self.get_active('Person') in handles:
+      self.update()
+
+  def on_unload(self):
+    self.request += 1
+    self._close_store()
+
+  def main(self):
+    self.show_person()
+
+  # -- showing a person -------------------------------------------------
+
+  def _open_store(self):
+    path = cache_path(self.dbstate.db)
+    if self.store is None or self.store_path != path:
+      self._close_store()
+      self.store = ResponseStore(path)
+      self.store_path = path
+    return self.store
+
+  def _close_store(self):
+    if self.store is not None:
+      self.store.close()
+    self.store = None
+    self.store_path = None
+
+  def _clear(self, title='', message=''):
+    self.model.clear()
+    self.title.set_markup(title)
+    self.status.set_text(message)
+    self.spinner.stop()
+    self.fs_link.hide()
+
+  def show_person(self, refresh=False):
+    self.request += 1
+    request = self.request
+    db = self.dbstate.db
+    self.sign_in_button.set_visible(auth.SignIn.current() is None)
+    if db is None or not db.is_open():
+      self._clear(message=_('No family tree is open.'))
+      return
+    handle = self.get_active('Person')
+    person = db.get_person_from_handle(handle) if handle else None
+    if person is None:
+      self._clear(message=_('No active person.'))
+      return
+    gramps_view = read_person(db, person)
+    name = str(gramps_view.name) if gramps_view.name else ''
+    title = '<b>%s</b>  %s' % (GLib.markup_escape_text(name),
+                               GLib.markup_escape_text(person.get_gramps_id()))
+    fsid = get_fsid(person)
+    if not fsid:
+      self._clear(title, _('Not linked to FamilySearch. Link it with the Auto-link '
+                           'Ancestors tool or by adding the _FSFTID attribute.'))
+      self.refresh_button.set_sensitive(False)
+      return
+    self.title.set_markup(title)
+    self.fs_link.set_uri(FS_PERSON_URL + fsid)
+    self.fs_link.set_label(fsid)
+    self.fs_link.show()
+    self.refresh_button.set_sensitive(True)
+    session = auth.SignIn.current()
+    try:
+      store = self._open_store()
+    except Exception as error:          # the cache is optional
+      print('FamilySearch Sync: cache not available (%s)' % error)
+      store = None
+    if store is None and session is None:
+      self.model.clear()
+      self.status.set_text(_('Sign in to load this person from FamilySearch.'))
+      return
+    inner = NetworkSource(session) if session else None
+    if store is not None:
+      source = source_for(store, inner, days=CACHE_DAYS, refresh=refresh)
+    else:
+      source = inner
+    self.model.clear()
+    self.spinner.start()
+    self.status.set_text(_('Downloading from FamilySearch…') if session
+                         else _('Reading the FamilySearch cache…'))
+    started = time.time()
+
+    def work(_job):
+      return FsClient(source).person_view(fsid)
+
+    job = Job(on_finish=lambda view: self._loaded(request, gramps_view, view, started),
+              on_error=lambda error: self._failed(request, error))
+    job.start(work)
+
+  def _loaded(self, request, gramps_view, fs_view, started):
+    if request != self.request:
+      return                            # the user moved on to another person
+    self.spinner.stop()
+    groups = group(compare(gramps_view, fs_view), _)
+    self.model.clear()
+    for section in groups:
+      parent = self.model.append(None, [COLOURS[section.colour], section.label, '', '',
+                                        Pango.Weight.BOLD])
+      for row in section.rows:
+        self.model.append(parent, [COLOURS.get(row.colour, None), _(row.field) if row.field
+                                   else '', row.gramps, row.fs, Pango.Weight.NORMAL])
+    self.view.expand_all()
+    lines = []
+    bad = differing_sections(groups)
+    lines.append(_('Differs from FamilySearch in: %s') % ', '.join(bad) if bad
+                 else _('Nothing contradicts FamilySearch.'))
+    if fs_view.forwarded_from or (gramps_view.id and fs_view.id and fs_view.id != gramps_view.id):
+      lines.append(_('FamilySearch merged this person into %s: run Compare to update '
+                     'the link.') % fs_view.id)
+    for value, text in ((fs_view.has_duplicates, _('FamilySearch suggests possible duplicates.')),
+                        (fs_view.has_record_hints, _('FamilySearch suggests records.'))):
+      if hint_text(value, text, None):
+        lines.append(text)
+    self.status.set_text('\n'.join(lines))
+
+  def _failed(self, request, error):
+    if request != self.request:
+      return
+    self.spinner.stop()
+    self.model.clear()
+    if isinstance(error, NotCached):
+      self.status.set_text(_('This person has not been downloaded yet. Sign in to load '
+                             'it from FamilySearch.'))
+    elif isinstance(error, SessionExpired):
+      auth.SignIn.forget()
+      self.sign_in_button.show()
+      self.status.set_text(_('The FamilySearch session expired. Sign in again.'))
+    elif isinstance(error, PersonDeleted):
+      self.status.set_text(_('This person was deleted in FamilySearch.'))
+    elif isinstance(error, PersonNotFound):
+      self.status.set_text(_('There is no FamilySearch person with this id.'))
+    elif isinstance(error, FsError):
+      self.status.set_text(_('FamilySearch could not be read: %s') % error)
+    else:
+      self.status.set_text(_('Error: %s') % error)
+
+  # -- buttons ----------------------------------------------------------
+
+  def sign_in(self, then):
+    SignInDialog(self.uistate.window, lambda _session: then())
+
+  def refresh(self):
+    if auth.SignIn.current() is None:
+      self.sign_in(lambda: self.show_person(refresh=True))
+    else:
+      self.show_person(refresh=True)

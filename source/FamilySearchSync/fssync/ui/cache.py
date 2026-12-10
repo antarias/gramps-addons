@@ -13,6 +13,7 @@ from ..fsclient import CachedSource, CaptureSource, FsClient, ResponseStore
 
 DAY = 24 * 3600
 FOLDER = 'familysearch-sync'
+CACHE_DAYS = 7    # default age of the FamilySearch data reused from the cache
 
 
 def cache_folder():

@@ -20,6 +20,7 @@ import sqlite3
 import threading
 import time
 
+from .errors import NotCached
 from .session import Response
 from .sources import Source
 
@@ -101,6 +102,22 @@ def _forwarded(headers):
   return None
 
 
+class StoredSource(Source):
+  """
+  Answers only from the store, whatever the age of the data: used when
+  there is no FamilySearch session (nothing can be downloaded).
+  """
+
+  def __init__(self, store):
+    self.store = store
+
+  def get(self, name, fsid):
+    stored = self.store.get(name, fsid)
+    if stored is None:
+      raise NotCached('%s of %s is not in the cache' % (name, fsid))
+    return stored[0]
+
+
 class CachedSource(Source):
   """
   A Source that answers from the store when the stored response was
@@ -129,3 +146,19 @@ class CachedSource(Source):
     with self._lock:
       self.downloads += 1
     return response
+
+
+DAY = 24 * 3600
+
+
+def source_for(store, inner=None, days=7, refresh=False, now=None):
+  """
+  The source to read one person with: only the store when there is no
+  network source (not signed in); otherwise the store for data younger than
+  `days` days, or nothing from before now when refresh is asked.
+  """
+  if inner is None:
+    return StoredSource(store)
+  now = int(time.time()) if now is None else now
+  fresh_after = now if refresh else now - days * DAY
+  return CachedSource(inner, store, fresh_after)

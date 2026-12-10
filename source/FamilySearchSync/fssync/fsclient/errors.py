@@ -28,3 +28,7 @@ class PersonDeleted(FsError):
 
 class NotCaptured(FsError):
   """ a CaptureSource has no saved response for this request """
+
+
+class NotCached(FsError):
+  """ a StoredSource (offline cache) has no response for this request """

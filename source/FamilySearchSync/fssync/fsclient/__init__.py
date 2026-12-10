@@ -11,14 +11,14 @@ FamilySearch client: pure standard library (urllib, json), no globals.
   client = FsClient(CachedSource(NetworkSource(session), ResponseStore(path), fresh_after))
 """
 from .errors import (FsError, SessionExpired, PersonNotFound, PersonDeleted,
-                     NotCaptured)
+                     NotCaptured, NotCached)
 from .session import Session, Response
 from .sources import Source, NetworkSource, CaptureSource, ENDPOINTS
 from .client import FsClient
-from .store import ResponseStore, CachedSource
+from .store import ResponseStore, CachedSource, StoredSource, source_for
 from . import parse
 
 __all__ = ['FsError', 'SessionExpired', 'PersonNotFound', 'PersonDeleted',
-           'NotCaptured', 'Session', 'Response', 'Source', 'NetworkSource',
+           'NotCaptured', 'NotCached', 'StoredSource', 'Session', 'Response', 'Source', 'NetworkSource',
            'CaptureSource', 'ENDPOINTS', 'FsClient', 'ResponseStore', 'CachedSource',
            'parse']

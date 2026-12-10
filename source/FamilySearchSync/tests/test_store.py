@@ -4,7 +4,8 @@ import shutil
 import tempfile
 import unittest
 
-from fssync.fsclient import CachedSource, PersonNotFound, ResponseStore, Response, Source
+from fssync.fsclient import (CachedSource, NotCached, PersonNotFound, ResponseStore, Response,
+                             Source, StoredSource, source_for)
 
 
 class FakeSource(Source):
@@ -112,6 +113,39 @@ class TestCachedSource(unittest.TestCase):
     source.get('person', 'OLD-001')
     self.assertEqual(self.source(fresh_after=0).get('person', 'OLD-001').forwarded_id, 'NEW-001')
     self.assertEqual(len(self.inner.calls), 1)
+
+
+
+class TestSourceFor(unittest.TestCase):
+
+  def setUp(self):
+    self.folder = tempfile.mkdtemp()
+    self.store = ResponseStore(os.path.join(self.folder, 'tree.sqlite'))
+    self.inner = FakeSource()
+
+  def tearDown(self):
+    self.store.close()
+    shutil.rmtree(self.folder)
+
+  def test_offline_reads_any_age_and_never_downloads(self):
+    self.store.put('person', 'AAAA-001', Response(200, 'u', body={'old': True}), fetched=1)
+    source = source_for(self.store, None)
+    self.assertIsInstance(source, StoredSource)
+    self.assertEqual(source.get('person', 'AAAA-001').body, {'old': True})
+    with self.assertRaises(NotCached):
+      source.get('person', 'BBBB-002')
+
+  def test_days_and_refresh(self):
+    now = 100 * 24 * 3600
+    self.store.put('person', 'AAAA-001', Response(200, 'u', body={'old': True}),
+                   fetched=now - 3 * 24 * 3600)
+    self.assertEqual(source_for(self.store, self.inner, days=7, now=now)
+                     .get('person', 'AAAA-001').body, {'old': True})
+    self.assertEqual(self.inner.calls, [])
+    fresh = source_for(self.store, self.inner, days=7, refresh=True, now=now)
+    self.assertEqual(fresh.get('person', 'AAAA-001').body['call'], 1)
+    self.assertEqual(source_for(self.store, self.inner, days=2, now=now)
+                     .get('person', 'AAAA-001').body['call'], 1)   # stored by the refresh
 
 
 if __name__ == '__main__':

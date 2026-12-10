@@ -16,10 +16,10 @@ responsive (see [ARCHITECTURE.md](ARCHITECTURE.md)). Its name and year
 matching, its tags and its comparison history are kept, so a tree already
 compared with PersonFS goes on where it was. Many thanks to Jean Michault.
 
-**Beta.** This version has the two tools below. The gramplet (side-by-side
-view of a person, copy of data) and the import come in later versions; until
-then you can keep PersonFS installed for them (from Jean Michault's
-repository). Both addons can be installed at the same time: they use the same
+**Beta.** This version has the two tools and a first gramplet that shows a
+person side by side with FamilySearch. Copying data and importing come in
+later versions; until then you can keep PersonFS installed for them (from
+Jean Michault's repository). Both addons can be installed at the same time: they use the same
 tags and the same comparison history. Back up your tree before trying a beta.
 
 ## Tools
@@ -68,6 +68,24 @@ proposals and parents found only on one side.
 With *Compare and tag the persons linked* (on by default) the persons it links
 are then compared and tagged as the Compare tool does, reusing the data
 already downloaded, so there is no need to run Compare afterwards.
+
+## The FamilySearch gramplet
+
+Add it to the People view sidebar or bottom bar (right-click → *Add a
+gramplet* → *FamilySearch Sync*). It shows the active person next to its
+FamilySearch person, grouped by section (essentials, other names, parents,
+spouses and children, other events), with the colours of the Compare tool,
+and says whether FamilySearch suggests duplicates or records.
+
+- It reads through the cache: a person already compared shows at once, even
+  without signing in. Others need **Sign in**.
+- **Refresh** downloads only this person again.
+- The FamilySearch id opens the person on familysearch.org.
+- Looking at a person never writes to the tree (Compare sets the tags).
+
+Colours: green same; yellow variant or only in Gramps (or a relative not
+linked yet); dark yellow only in FamilySearch; orange different; red
+contradiction in essential data.
 
 ## FamilySearch cache
 
