@@ -39,11 +39,15 @@ class FsClient:
       for name in RELATIVE_ENDPOINTS:
         relative_responses.append(self.source.get(name, current))
     duplicates = record_hints = None
+    duplicate_list = []
     if hints:
-      duplicates = parse.duplicates_from(self._optional('matches', current))
+      matches = self._optional('matches', current)
+      duplicates = parse.duplicates_from(matches)
+      duplicate_list = parse.duplicate_list(matches)
       record_hints = parse.record_hints_from(self._optional('record-matches', current))
     view = parse.build_view(current, response, relative_responses,
                             duplicates=duplicates, record_hints=record_hints)
+    view.duplicates = duplicate_list
     if current != fsid:
       view.forwarded_from = fsid
     view.last_modified = last_modified(response)

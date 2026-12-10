@@ -186,6 +186,21 @@ def duplicates_from(response):
   return None
 
 
+def duplicate_list(response):
+  """ matches response -> [Relative] of the possible duplicates (empty if unknown) """
+  if response is None or response.status != 200 or not isinstance(response.body, dict):
+    return []
+  result = []
+  for entry in response.body.get('entries') or ():
+    pid = entry.get('id')
+    if not pid or pid in {r.fsid for r in result}:
+      continue
+    gedcomx = (entry.get('content') or {}).get('gedcomx') or {}
+    data = next((p for p in gedcomx.get('persons') or () if p.get('id') == pid), None)
+    result.append(parse_person(data).summary() if data else Relative(fsid=pid))
+  return result
+
+
 def record_hints_from(response):
   """ record-matches response -> True / False, None if unknown (403 included) """
   if response is None or response.status not in (200, 204):

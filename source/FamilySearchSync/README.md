@@ -129,6 +129,12 @@ and says whether FamilySearch suggests duplicates or records.
   can be linked from its row. Afterwards the relatives connected, linked
   or created are compared and tagged too, as Compare does.
 - The FamilySearch id opens the person on familysearch.org.
+- Right-click a relative → *Go to this person in Gramps* (when it is in the
+  tree, linked or not) and *Open … in FamilySearch*.
+- When FamilySearch suggests possible duplicates they are listed in their
+  own section; right-click one → *Compare (and merge) in FamilySearch* opens
+  the FamilySearch page that compares both persons, where they can be
+  merged.
 - Right-click → *Copy the selected rows as text* (or Ctrl+C) and *Copy
   everything as text* put the comparison in the clipboard.
 - Only looking at a person never writes to the tree.
@@ -144,7 +150,10 @@ list) and **People Tree (FamilySearch)** (grouped by surname), are the
 Gramps People views with an **FSID** column (the FamilySearch ID, attribute
 `_FSFTID`) right after the ID. Choose them in the toolbar of the People
 category. The column can be sorted, used in the search bar, moved or hidden
-with *Configure View*, like the others.
+with *Configure View*, like the others. The **Tags** column is shown at the
+end, and the FamilySearch gramplet is the last tab of the bottom bar (if the
+view was opened with an older version, right-click the bottom bar tabs →
+*Restore default gramplets*).
 
 ## FamilySearch cache
 

@@ -24,6 +24,7 @@ from fssync.ui.i18n import _
 
 FSID_ATTRIBUTE = '_FSFTID'
 COL_FSID = 15            # model column: after the 15 Gramps columns, before the tag colour
+GRAMPLET = 'FamilySearchSync gramplet'   # id of the FamilySearch gramplet
 
 
 def fsid_of(data):
@@ -92,10 +93,11 @@ class FsPersonTreeModel(_FsidColumn, PersonTreeModel):
 C = BasePersonView
 COLUMNS = list(BasePersonView.COLUMNS) + [(_('FSID'), TEXT, None)]
 CONFIGSETTINGS = (
-    ('columns.visible', [C.COL_NAME, C.COL_ID, COL_FSID, C.COL_GEN, C.COL_BDAT, C.COL_DDAT]),
+    ('columns.visible', [C.COL_NAME, C.COL_ID, COL_FSID, C.COL_GEN, C.COL_BDAT, C.COL_DDAT,
+                         C.COL_TAGS]),
     ('columns.rank', [C.COL_NAME, C.COL_ID, COL_FSID, C.COL_GEN, C.COL_BDAT, C.COL_BPLAC,
                       C.COL_DDAT, C.COL_DPLAC, C.COL_SPOUSE, C.COL_PARENTS, C.COL_MARRIAGES,
-                      C.COL_CHILDREN, C.COL_TODO, C.COL_PRIV, C.COL_TAGS, C.COL_CHAN]),
+                      C.COL_CHILDREN, C.COL_TODO, C.COL_PRIV, C.COL_CHAN, C.COL_TAGS]),
     ('columns.size', [250, 75, 75, 100, 175, 100, 175, 100, 30, 30, 30, 30, 30, 100, 100, 90]),
 )
 
@@ -111,7 +113,12 @@ class FsPersonListView(PersonListView):
                             nav_group=nav_group)
 
   def get_config_name(self):
-    return __name__ + '.list'
+    # .v2: the defaults gained the Tags column
+    return __name__ + '.list.v2'
+
+  def get_default_gramplets(self):
+    sidebar, bottombar = super().get_default_gramplets()
+    return sidebar, tuple(bottombar) + (GRAMPLET,)
 
 
 class FsPersonTreeView(PersonTreeView):
@@ -125,4 +132,9 @@ class FsPersonTreeView(PersonTreeView):
                             nav_group=nav_group)
 
   def get_config_name(self):
-    return __name__ + '.tree'
+    # .v2: the defaults gained the Tags column
+    return __name__ + '.tree.v2'
+
+  def get_default_gramplets(self):
+    sidebar, bottombar = super().get_default_gramplets()
+    return sidebar, tuple(bottombar) + (GRAMPLET,)

@@ -50,6 +50,15 @@ class TestViews(GrampsDbCase):
     tree = views.FsPersonTreeModel(self.db, FakeUiState())
     self.assertEqual(tree.color_column(), 16)
 
+  def test_defaults(self):
+    visible = dict(views.CONFIGSETTINGS)['columns.visible']
+    self.assertEqual(visible[-1], views.BasePersonView.COL_TAGS)
+    self.assertEqual(visible[2], views.COL_FSID)
+    for view in (views.FsPersonListView, views.FsPersonTreeView):
+      sidebar, bottombar = view.get_default_gramplets(object.__new__(view))
+      self.assertEqual(bottombar[-1], 'FamilySearchSync gramplet')
+      self.assertIn('Person Details', bottombar)
+
 
 if __name__ == '__main__':
   unittest.main()

@@ -139,10 +139,13 @@ class TestParseFixtures(unittest.TestCase):
     self.assertEqual(len(v.parent_families), 3)
     self.assertEqual(len(v.spouse_families), 2)
     self.assertTrue(v.has_duplicates)
+    self.assertEqual([d.fsid for d in v.duplicates], ['KA00-047'])
+    self.assertIsNotNone(v.duplicates[0].name)
     self.assertIsNone(v.has_record_hints)     # 403 in the capture: unknown
     v = self.client.person_view('KA00-117')
     self.assertEqual(v.parent_families, [])
     self.assertFalse(v.has_duplicates)
+    self.assertEqual(v.duplicates, [])
 
   def test_order_independent(self):
     """ the view does not depend on the order of the responses """

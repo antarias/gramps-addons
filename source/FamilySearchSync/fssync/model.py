@@ -174,6 +174,7 @@ class PersonView:
   # FamilySearch hints: True / False, or None when they could not be read
   has_duplicates: Optional[bool] = None
   has_record_hints: Optional[bool] = None
+  duplicates: List['Relative'] = field(default_factory=list)   # the possible duplicates
   forwarded_from: Optional[str] = None   # old id when FamilySearch merged the person
   last_modified: Optional[int] = None    # FamilySearch Last-Modified, Unix seconds
 

@@ -36,9 +36,11 @@ from gi.repository import Gdk, GLib, Gtk, Pango
 from gramps.gen.db import DbTxn
 from gramps.gen.plug import Gramplet
 from gramps.gui.dialog import QuestionDialog2
+from gramps.gui.display import display_url
 
 from fssync import auth
-from fssync.compare import compare
+from fssync.compare import ORANGE, compare
+from fssync.model import Relative
 from fssync.fsclient import (FsClient, FsError, NetworkSource, NotCached, PersonDeleted,
                              PersonNotFound, ResponseStore, SessionExpired, source_for)
 from fssync.gramps_adapter import get_fsid, read_person
@@ -54,10 +56,23 @@ from fssync.ui.signin import SignInDialog
 from fssync.ui.worker import Job
 
 FS_PERSON_URL = 'https://www.familysearch.org/tree/person/details/'
+# the FamilySearch page that compares two persons and lets the user merge them
+FS_MERGE_URL = 'https://www.familysearch.org/tree/merge/verify/%(survivor)s/%(duplicate)s'
 
 # columns of the tree store
-COL_COLOUR, COL_FIELD, COL_GRAMPS, COL_FS, COL_WEIGHT, COL_COPY, COL_INDEX = range(7)
+(COL_COLOUR, COL_FIELD, COL_GRAMPS, COL_FS, COL_WEIGHT, COL_COPY, COL_INDEX,
+ COL_HANDLE, COL_FSID, COL_DUPLICATE) = range(10)
 COPY_MARK = '←'            # the row has something to copy to Gramps
+
+
+def _row_person(difference):
+  """ (Gramps handle, FamilySearch id) of the relative a row is about, '' if none """
+  handle = fsid = ''
+  for ref in (difference.gramps_ref, difference.fs_ref):
+    if isinstance(ref, Relative):
+      handle = handle or ref.handle or ''
+      fsid = fsid or ref.fsid or ''
+  return handle, fsid
 
 
 class FamilySearchSyncGramplet(Gramplet):
@@ -127,7 +142,9 @@ class FamilySearchSyncGramplet(Gramplet):
     status.pack_start(self.status, True, True, 0)
     box.pack_start(status, False, False, 0)
 
-    self.model = Gtk.TreeStore(str, str, str, str, int, str, int)
+    # handle: the Gramps person of the row; fsid: its FamilySearch person;
+    # duplicate: True on the rows of the possible duplicates
+    self.model = Gtk.TreeStore(str, str, str, str, int, str, int, str, str, bool)
     view = self.view = Gtk.TreeView(model=self.model)
     view.set_enable_search(False)
     view.get_selection().set_mode(Gtk.SelectionMode.MULTIPLE)
@@ -297,14 +314,22 @@ class FamilySearchSyncGramplet(Gramplet):
     self.fs_view = fs_view
     for section in groups:
       parent = self.model.append(None, [COLOURS[section.colour], section.label, '', '',
-                                        Pango.Weight.BOLD, '', -1])
+                                        Pango.Weight.BOLD, '', -1, '', '', False])
       for row in section.rows:
         copyable = (relatives.is_relative_row(row.difference)
                     or bool(actions_for(row.difference, gramps_view)))
+        handle, fsid = _row_person(row.difference)
         self.model.append(parent, [COLOURS.get(row.colour, None), _(row.field) if row.field
                                    else '', row.gramps, row.fs, Pango.Weight.NORMAL,
-                                   COPY_MARK if copyable else '', len(self.differences)])
+                                   COPY_MARK if copyable else '', len(self.differences),
+                                   handle, fsid, False])
         self.differences.append(row.difference)
+    if fs_view.duplicates:
+      parent = self.model.append(None, [COLOURS[ORANGE], _('Possible duplicates'), '', '',
+                                        Pango.Weight.BOLD, '', -1, '', '', False])
+      for duplicate in fs_view.duplicates:
+        self.model.append(parent, [COLOURS[ORANGE], duplicate.fsid, '', str(duplicate),
+                                   Pango.Weight.NORMAL, '', -1, '', duplicate.fsid, True])
     self.view.expand_all()
     self._selection_changed()
     lines = []
@@ -314,7 +339,10 @@ class FamilySearchSyncGramplet(Gramplet):
     if fs_view.forwarded_from or (gramps_view.id and fs_view.id and fs_view.id != gramps_view.id):
       lines.append(_('FamilySearch merged this person into %s: run Compare to update '
                      'the link.') % fs_view.id)
-    for value, text in ((fs_view.has_duplicates, _('FamilySearch suggests possible duplicates.')),
+    duplicates = (_('FamilySearch suggests possible duplicates: right-click one to compare '
+                    'them in FamilySearch.') if fs_view.duplicates
+                  else _('FamilySearch suggests possible duplicates.'))
+    for value, text in ((fs_view.has_duplicates, duplicates),
                         (fs_view.has_record_hints, _('FamilySearch suggests records.'))):
       if hint_text(value, text, None):
         lines.append(text)
@@ -476,6 +504,13 @@ class FamilySearchSyncGramplet(Gramplet):
       menu.append(item)
     if rows:
       menu.append(Gtk.SeparatorMenuItem())
+    person_items = self._person_items(self.model[hit[0]])
+    for label, callback in person_items:
+      item = Gtk.MenuItem(label=label)
+      item.connect('activate', lambda _i, c=callback: c())
+      menu.append(item)
+    if person_items:
+      menu.append(Gtk.SeparatorMenuItem())
     for label, everything in ((_('Copy the selected rows as text'), False),
                               (_('Copy everything as text'), True)):
       item = Gtk.MenuItem(label=label)
@@ -485,6 +520,31 @@ class FamilySearchSyncGramplet(Gramplet):
     menu.attach_to_widget(view, None)
     menu.popup_at_pointer(event)
     return True
+
+  def _person_items(self, row):
+    """ [(label, callback)]: go to the Gramps person of the row, open it in FamilySearch """
+    items = []
+    fsid = row[COL_FSID]
+    handle = row[COL_HANDLE] or (self._linked(fsid) if fsid else '')
+    own = self.gramps_view.handle if self.gramps_view else None
+    if handle and handle != own:
+      items.append((_('Go to this person in Gramps'),
+                    lambda: self.uistate.set_active(handle, 'Person')))
+    if fsid:
+      items.append((_('Open %s in FamilySearch') % fsid,
+                    lambda: display_url(FS_PERSON_URL + fsid)))
+    if row[COL_DUPLICATE] and self.fs_view is not None and self.fs_view.id:
+      url = FS_MERGE_URL % {'survivor': self.fs_view.id, 'duplicate': fsid}
+      items.append((_('Compare (and merge) in FamilySearch'), lambda: display_url(url)))
+    return items
+
+  def _linked(self, fsid):
+    """ handle of the Gramps person linked to fsid, '' if none """
+    db = self.dbstate.db
+    for person in db.iter_people():
+      if get_fsid(person) == fsid:
+        return person.get_handle()
+    return ''
 
   def _key_pressed(self, view, event):
     """ Ctrl+C: the selected rows as text """

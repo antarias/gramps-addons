@@ -171,6 +171,10 @@ strings, global state.
    0.9.1: the relatives joined are compared and tagged after an import.
    0.9.2: `FamilySearchSyncViews.py`, People views (list and tree) whose
    models insert an FSID column (15) before the tag colour (16).
+   0.9.3: Tags column and the gramplet by default in those views;
+   `PersonView.duplicates` (from the matches response) listed in the
+   gramplet, with *Compare (and merge) in FamilySearch*; *Go to this person
+   in Gramps* for the relative rows.
    Next: release 1.0.
 6. Retire PersonFS (migration note), release 1.0.
 
