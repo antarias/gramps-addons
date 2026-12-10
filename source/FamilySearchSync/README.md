@@ -20,7 +20,8 @@ It has two tools, a gramplet that shows a person side by side with
 FamilySearch (search, link, copy data, sources and relatives to Gramps,
 record hints and possible duplicates) and People views with the FSID.
 It only reads FamilySearch: nothing is written to the FamilySearch tree.
-Back up your tree before a first big run.
+Back up your tree before a first big run. What changed in each version is in
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Tools
 
