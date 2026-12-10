@@ -16,7 +16,8 @@ use either one on the same tree. Back up your tree before trying a beta.
 
 Both are in *Tools → Family Tree Processing*. While they run, Gramps stays
 usable: a small window shows the progress and has a **Cancel** button. What
-was done before cancelling is kept.
+was done before cancelling is kept. When the tool ends, the summary is in the tool window's
+**Results** tab.
 
 ### FamilySearch Sync: Compare
 

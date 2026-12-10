@@ -23,7 +23,8 @@ work is done by fssync.services, with the network in a worker thread.
 from gi.repository import Gtk
 
 from gramps.gen.db import DbTxn
-from gramps.gen.filters import CustomFilters, GenericFilterFactory, rules
+from gramps.gen import filters as gramps_filters
+from gramps.gen.filters import GenericFilterFactory, rules
 from gramps.gen.plug.menu import BooleanOption, FilterOption, NumberOption, PersonOption
 from gramps.gui.dialog import WarningDialog
 from gramps.gui.plug import MenuToolOptions, PluginWindows
@@ -38,6 +39,7 @@ from fssync.ui.progress import ProgressWindow
 from fssync.ui.signin import with_client
 from fssync.ui.worker import Job
 
+RESULTS = 'Results'   # tab name; Gramps translates it ("Resultados")
 BATCH = 20        # persons downloaded before they are written in one transaction
 
 
@@ -100,14 +102,22 @@ class _AsyncTool(PluginWindows.ToolManagedWindowBatch):
     self._end()
     if cancelled:
       text = _('Cancelled. What was done before cancelling is kept.') + '\n\n' + text
-    self.results_write(text + '\n')
+    self.show_results(text)
+
+  def show_results(self, text):
+    """ write the summary in a Results tab (created on first use) and show it """
+    self.add_results_frame(RESULTS)          # clears the text if the tab exists
+    self.results_text.set_editable(False)
+    self.results_text.set_wrap_mode(Gtk.WrapMode.WORD)
+    self.results_write(text.rstrip('\n') + '\n')
+    self.set_current_frame(RESULTS)
 
   def _failed(self, error):
     partial = getattr(self, 'partial_text', lambda: '')()
     self._end()
     if isinstance(error, Cancelled):
-      self.results_write(_('Cancelled. What was done before cancelling is kept.')
-                         + '\n\n' + partial + '\n')
+      self.show_results(_('Cancelled. What was done before cancelling is kept.')
+                        + '\n\n' + partial)
       return
     if isinstance(error, SessionExpired):
       auth.SignIn.forget()
@@ -116,7 +126,7 @@ class _AsyncTool(PluginWindows.ToolManagedWindowBatch):
     else:
       message = _('The tool stopped: %s') % error
     WarningDialog(message, parent=self.window)
-    self.results_write(message + '\n\n' + partial + '\n')
+    self.show_results(message + '\n\n' + partial)
 
   def close(self, *args):
     self._cancel()
@@ -143,7 +153,10 @@ class CompareOptions(MenuToolOptions):
   def add_menu_options(self, menu):
     category = _('Options')
     persons = FilterOption(_('Person Filter'), 0)
-    filters = CustomFilters.get_filters('Person')
+    # read at call time (Gramps replaces the list when custom filters are edited)
+    # and copied: get_filters returns the shared list that the filter editor saves
+    custom = gramps_filters.CustomFilters
+    filters = list(custom.get_filters('Person')) if custom else []
     every = GenericFilterFactory('Person')()
     every.set_name(_('All persons'))
     every.add_rule(rules.person.Everyone([]))
