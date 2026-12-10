@@ -142,6 +142,7 @@ class TestWriter(GrampsDbCase):
     self.assertIsNone(gd(''))
 
 
+@unittest.skipUnless(HAVE_GRAMPS, 'Gramps is not importable')
 class TestChangeTags(unittest.TestCase):
 
   def test_like_personfs(self):
