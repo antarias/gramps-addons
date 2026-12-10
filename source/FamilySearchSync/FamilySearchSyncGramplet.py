@@ -57,7 +57,7 @@ from fssync.ui.worker import Job
 
 FS_PERSON_URL = 'https://www.familysearch.org/tree/person/details/'
 # the FamilySearch page that compares two persons and lets the user merge them
-FS_MERGE_URL = 'https://www.familysearch.org/tree/merge/verify/%(survivor)s/%(duplicate)s'
+FS_MERGE_URL = 'https://www.familysearch.org/tree/person/merge/verify/%(survivor)s/%(duplicate)s'
 
 # columns of the tree store
 (COL_COLOUR, COL_FIELD, COL_GRAMPS, COL_FS, COL_WEIGHT, COL_COPY, COL_INDEX,
