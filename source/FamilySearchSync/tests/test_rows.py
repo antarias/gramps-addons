@@ -4,7 +4,8 @@ import unittest
 import helpers  # noqa: F401
 from fssync.compare import Difference, GREEN, YELLOW, DARK_YELLOW, ORANGE, RED
 from fssync.compare import ESSENTIALS, PARENTS, FACTS
-from fssync.ui.rows import group, worst, hint_text, differing_sections
+from fssync.model import Name, Relative
+from fssync.ui.rows import group, worst, hint_text, differing_sections, relative_text
 
 
 def diff(section, field, colour):
@@ -34,6 +35,12 @@ class TestRows(unittest.TestCase):
     self.assertIsNone(hint_text(None, 'yes', 'no'))
     self.assertEqual(hint_text(True, 'yes', 'no'), 'yes')
     self.assertEqual(hint_text(False, 'yes', 'no'), 'no')
+
+  def test_relative_text(self):
+    self.assertEqual(relative_text(None), '')
+    self.assertEqual(relative_text(Relative(fsid='KA00-001')), 'KA00-001')
+    self.assertEqual(relative_text(Relative(name=Name(given='Ana', surnames=['Ruiz']),
+                                            birth_year=1820)), 'Ruiz, Ana (1820-)')
 
 
 if __name__ == '__main__':

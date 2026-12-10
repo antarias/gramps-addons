@@ -73,3 +73,13 @@ def hint_text(value, yes, no):
 def differing_sections(groups):
   """ labels of the sections with a contradiction or a difference (red/orange) """
   return [g.label for g in groups if g.colour in (RED, ORANGE)]
+
+
+def relative_text(relative):
+  """ 'Surname, Given (1820-1890)' of a model.Relative """
+  if relative is None:
+    return ''
+  text = str(relative.name) if relative.name else (relative.fsid or '?')
+  if relative.birth_year or relative.death_year:
+    text += ' (%s-%s)' % (relative.birth_year or '', relative.death_year or '')
+  return text

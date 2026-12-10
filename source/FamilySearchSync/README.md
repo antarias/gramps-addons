@@ -81,6 +81,15 @@ and says whether FamilySearch suggests duplicates or records.
   without signing in. Others need **Sign in**.
 - **Refresh** downloads only this person again and updates its tags, as
   Compare does.
+- **Search…** searches FamilySearch for the person, with the name, birth,
+  death, parents and spouse taken from Gramps (you can change them). The
+  candidates are ranked by how well they match; *Linked to* shows a
+  candidate already linked to another Gramps person (likely a duplicate).
+  Double-click one, or type or paste a FamilySearch ID or URL, to link it.
+  The person is then downloaded, compared and tagged. On a linked person
+  Search… changes the link, after asking.
+- **Unlink** removes the `_FSFTID` attribute, the FamilySearch tags and the
+  comparison status, after asking. Nothing changes in FamilySearch.
 - The FamilySearch id opens the person on familysearch.org.
 - Only looking at a person never writes to the tree.
 

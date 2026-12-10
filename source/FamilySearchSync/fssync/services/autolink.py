@@ -24,19 +24,13 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
 from ..compare import matching
+from ..compare.candidates import summary
 from ..fsclient import FsError, SessionExpired
 from ..gramps_adapter import get_fsid, writer
 from ..gramps_adapter.reader import relative
 from ..model import Relative
 
 
-def summary(rel):
-  """ model.Relative -> matching.PersonSummary """
-  name = rel.name
-  return matching.PersonSummary(given=name.given if name else '',
-                                surname=name.surname if name else '',
-                                sex=rel.gender, birth_year=rel.birth_year,
-                                death_year=rel.death_year)
 
 
 def describe(rel):

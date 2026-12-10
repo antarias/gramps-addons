@@ -150,8 +150,13 @@ strings, global state.
    0.6.0: `FamilySearchSyncGramplet.py`, read-only side-by-side view of the
    active person through the cache (`fsclient.store.source_for`: offline
    `StoredSource` when not signed in, Refresh for one person), rows grouped
-   by `fssync/ui/rows.py` (no GTK, tested). Next: link/unlink and search,
-   copy from FamilySearch without losing data, import relatives.
+   by `fssync/ui/rows.py` (no GTK, tested).
+   0.7.0: link, relink and unlink from the gramplet. `fsclient/search.py`
+   (SearchQuery -> /platform/tree/search, parse_search -> SearchHit with
+   parents and spouses), `compare/candidates.py` (query_for, rank: pure),
+   `services/search.py` (linked_index, link, unlink), `ui/search.py`
+   (SearchDialog). Next: copy from FamilySearch without losing data,
+   import relatives.
 6. Retire PersonFS (migration note), release 1.0.
 
 ## Tests

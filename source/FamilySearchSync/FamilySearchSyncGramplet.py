@@ -22,7 +22,8 @@ FamilySearch person, with the colours of the Compare tool.
 It reads FamilySearch through the tree's cache: a person already compared
 shows at once, even without signing in. Downloads run in a worker thread.
 Looking at a person never writes to the tree; Refresh, an explicit action,
-also updates the person's tags as the Compare tool does.
+also updates the person's tags as the Compare tool does. Search… finds the
+FamilySearch person to link (or a better one); Unlink removes the link.
 """
 import time
 
@@ -30,6 +31,7 @@ from gi.repository import GLib, Gtk, Pango
 
 from gramps.gen.db import DbTxn
 from gramps.gen.plug import Gramplet
+from gramps.gui.dialog import QuestionDialog2
 
 from fssync import auth
 from fssync.compare import compare
@@ -37,9 +39,11 @@ from fssync.fsclient import (FsClient, FsError, NetworkSource, NotCached, Person
                              PersonNotFound, ResponseStore, SessionExpired, source_for)
 from fssync.gramps_adapter import get_fsid, read_person
 from fssync.services import CompareItem, CompareService
+from fssync.services.search import link, linked_index, query_for, unlink
 from fssync.ui.cache import CACHE_DAYS, cache_path
 from fssync.ui.i18n import _
 from fssync.ui.rows import COLOURS, group, hint_text, differing_sections
+from fssync.ui.search import SearchDialog
 from fssync.ui.signin import SignInDialog
 from fssync.ui.worker import Job
 
@@ -62,6 +66,7 @@ class FamilySearchSyncGramplet(Gramplet):
     container.add(self.gui.WIDGET)
     self.gui.WIDGET.show_all()
     self.fs_link.hide()
+    self.gramps_view = None   # PersonView of the person shown
 
   # -- widgets ----------------------------------------------------------
 
@@ -80,6 +85,14 @@ class FamilySearchSyncGramplet(Gramplet):
     self.refresh_button.set_tooltip_text(_('Download this person again from FamilySearch'))
     self.refresh_button.connect('clicked', lambda _b: self.refresh())
     header.pack_start(self.refresh_button, False, False, 0)
+    self.search_button = Gtk.Button(label=_('Search…'))
+    self.search_button.set_tooltip_text(_('Search FamilySearch for this person and link it'))
+    self.search_button.connect('clicked', lambda _b: self.open_search())
+    header.pack_start(self.search_button, False, False, 0)
+    self.unlink_button = Gtk.Button(label=_('Unlink'))
+    self.unlink_button.set_tooltip_text(_('Remove the link to FamilySearch and its tags'))
+    self.unlink_button.connect('clicked', lambda _b: self.unlink())
+    header.pack_start(self.unlink_button, False, False, 0)
     self.sign_in_button = Gtk.Button(label=_('Sign in'))
     self.sign_in_button.set_tooltip_text(_('Sign in to FamilySearch with your browser'))
     self.sign_in_button.connect('clicked', lambda _b: self.sign_in(self.show_person))
@@ -172,6 +185,9 @@ class FamilySearchSyncGramplet(Gramplet):
     self.store_path = None
 
   def _clear(self, title='', message=''):
+    self.gramps_view = None
+    self.search_button.set_sensitive(False)
+    self.unlink_button.hide()
     self.model.clear()
     self.title.set_markup(title)
     self.status.set_text(message)
@@ -192,15 +208,22 @@ class FamilySearchSyncGramplet(Gramplet):
       self._clear(message=_('No active person.'))
       return
     gramps_view = read_person(db, person)
+    self.gramps_view = gramps_view
+    self.search_button.set_sensitive(True)
     name = str(gramps_view.name) if gramps_view.name else ''
     title = '<b>%s</b>  %s' % (GLib.markup_escape_text(name),
                                GLib.markup_escape_text(person.get_gramps_id()))
     fsid = get_fsid(person)
     if not fsid:
-      self._clear(title, _('Not linked to FamilySearch. Link it with the Auto-link '
-                           'Ancestors tool or by adding the _FSFTID attribute.'))
+      self.model.clear()
+      self.spinner.stop()
+      self.fs_link.hide()
+      self.unlink_button.hide()
+      self.title.set_markup(title)
+      self.status.set_text(_('Not linked to FamilySearch. Use Search… to find it.'))
       self.refresh_button.set_sensitive(False)
       return
+    self.unlink_button.show()
     self.title.set_markup(title)
     self.fs_link.set_uri(FS_PERSON_URL + fsid)
     self.fs_link.set_label(fsid)
@@ -312,6 +335,63 @@ class FamilySearchSyncGramplet(Gramplet):
 
   def sign_in(self, then):
     SignInDialog(self.uistate.window, lambda _session: then())
+
+  def open_search(self):
+    view = self.gramps_view
+    if view is None:
+      return
+    if auth.SignIn.current() is None:
+      self.sign_in(self.open_search)
+      return
+    SearchDialog(self.uistate.window, view, query_for(view), linked_index(self.dbstate.db),
+                 lambda fsid, linked_to: self._link(view, fsid, linked_to))
+
+  def _link(self, view, fsid, linked_to):
+    """ link the person searched (True), after asking when it is not obvious """
+    if fsid == view.id:
+      return True
+    if view.handle != self.get_active('Person'):
+      return False
+    if linked_to and not QuestionDialog2(
+        _('%s is already linked to %s') % (fsid, linked_to),
+        _('Two Gramps persons linked to the same FamilySearch person are usually '
+          'duplicates. Link this one too?'),
+        _('Link'), _('Cancel'), parent=self.uistate.window).run():
+      return False
+    if view.id and not QuestionDialog2(
+        _('Change the link of %s?') % view.gramps_id,
+        _('It is linked to %(old)s; it will be linked to %(new)s.') % {'old': view.id,
+                                                                     'new': fsid},
+        _('Change'), _('Cancel'), parent=self.uistate.window).run():
+      return False
+    db = self.dbstate.db
+    self.writing = True
+    try:
+      with DbTxn(_('FamilySearch Sync: link %s') % fsid, db) as txn:
+        link(db, view.handle, fsid, txn)
+    finally:
+      GLib.idle_add(self._stop_writing)
+    self.show_person(refresh=True)    # download, compare and tag
+    return True
+
+  def unlink(self):
+    view = self.gramps_view
+    if view is None or not view.id:
+      return
+    if not QuestionDialog2(
+        _('Unlink %(person)s from %(fsid)s?') % {'person': view.gramps_id, 'fsid': view.id},
+        _('The _FSFTID attribute, the FamilySearch tags and the comparison status of this '
+          'person are removed. Nothing changes in FamilySearch.'),
+        _('Unlink'), _('Cancel'), parent=self.uistate.window).run():
+      return
+    db = self.dbstate.db
+    self.writing = True
+    try:
+      with DbTxn(_('FamilySearch Sync: unlink %s') % view.id, db) as txn:
+        unlink(db, view.handle, txn)
+    finally:
+      GLib.idle_add(self._stop_writing)
+    self.show_person()
 
   def refresh(self):
     if auth.SignIn.current() is None:
