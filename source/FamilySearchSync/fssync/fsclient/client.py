@@ -19,11 +19,12 @@ class FsClient:
   def __init__(self, source):
     self.source = source
 
-  def person_view(self, fsid, relatives=True, hints=True):
+  def person_view(self, fsid, relatives=True, hints=True, sources=False):
     """
     PersonView of fsid with its parents, spouses and children (relatives),
-    and the duplicate and record hints (hints). If FamilySearch merged the
-    person into another one, the view has the new id and forwarded_from.
+    the duplicate and record hints (hints) and its sources (sources). If
+    FamilySearch merged the person into another one, the view has the new id
+    and forwarded_from.
     """
     response = self.source.get('person', fsid)
     current = fsid
@@ -48,6 +49,8 @@ class FsClient:
     view = parse.build_view(current, response, relative_responses,
                             duplicates=duplicates, record_hints=record_hints)
     view.duplicates = duplicate_list
+    if sources:
+      view.sources = parse.sources_from(self._optional('sources', current))
     if current != fsid:
       view.forwarded_from = fsid
     view.last_modified = last_modified(response)

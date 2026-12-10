@@ -13,7 +13,7 @@ in which order.
 import re
 
 from .. import model
-from ..model import (Date, Fact, Name, Relative, ParentFamily, SpouseFamily,
+from ..model import (Date, Fact, FsSource, Name, Relative, ParentFamily, SpouseFamily,
                      PersonView, MALE, FEMALE)
 
 GENDERS = {'http://gedcomx.org/Male': MALE, 'http://gedcomx.org/Female': FEMALE}
@@ -198,6 +198,58 @@ def duplicate_list(response):
     gedcomx = (entry.get('content') or {}).get('gedcomx') or {}
     data = next((p for p in gedcomx.get('persons') or () if p.get('id') == pid), None)
     result.append(parse_person(data).summary() if data else Relative(fsid=pid))
+  return result
+
+
+def _first_text(items, key='value'):
+  for item in items or ():
+    text = (item or {}).get(key) or ''
+    if text:
+      return text
+  return ''
+
+
+def parse_source(description, tags=()):
+  """ a sourceDescriptions entry -> FsSource """
+  citation = _first_text(description.get('citations'))
+  coverage = (description.get('coverage') or [{}])[0] or {}
+  collection = ''
+  for url in (description.get('identifiers') or {}).get('http://gedcomx.org/Collection') or ():
+    collection = url.rstrip('/').rsplit('/', 1)[-1]
+    break
+  resource_type = description.get('resourceType') or ''
+  collection_title = ''
+  if resource_type != 'DEFAULT':
+    quoted = citation.split('"')
+    if len(quoted) >= 3:
+      collection_title = quoted[1].strip()
+  return FsSource(id=description.get('id') or '',
+                  title=_first_text(description.get('titles')),
+                  citation=citation, url=description.get('about') or '',
+                  date=parse_date(coverage.get('temporal')),
+                  place=(coverage.get('spatial') or {}).get('original') or '',
+                  notes=_first_text(description.get('notes'), 'text'),
+                  collection=collection, collection_title=collection_title,
+                  resource_type=resource_type, tags=list(tags))
+
+
+def sources_from(response):
+  """ sources response -> [FsSource] in the order of the person's references """
+  if response is None or response.status != 200 or not isinstance(response.body, dict):
+    return []
+  body = response.body
+  descriptions = {d.get('id'): d for d in body.get('sourceDescriptions') or () if d.get('id')}
+  result, seen = [], set()
+  persons = body.get('persons') or ()
+  for ref in (persons[0].get('sources') or ()) if persons else ():
+    sid = ref.get('descriptionId') or (ref.get('description') or '').lstrip('#')
+    if sid in descriptions and sid not in seen:
+      seen.add(sid)
+      tags = [t.get('resource') for t in ref.get('tags') or () if t.get('resource')]
+      result.append(parse_source(descriptions[sid], tags))
+  for sid, description in descriptions.items():
+    if sid not in seen:
+      result.append(parse_source(description))
   return result
 
 

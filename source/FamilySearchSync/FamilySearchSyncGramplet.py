@@ -39,13 +39,14 @@ from gramps.gui.dialog import QuestionDialog2
 from gramps.gui.display import display_url
 
 from fssync import auth
-from fssync.compare import ORANGE, compare
+from fssync.compare import DARK_YELLOW, GREEN, ORANGE, compare
 from fssync.model import Relative
 from fssync.fsclient import (FsClient, FsError, NetworkSource, NotCached, PersonDeleted,
                              PersonNotFound, ResponseStore, SessionExpired, source_for)
 from fssync.gramps_adapter import get_fsid, read_person
 from fssync.services import CompareItem, CompareService
-from fssync.services import relatives
+from fssync.services import relatives, sources
+from fssync.gramps_adapter.sources import citation_index
 from fssync.services.copy import CopyAction, actions_for, apply_action, default_actions
 from fssync.services.search import link, linked_index, query_for, unlink
 from fssync.ui.cache import CACHE_DAYS, cache_path
@@ -301,7 +302,7 @@ class FamilySearchSyncGramplet(Gramplet):
     started = time.time()
 
     def work(_job):
-      return FsClient(source).person_view(fsid)
+      return FsClient(source).person_view(fsid, sources=True)
 
     job = Job(on_finish=lambda view: self._loaded(request, gramps_view, view, started,
                                                   refresh),
@@ -334,6 +335,7 @@ class FamilySearchSyncGramplet(Gramplet):
       for duplicate in fs_view.duplicates:
         self.model.append(parent, [COLOURS[ORANGE], duplicate.fsid, '', str(duplicate),
                                    Pango.Weight.NORMAL, '', -1, '', duplicate.fsid, True])
+    self._add_sources(gramps_view, fs_view)
     self.view.expand_all()
     self._selection_changed()
     lines = []
@@ -475,7 +477,9 @@ class FamilySearchSyncGramplet(Gramplet):
       if index < 0 or index >= len(self.differences) or self.gramps_view is None:
         continue
       difference = self.differences[index]
-      if relatives.is_relative_row(difference):
+      if isinstance(difference, sources.SourceRow):
+        actions = sources.actions_for(difference)
+      elif relatives.is_relative_row(difference):
         actions = relatives.plan(self.dbstate.db, self.gramps_view, self.fs_view, difference)
       else:
         actions = actions_for(difference, self.gramps_view)
@@ -525,6 +529,26 @@ class FamilySearchSyncGramplet(Gramplet):
     menu.popup_at_pointer(event)
     return True
 
+  def _add_sources(self, gramps_view, fs_view):
+    """ the Sources section: the FamilySearch sources, green when Gramps cites them """
+    db = self.dbstate.db
+    person = db.get_person_from_handle(gramps_view.handle)
+    rows = sources.source_rows(db, person, fs_view.sources) if person else []
+    if not rows:
+      return
+    colour = GREEN if all(r.in_gramps for r in rows) else DARK_YELLOW
+    parent = self.model.append(None, [COLOURS[colour], _('Sources'), '', '',
+                                      Pango.Weight.BOLD, '', -1, '', '', False])
+    for row in rows:
+      year = row.source.date.year
+      self.model.append(parent, [COLOURS[GREEN if row.in_gramps else DARK_YELLOW],
+                                 str(year) if year else '',
+                                 _('cited') if row.in_gramps else '',
+                                 row.source.title or row.source.collection_title,
+                                 Pango.Weight.NORMAL, '' if row.in_gramps else COPY_MARK,
+                                 len(self.differences), '', '', False])
+      self.differences.append(row)
+
   def _person_items(self, row):
     """ [(label, callback)]: go to the Gramps person of the row, open it in FamilySearch """
     items = []
@@ -540,6 +564,12 @@ class FamilySearchSyncGramplet(Gramplet):
     if row[COL_DUPLICATE] and self.fs_view is not None and self.fs_view.id:
       url = FS_MERGE_URL % {'survivor': self.fs_view.id, 'duplicate': fsid}
       items.append((_('Compare (and merge) in FamilySearch'), lambda: display_url(url)))
+    index = row[COL_INDEX]
+    if 0 <= index < len(self.differences):
+      item = self.differences[index]
+      if isinstance(item, sources.SourceRow) and item.source.url:
+        items.append((_('Open the record in FamilySearch'),
+                      lambda: display_url(item.source.url)))
     return items
 
   def _linked(self, fsid):
@@ -651,8 +681,13 @@ class FamilySearchSyncGramplet(Gramplet):
     try:
       with DbTxn(_('FamilySearch Sync: copy to %s') % view.gramps_id, db) as txn:
         done = []
+        index = None
         for action in actions:
-          if isinstance(action, relatives.RelativeAction):
+          if isinstance(action, sources.SourceAction):
+            if index is None:
+              index = citation_index(db)
+            changed = sources.apply(db, view, action, txn, index)
+          elif isinstance(action, relatives.RelativeAction):
             changed = relatives.apply(db, view.handle, action, txn)
           else:
             changed = apply_action(db, view.handle, action, txn)

@@ -160,6 +160,22 @@ class SpouseFamily:
 
 
 @dataclass
+class FsSource:
+  """ a source attached to a person in FamilySearch (a source description) """
+  id: str                         # source description id
+  title: str = ''                 # 'Julia … in entry for …, "Spain, Baptisms, 1502-1940"'
+  citation: str = ''              # the citation text FamilySearch writes
+  url: str = ''                   # the record or page (about)
+  date: Date = field(default_factory=Date)
+  place: str = ''
+  notes: str = ''
+  collection: str = ''            # FamilySearch collection number, '' if none
+  collection_title: str = ''      # 'España, bautismos, 1502-1940' (from the citation)
+  resource_type: str = ''         # FSREADONLY (records), DEFAULT (user), LEGACY, IGI…
+  tags: List[str] = field(default_factory=list)   # GEDCOM X types the source supports
+
+
+@dataclass
 class PersonView:
   """ a person with its own relatives, from FamilySearch or from Gramps """
   id: Optional[str] = None       # FamilySearch id (Gramps side: _FSFTID)
@@ -175,6 +191,7 @@ class PersonView:
   has_duplicates: Optional[bool] = None
   has_record_hints: Optional[bool] = None
   duplicates: List['Relative'] = field(default_factory=list)   # the possible duplicates
+  sources: Optional[List[FsSource]] = None   # None: not downloaded
   forwarded_from: Optional[str] = None   # old id when FamilySearch merged the person
   last_modified: Optional[int] = None    # FamilySearch Last-Modified, Unix seconds
 

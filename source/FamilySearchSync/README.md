@@ -135,6 +135,15 @@ and says whether FamilySearch suggests duplicates or records.
 - The FamilySearch id opens the person on familysearch.org.
 - Right-click a relative → *Go to this person in Gramps* (when it is in the
   tree, linked or not) and *Open … in FamilySearch*.
+- **Sources**: the FamilySearch sources of the person are listed in their
+  own section, green when Gramps already cites them. Copy to Gramps (or
+  right-click → *Add the source …*) adds a citation, attached to the person
+  and to the events the source supports (Birth, Death…), with the title as
+  page, the date, the record URL and the FamilySearch citation in a note.
+  The citations are kept as PersonFS kept them (attribute `_FSFTID` = the
+  FamilySearch source id, one Source per collection, `FS_coll_<number>`,
+  in a Repository "FamilySearch"), so the ones it created are reused.
+  Right-click → *Open the record in FamilySearch*.
 - When FamilySearch suggests possible duplicates they are listed in their
   own section; right-click one → *Compare (and merge) in FamilySearch* opens
   the FamilySearch page that compares both persons, where they can be

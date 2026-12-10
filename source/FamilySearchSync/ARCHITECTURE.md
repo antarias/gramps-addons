@@ -178,6 +178,10 @@ strings, global state.
    0.10.0: `compare/places.py` plans where a place text goes in the place
    hierarchy (PlaceIndex: levels from the top, two levels of slack);
    `writer.find_or_add_place` creates only the missing levels with PlaceRefs.
+   0.11.0: sources. `FsClient.person_view(sources=True)` (the gramplet only)
+   parses the sources response into `FsSource`; `gramps_adapter/sources.py`
+   writes them as PersonFS did (citation _FSFTID, FS_coll_ sources,
+   FamilySearch repository); `services/sources.py` rows and actions.
    Next: release 1.0.
 6. Retire PersonFS (migration note), release 1.0.
 
