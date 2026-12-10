@@ -42,6 +42,23 @@ def _trusted(url):
       host == TRUSTED_HOST_SUFFIX[1:] or host.endswith(TRUSTED_HOST_SUFFIX))
 
 
+def _header(headers, name):
+  """ a header whatever its case ('Location', 'location') """
+  name = name.lower()
+  for key, value in (headers or {}).items():
+    if key.lower() == name:
+      return value
+  return None
+
+
+def _person_id(url):
+  """ the person id in a /persons/<id> URL, or None """
+  path = urllib.parse.urlsplit(url).path
+  if '/persons/' not in path:
+    return None
+  return path.split('/persons/', 1)[1].split('/', 1)[0] or None
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
   """ redirects are followed by Session itself, to check the host """
 
@@ -126,19 +143,25 @@ class Session:
         self._sleep(min(2 ** attempt, self.max_wait))
         continue
 
-      forwarded_id = headers.get('X-Entity-Forwarded-Id') or forwarded_id
-      if status in REDIRECT_CODES and headers.get('Location'):
+      forwarded_id = _header(headers, 'X-Entity-Forwarded-Id') or forwarded_id
+      location = _header(headers, 'Location')
+      if status in REDIRECT_CODES and not location and forwarded_id:
+        # a merged person without Location: ask for the person it was merged into
+        old = _person_id(url)
+        if old and old != forwarded_id:
+          location = url.replace('/persons/%s' % old, '/persons/%s' % forwarded_id, 1)
+      if status in REDIRECT_CODES and location:
         redirects += 1
         if redirects > MAX_REDIRECTS:
           raise FsError('too many redirects', status=status, url=first_url)
-        url = urllib.parse.urljoin(url, headers['Location'])
+        url = urllib.parse.urljoin(url, location)
         continue
       if status == 429 or status >= 500:
         attempt += 1
         if attempt > self.retries:
           raise FsError('FamilySearch is busy (HTTP %d)' % status,
                         status=status, url=first_url)
-        wait = headers.get('Retry-After')
+        wait = _header(headers, 'Retry-After')
         try:
           wait = float(wait)
         except (TypeError, ValueError):
@@ -157,5 +180,10 @@ class Session:
         raise PersonNotFound('not found in FamilySearch', status=status, url=first_url)
       if status == 410:
         raise PersonDeleted('deleted in FamilySearch', status=status, url=first_url)
+      if status in REDIRECT_CODES:
+        # names only: values may hold cookies
+        raise FsError('FamilySearch answered HTTP %d without saying where (headers: %s)'
+                      % (status, ', '.join(sorted(headers)) or '-'), status=status,
+                      url=first_url)
       raise FsError('FamilySearch answered HTTP %d' % status, status=status,
                     url=first_url)

@@ -98,6 +98,23 @@ class TestSession(unittest.TestCase):
     self.assertTrue(r.final_url.endswith('NEW1-ABC'))
     self.assertEqual(len(opener.requests), 2)
 
+  def test_merged_person_lowercase_headers(self):
+    s, opener, _ = session(
+        (301, b'', {'location': 'https://api.familysearch.org/platform/tree/persons/NEW1-ABC',
+                    'x-entity-forwarded-id': 'NEW1-ABC'}),
+        (200, b'{"persons": []}', {}))
+    r = s.get('/platform/tree/persons/OLD1-ABC')
+    self.assertEqual((r.status, r.forwarded_id), (200, 'NEW1-ABC'))
+    self.assertTrue(opener.requests[1].full_url.endswith('/persons/NEW1-ABC'))
+
+  def test_merged_person_without_location(self):
+    s, opener, _ = session(
+        (301, b'', {'X-Entity-Forwarded-Id': 'NEW1-ABC'}),
+        (200, b'{"persons": []}', {}))
+    r = s.get('/platform/tree/persons/OLD1-ABC/parents')
+    self.assertEqual((r.status, r.forwarded_id), (200, 'NEW1-ABC'))
+    self.assertTrue(opener.requests[1].full_url.endswith('/persons/NEW1-ABC/parents'))
+
   def test_redirect_to_other_host_refused(self):
     s, opener, _ = session((302, b'', {'Location': 'https://evil.example.com/x'}))
     with self.assertRaises(FsError):

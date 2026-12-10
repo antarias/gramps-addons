@@ -2,6 +2,11 @@
 
 FamilySearch Sync, a rewrite of PersonFS by Jean Michault. Newest first.
 
+## 0.14.1 — 2026-12-10
+- A person merged in FamilySearch gave "HTTP 301": the redirect headers are
+  now read whatever their case, and a redirect with only the new id is
+  followed too.
+
 ## 0.14.0 — 2026-12-10
 - Merges in FamilySearch are no longer hidden by the cache: a person with
   possible duplicates is always asked again (one request), and all its data
