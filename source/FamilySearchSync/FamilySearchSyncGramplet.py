@@ -58,6 +58,9 @@ class FamilySearchSyncGramplet(Gramplet):
   def init(self):
     self.request = 0          # number of the last request: older answers are dropped
     self.writing = False      # True while the gramplet writes tags (ignore its own signal)
+    # handles to compare and tag with the next download that finishes for them:
+    # after a link Gramps may reload the view and drop the first download
+    self.to_tag = set()
     self.store = None         # ResponseStore of the open tree
     self.store_path = None
     self.gui.WIDGET = self.build()
@@ -224,6 +227,8 @@ class FamilySearchSyncGramplet(Gramplet):
       self.refresh_button.set_sensitive(False)
       return
     self.unlink_button.show()
+    if refresh:
+      self.to_tag.add(gramps_view.handle)
     self.title.set_markup(title)
     self.fs_link.set_uri(FS_PERSON_URL + fsid)
     self.fs_link.set_label(fsid)
@@ -282,7 +287,8 @@ class FamilySearchSyncGramplet(Gramplet):
                         (fs_view.has_record_hints, _('FamilySearch suggests records.'))):
       if hint_text(value, text, None):
         lines.append(text)
-    if refresh:
+    if refresh or gramps_view.handle in self.to_tag:
+      self.to_tag.discard(gramps_view.handle)
       lines.append(self._tag(gramps_view, fs_view))
     self.status.set_text('\n'.join(lines))
 
@@ -384,6 +390,7 @@ class FamilySearchSyncGramplet(Gramplet):
           'person are removed. Nothing changes in FamilySearch.'),
         _('Unlink'), _('Cancel'), parent=self.uistate.window).run():
       return
+    self.to_tag.discard(view.handle)
     db = self.dbstate.db
     self.writing = True
     try:
