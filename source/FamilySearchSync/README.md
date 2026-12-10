@@ -110,6 +110,8 @@ and says whether FamilySearch suggests duplicates or records.
   (one *Undo*), and the person is compared and tagged again. Parents,
   spouses and children are not copied yet.
 - The FamilySearch id opens the person on familysearch.org.
+- Right-click → *Copy the selected rows as text* (or Ctrl+C) and *Copy
+  everything as text* put the comparison in the clipboard.
 - Only looking at a person never writes to the tree.
 
 Colours: green same; yellow variant or only in Gramps (or a relative not

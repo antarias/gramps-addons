@@ -29,7 +29,7 @@ without losing Gramps data; right-click a row for the other choices.
 """
 import time
 
-from gi.repository import GLib, Gtk, Pango
+from gi.repository import Gdk, GLib, Gtk, Pango
 
 from gramps.gen.db import DbTxn
 from gramps.gen.plug import Gramplet
@@ -128,6 +128,7 @@ class FamilySearchSyncGramplet(Gramplet):
     view.get_selection().set_mode(Gtk.SelectionMode.MULTIPLE)
     view.get_selection().connect('changed', lambda _s: self._selection_changed())
     view.connect('button-press-event', self._button_pressed)
+    view.connect('key-press-event', self._key_pressed)
     swatch = Gtk.CellRendererText()
     swatch.set_fixed_size(14, -1)
     column = Gtk.TreeViewColumn('', swatch, background=COL_COLOUR)
@@ -447,18 +448,60 @@ class FamilySearchSyncGramplet(Gramplet):
     hit = view.get_path_at_pos(int(event.x), int(event.y))
     if hit is None:
       return False
+    selection = view.get_selection()
+    if not selection.path_is_selected(hit[0]):
+      selection.unselect_all()
+      selection.select_path(hit[0])
     rows = self._row_actions([hit[0]], defaults_only=False)
-    if not rows:
-      return False
     menu = Gtk.Menu()
-    for action in rows[0][1]:
+    for action in rows[0][1] if rows else ():
       item = Gtk.MenuItem(label=_(action.text))
       item.connect('activate', lambda _i, a=action: self.copy([a]))
+      menu.append(item)
+    if rows:
+      menu.append(Gtk.SeparatorMenuItem())
+    for label, everything in ((_('Copy the selected rows as text'), False),
+                              (_('Copy everything as text'), True)):
+      item = Gtk.MenuItem(label=label)
+      item.connect('activate', lambda _i, e=everything: self.copy_text(e))
       menu.append(item)
     menu.show_all()
     menu.attach_to_widget(view, None)
     menu.popup_at_pointer(event)
     return True
+
+  def _key_pressed(self, view, event):
+    """ Ctrl+C: the selected rows as text """
+    if (event.state & Gdk.ModifierType.CONTROL_MASK
+        and Gdk.keyval_to_lower(event.keyval) == Gdk.KEY_c):
+      self.copy_text(False)
+      return True
+    return False
+
+  def copy_text(self, everything):
+    """ the rows (selected, or all with the person and status) to the clipboard """
+    selected = set()
+    if not everything:
+      _model, paths = self.view.get_selection().get_selected_rows()
+      selected = {str(p) for p in paths}
+    lines = []
+    if everything:
+      lines.append(' '.join(t for t in (self.title.get_text(), self.fs_link.get_label()
+                                        if self.fs_link.get_visible() else '') if t))
+    for section in self.model:
+      section_selected = str(section.path) in selected
+      rows = [row for row in section.iterchildren()
+              if everything or section_selected or str(row.path) in selected]
+      if not rows and not section_selected:
+        continue
+      lines.append('[%s]' % section[COL_FIELD])
+      for row in rows:
+        lines.append('\t'.join((row[COL_FIELD], 'Gramps: ' + row[COL_GRAMPS],
+                                'FamilySearch: ' + row[COL_FS])))
+    if everything and self.status.get_text():
+      lines.append(self.status.get_text())
+    text = '\n'.join(lines)
+    Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(text, -1)
 
   def copy_selected(self):
     _model, paths = self.view.get_selection().get_selected_rows()
