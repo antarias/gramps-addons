@@ -176,6 +176,14 @@ class FsSource:
 
 
 @dataclass
+class RecordHint:
+  """ a historical record FamilySearch suggests for a person (title and confidence only) """
+  url: str
+  collection_title: str = ''
+  confidence: int = 0             # 1-5
+
+
+@dataclass
 class PersonView:
   """ a person with its own relatives, from FamilySearch or from Gramps """
   id: Optional[str] = None       # FamilySearch id (Gramps side: _FSFTID)
@@ -192,6 +200,7 @@ class PersonView:
   has_record_hints: Optional[bool] = None
   duplicates: List['Relative'] = field(default_factory=list)   # the possible duplicates
   sources: Optional[List[FsSource]] = None   # None: not downloaded
+  record_hints: List[RecordHint] = field(default_factory=list)
   forwarded_from: Optional[str] = None   # old id when FamilySearch merged the person
   last_modified: Optional[int] = None    # FamilySearch Last-Modified, Unix seconds
 

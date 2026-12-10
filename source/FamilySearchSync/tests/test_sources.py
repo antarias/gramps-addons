@@ -57,6 +57,17 @@ class TestParseSources(unittest.TestCase):
     user = sources[0]
     self.assertEqual((user.collection_title, user.notes), ('', 'Folio 12'))
 
+  def test_record_hints(self):
+    response = Response(200, 'test', body={'data': {'matches': [
+        {'recordUrl': 'https://familysearch.org/ark:/61903/1:1:TEST-002', 'confidence': 5,
+         'collectionTitle': 'Country, Church Records', 'personName': 'Not kept'},
+        {'recordUrl': 'https://familysearch.org/ark:/61903/1:1:TEST-002', 'confidence': 5},
+        {'confidence': 3}]}})
+    hints = parse.record_hint_list(response)
+    self.assertEqual([(h.collection_title, h.confidence) for h in hints],
+                     [('Country, Church Records', 5)])
+    self.assertEqual(parse.record_hint_list(Response(403, 'test')), [])
+
   def test_nothing(self):
     self.assertEqual(parse.sources_from(Response(204, 'test')), [])
     self.assertEqual(parse.sources_from(None), [])

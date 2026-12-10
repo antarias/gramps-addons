@@ -40,7 +40,7 @@ from gramps.gui.display import display_url
 
 from fssync import auth
 from fssync.compare import DARK_YELLOW, GREEN, ORANGE, compare
-from fssync.model import Relative
+from fssync.model import RecordHint, Relative
 from fssync.fsclient import (FsClient, FsError, NetworkSource, NotCached, PersonDeleted,
                              PersonNotFound, ResponseStore, SessionExpired, source_for)
 from fssync.gramps_adapter import get_fsid, read_person
@@ -336,6 +336,14 @@ class FamilySearchSyncGramplet(Gramplet):
         self.model.append(parent, [COLOURS[ORANGE], duplicate.fsid, '', str(duplicate),
                                    Pango.Weight.NORMAL, '', -1, '', duplicate.fsid, True])
     self._add_sources(gramps_view, fs_view)
+    if fs_view.record_hints:
+      parent = self.model.append(None, [COLOURS[DARK_YELLOW], _('Record hints'), '', '',
+                                        Pango.Weight.BOLD, '', -1, '', '', False])
+      for hint in fs_view.record_hints:
+        self.model.append(parent, [COLOURS[DARK_YELLOW], '★' * hint.confidence, '',
+                                   hint.collection_title, Pango.Weight.NORMAL, '',
+                                   len(self.differences), '', '', False])
+        self.differences.append(hint)
     self.view.expand_all()
     self._selection_changed()
     lines = []
@@ -348,8 +356,10 @@ class FamilySearchSyncGramplet(Gramplet):
     duplicates = (_('FamilySearch suggests possible duplicates: right-click one to compare '
                     'them in FamilySearch.') if fs_view.duplicates
                   else _('FamilySearch suggests possible duplicates.'))
+    records = (_('FamilySearch suggests records: right-click one to open it.')
+               if fs_view.record_hints else _('FamilySearch suggests records.'))
     for value, text in ((fs_view.has_duplicates, duplicates),
-                        (fs_view.has_record_hints, _('FamilySearch suggests records.'))):
+                        (fs_view.has_record_hints, records)):
       if hint_text(value, text, None):
         lines.append(text)
     if refresh or gramps_view.handle in self.to_tag:
@@ -477,6 +487,8 @@ class FamilySearchSyncGramplet(Gramplet):
       if index < 0 or index >= len(self.differences) or self.gramps_view is None:
         continue
       difference = self.differences[index]
+      if isinstance(difference, RecordHint):
+        continue                        # nothing to copy: open it in FamilySearch
       if isinstance(difference, sources.SourceRow):
         actions = sources.actions_for(difference)
       elif relatives.is_relative_row(difference):
@@ -567,9 +579,10 @@ class FamilySearchSyncGramplet(Gramplet):
     index = row[COL_INDEX]
     if 0 <= index < len(self.differences):
       item = self.differences[index]
-      if isinstance(item, sources.SourceRow) and item.source.url:
-        items.append((_('Open the record in FamilySearch'),
-                      lambda: display_url(item.source.url)))
+      url = (item.source.url if isinstance(item, sources.SourceRow)
+             else item.url if isinstance(item, RecordHint) else '')
+      if url:
+        items.append((_('Open the record in FamilySearch'), lambda: display_url(url)))
     return items
 
   def _linked(self, fsid):

@@ -182,6 +182,10 @@ strings, global state.
    parses the sources response into `FsSource`; `gramps_adapter/sources.py`
    writes them as PersonFS did (citation _FSFTID, FS_coll_ sources,
    FamilySearch repository); `services/sources.py` rows and actions.
+   0.12.0: `PersonView.record_hints` (RecordHint: URL, collection title and
+   confidence only, as FamilySearch allows) listed in the gramplet. The
+   record-matches service answers 200 with a normal sign-in; the 403 was
+   only in the old capture.
    Next: release 1.0.
 6. Retire PersonFS (migration note), release 1.0.
 

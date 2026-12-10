@@ -144,6 +144,9 @@ and says whether FamilySearch suggests duplicates or records.
   FamilySearch source id, one Source per collection, `FS_coll_<number>`,
   in a Repository "FamilySearch"), so the ones it created are reused.
   Right-click → *Open the record in FamilySearch*.
+- **Record hints**: the historical records FamilySearch suggests are listed
+  with their collection and confidence (★); right-click → *Open the record
+  in FamilySearch* to review and attach it there.
 - When FamilySearch suggests possible duplicates they are listed in their
   own section; right-click one → *Compare (and merge) in FamilySearch* opens
   the FamilySearch page that compares both persons, where they can be

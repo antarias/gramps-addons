@@ -13,7 +13,7 @@ in which order.
 import re
 
 from .. import model
-from ..model import (Date, Fact, FsSource, Name, Relative, ParentFamily, SpouseFamily,
+from ..model import (Date, Fact, FsSource, RecordHint, Name, Relative, ParentFamily, SpouseFamily,
                      PersonView, MALE, FEMALE)
 
 GENDERS = {'http://gedcomx.org/Male': MALE, 'http://gedcomx.org/Female': FEMALE}
@@ -261,3 +261,23 @@ def record_hints_from(response):
     return False
   data = response.body.get('data') or {}
   return bool(data.get('matches'))
+
+
+def record_hint_list(response):
+  """
+  record-matches response -> [RecordHint]. Only the collection title, the
+  confidence and the record URL are kept: FamilySearch lets other
+  applications show no more of its historical records.
+  """
+  if response is None or response.status != 200 or not isinstance(response.body, dict):
+    return []
+  result = []
+  for match in (response.body.get('data') or {}).get('matches') or ():
+    url = match.get('recordUrl') or ''
+    if url and url not in {h.url for h in result}:
+      try:
+        confidence = int(match.get('confidence') or 0)
+      except (TypeError, ValueError):
+        confidence = 0
+      result.append(RecordHint(url, match.get('collectionTitle') or '', confidence))
+  return result
