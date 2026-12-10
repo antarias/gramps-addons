@@ -21,7 +21,7 @@ from gramps.gen.lib import (Attribute, ChildRef, Date as GrampsDate, Event, Even
                             EventRoleType, Family,
                             Name as GrampsName, NameType, Note, NoteType, Person, Place, PlaceName,
                             PlaceRef, PlaceType,
-                            StyledText, Surname, Tag)
+                            StyledText, Surname, Tag, Url, UrlType)
 
 from .. import model
 from ..compare.equivalence import COUNTRIES
@@ -289,16 +289,31 @@ def _place_text(db, place):
   return place.get_title() or place.get_name().get_value()
 
 
-def existing_place(db, text):
+FS_PLACE_URL = 'https://api.familysearch.org/platform/places/description/%s'
+
+
+def find_place_by_fsid(db, place_id):
+  """ the place with the URL of this FamilySearch place (as PersonFS kept it), or None """
+  if not place_id:
+    return None
+  suffix = '/places/description/%s' % place_id
+  for place in db.iter_places():
+    for url in place.get_url_list():
+      if (url.get_path() or '').split('?')[0].rstrip('/').endswith(suffix):
+        return place.get_handle()
+  return None
+
+
+def existing_place(db, text, place_id=None):
   """ the place text names, written as is or found in the hierarchy; None if it is not there """
-  handle = find_place(db, text)
+  handle = find_place_by_fsid(db, place_id) or find_place(db, text)
   if handle or not (text or '').strip():
     return handle
   plan = _place_index(db).plan(text)
   return plan.parent if not plan.create else None
 
 
-def find_or_add_place(db, text, txn):
+def find_or_add_place(db, text, txn, place_id=None):
   """
   the place text names: a place written as is, or the place found in the
   hierarchy (España > Valladolid > Robladillo); the levels that are not
@@ -307,7 +322,7 @@ def find_or_add_place(db, text, txn):
   text = (text or '').strip()
   if not text:
     return None
-  handle = find_place(db, text)
+  handle = find_place_by_fsid(db, place_id) or find_place(db, text)
   if handle:
     return handle
   index = _place_index(db)
@@ -333,6 +348,11 @@ def find_or_add_place(db, text, txn):
       ref = PlaceRef()
       ref.set_reference_handle(parent)
       place.add_placeref(ref)
+    if place_id and position == len(plan.create) - 1:
+      url = Url()                   # the FamilySearch place, as PersonFS kept it
+      url.set_path(FS_PLACE_URL % place_id)
+      url.set_type(UrlType('FamilySearch'))
+      place.add_url(url)
     db.add_place(place, txn)
     parent = place.get_handle()
   return parent
@@ -346,7 +366,7 @@ def _new_event(db, fact, txn):
     event.set_date_object(date)
   if fact.value:
     event.set_description(fact.value)
-  place = find_or_add_place(db, fact.place, txn)
+  place = find_or_add_place(db, fact.place, txn, fact.place_id)
   if place:
     event.set_place_handle(place)
   if fact.id:
@@ -512,19 +532,19 @@ def set_event_date(db, event_handle, date, replace=False, txn=None):
   return True
 
 
-def set_event_place(db, event_handle, place_text, replace=False, txn=None):
+def set_event_place(db, event_handle, place_text, replace=False, txn=None, place_id=None):
   """ like set_event_date, for the place (found by name or created) """
   if not (place_text or '').strip():
     return False
   event = db.get_event_from_handle(event_handle)
   old = event.get_place_handle()
-  existing = existing_place(db, place_text)
+  existing = existing_place(db, place_text, place_id)
   if old and old == existing:
     return False
   if old and not replace:
     raise WouldLoseData('the event already has a place')
   with transaction(db, 'FamilySearch: place', txn) as t:
-    new = existing or find_or_add_place(db, place_text, t)
+    new = existing or find_or_add_place(db, place_text, t, place_id)
     if old:
       place = db.get_place_from_handle(old)
       _keep_in_note(db, event, 'Place', _place_text(db, place), t)
@@ -631,6 +651,6 @@ def add_child(db, family_handle, child_handle, txn):
 
 __all__ = ['WouldLoseData', 'transaction', 'link_person', 'unlink_person', 'link_event',
            'ensure_tags', 'current_tags', 'set_tags', 'has_contradiction_tag',
-           'to_gramps_date', 'find_place', 'existing_place', 'find_or_add_place', 'add_event', 'add_family_event',
+           'to_gramps_date', 'find_place', 'find_place_by_fsid', 'existing_place', 'find_or_add_place', 'add_event', 'add_family_event',
            'add_alternate_name', 'set_primary_name', 'set_gender', 'create_person', 'new_family',
            'set_parent', 'add_child', 'set_event_date', 'set_event_place', 'get_fsid']

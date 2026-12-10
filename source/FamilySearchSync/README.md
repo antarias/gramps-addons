@@ -16,10 +16,11 @@ responsive (see [ARCHITECTURE.md](ARCHITECTURE.md)). Its name and year
 matching, its tags and its comparison history are kept, so a tree already
 compared with PersonFS goes on where it was. Many thanks to Jean Michault.
 
-**Beta.** This version has the two tools and a gramplet that shows a person
-side by side with FamilySearch, searches, links and unlinks it, copies
-FamilySearch data to Gramps and imports the relatives only in FamilySearch. Both addons can be installed at the same time: they use the same
-tags and the same comparison history. Back up your tree before trying a beta.
+It has two tools, a gramplet that shows a person side by side with
+FamilySearch (search, link, copy data, sources and relatives to Gramps,
+record hints and possible duplicates) and People views with the FSID.
+It only reads FamilySearch: nothing is written to the FamilySearch tree.
+Back up your tree before a first big run.
 
 ## Tools
 
@@ -198,6 +199,34 @@ The first time a tool runs it asks you to sign in with your browser
 
 The sign-in lasts until Gramps is closed. It is never saved, and your
 password is typed only on the FamilySearch page.
+
+## Moving from PersonFS
+
+FamilySearch Sync keeps what PersonFS wrote in the tree, so nothing has to be
+converted:
+
+- the links (`_FSFTID` attribute on persons and events) and the tags
+  (`FS_Same`, `FS_Essentials`, … see above);
+- the comparison history (the `personfs_stato` table), so Compare goes on
+  where PersonFS left it;
+- the citations (`_FSFTID` = FamilySearch source id), the `FS_coll_` sources
+  and the "FamilySearch" repository, which are reused instead of duplicated;
+- the places with a FamilySearch URL, found by it when copying.
+
+Both addons can be installed at the same time. To move:
+
+1. Back up the tree.
+2. Install FamilySearch Sync and add the **FamilySearch** gramplet to the
+   People view (or use the *People (FamilySearch)* view, which has it).
+3. Run *FamilySearch Sync: Compare* on a few persons and check the tags.
+4. When you no longer need PersonFS, hide or uninstall it in the Plugin
+   Manager. Its settings file (`PersonFS.ini`) is not read and can be deleted.
+
+What PersonFS did and FamilySearch Sync does not (yet): writing to
+FamilySearch (sending Gramps data, sources or notes), importing a whole
+branch from FamilySearch in one go (FamilySearch Sync imports parents,
+spouses and children from the gramplet, person by person), and notes and
+memories.
 
 ## Requirements
 

@@ -130,6 +130,15 @@ class TestWriter(GrampsDbCase):
                      place.get_handle())
     self.assertIsNone(writer.existing_place(self.db, 'Puras, Valladolid, España'))
     self.assertEqual(self.db.get_number_of_places(), 3)
+    # a FamilySearch place id: the new place keeps its URL, as PersonFS did,
+    # and is found by it whatever the text
+    fact = model.Fact(model.DEATH, place='Puras, Valladolid, España', place_id='8152867')
+    handle = writer.add_event(self.db, self.handle, fact)
+    puras = self.db.get_event_from_handle(handle).get_place_handle()
+    self.assertEqual(self.db.get_place_from_handle(puras).get_url_list()[0].get_path(),
+                     writer.FS_PLACE_URL % '8152867')
+    self.assertEqual(writer.existing_place(self.db, 'Puras (Valladolid)', '8152867'), puras)
+    self.assertEqual(self.db.get_number_of_places(), 4)
 
   def test_dates_never_lost(self):
     birth = self.person().get_birth_ref().ref

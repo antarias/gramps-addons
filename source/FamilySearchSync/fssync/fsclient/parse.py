@@ -55,7 +55,8 @@ def parse_fact(data):
       if place_text:
         break
   return Fact(type=fact_type(data.get('type')), date=parse_date(data.get('date')),
-              place=place_text, value=data.get('value') or '', id=data.get('id'))
+              place=place_text, value=data.get('value') or '', id=data.get('id'),
+              place_id=(place.get('description') or '').lstrip('#') or None)
 
 
 def parse_name(data):

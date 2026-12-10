@@ -28,7 +28,8 @@ def apply_action(db, handle, action, txn):
     if action.kind == EVENT_DATE:
       changed = writer.set_event_date(db, action.target, action.value, replace=True, txn=txn)
     else:
-      changed = writer.set_event_place(db, action.target, action.value, replace=True, txn=txn)
+      changed = writer.set_event_place(db, action.target, action.value, replace=True,
+                                       txn=txn, place_id=action.place_id)
     if action.fact_id:
       # remember which FamilySearch fact it is: later comparisons pair them by id
       changed |= writer.link_event(db, action.target, action.fact_id, txn)

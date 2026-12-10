@@ -43,6 +43,7 @@ class CopyAction:
   target: Optional[str] = None      # Gramps event handle for EVENT_DATE / EVENT_PLACE
   fact_id: Optional[str] = None     # FamilySearch fact id, remembered on the event
   alternative: bool = False         # only in the row menu
+  place_id: Optional[str] = None    # FamilySearch place id for EVENT_PLACE
 
 
 def _fold(text):
@@ -113,7 +114,8 @@ def _fact_actions(g, f):
   if f.place and not same_place(g.place, f.place):
     text = ('Set the place of the %s' if not g.place else 'Replace the place of the %s '
             '(the old one is kept in a note)') % g.label.lower()
-    actions.append(CopyAction(EVENT_PLACE, text, f.place, g.handle, f.id))
+    actions.append(CopyAction(EVENT_PLACE, text, f.place, g.handle, f.id,
+                              place_id=f.place_id))
   return actions
 
 

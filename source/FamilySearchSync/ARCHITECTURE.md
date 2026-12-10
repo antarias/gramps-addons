@@ -186,8 +186,11 @@ strings, global state.
    confidence only, as FamilySearch allows) listed in the gramplet. The
    record-matches service answers 200 with a normal sign-in; the 403 was
    only in the old capture.
-   Next: release 1.0.
-6. Retire PersonFS (migration note), release 1.0.
+   0.13.0: `Fact.place_id` (FamilySearch place description id): places are
+   found first by the URL PersonFS kept on them, and new ones get it too.
+   README: moving from PersonFS.
+   Next: release 1.0 once 0.10-0.13 are tested in a real tree.
+6. Retire PersonFS (migration note in the README: done), release 1.0.
 
 ## Tests
 

@@ -95,6 +95,8 @@ class Fact:
   value: str = ''               # description / value
   id: Optional[str] = None      # FamilySearch fact id (on the Gramps side: the one linked)
   handle: Optional[str] = None  # Gramps event handle
+  # FamilySearch place description id (FamilySearch side only)
+  place_id: Optional[str] = field(default=None, compare=False)
 
   @property
   def label(self):
