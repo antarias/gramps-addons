@@ -49,6 +49,7 @@ class RelativeAction:
   family: Optional[str] = None       # Gramps family to join, when known
   alternative: bool = False          # only in the row menu
   view: object = None                # PersonView downloaded for CREATE
+  result: Optional[str] = None       # Gramps person connected, linked or created (apply)
 
 
 def _label(rel):
@@ -231,6 +232,7 @@ def check(db, person_handle, action):
 def apply(db, person_handle, action, txn):
   """ write one action (one transaction for all, given by the caller) -> True if changed """
   if action.kind == LINK_ONLY:
+    action.result = action.handle
     return writer.link_person(db, action.handle, action.fs.fsid, txn)
   check(db, person_handle, action)
   changed = False
@@ -246,6 +248,7 @@ def apply(db, person_handle, action, txn):
     changed = True
   else:
     raise ValueError('unknown relative action %r' % action.kind)
+  action.result = handle
   if action.role in ('father', 'mother'):
     changed |= _join_parent(db, person_handle, handle, action, txn)
   elif action.role == 'spouse':

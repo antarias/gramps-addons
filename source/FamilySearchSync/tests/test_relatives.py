@@ -122,6 +122,24 @@ class TestRelatives(GrampsDbCase):
     spouse.view = created('KA00-020', 'Ana', 'Ruiz', FEMALE, 1852)
     child.view = created('KA00-030', 'Luis', 'Pérez Ruiz', MALE, 1880)
     self.assertEqual(self.run_actions([spouse, child]), [True, True])
+    # the persons to compare and tag afterwards
+    self.assertTrue(spouse.result and child.result)
+    from fssync.services import CompareService
+
+    class Client:
+      def person_view(self, fsid):
+        view = created(fsid, 'X', 'Y', FEMALE if fsid == 'KA00-020' else MALE, 1852)
+        return view
+
+    service = CompareService(self.db, Client())
+    items = service.plan([spouse.result, child.result], 0, True)
+    self.assertEqual(sorted(i.fsid for i in items), ['KA00-020', 'KA00-030'])
+    for item in items:
+      item.view, item.error = service.fetch(item)
+    service.prepare()
+    with DbTxn('tags', self.db) as txn:
+      outcomes = [service.apply(item, txn) for item in items]
+    self.assertTrue(all(o.tags and not o.error for o in outcomes))
     me = self.db.get_person_from_handle(self.handle)
     self.assertEqual(len(me.get_family_handle_list()), 1)
     family = self.db.get_family_from_handle(me.get_family_handle_list()[0])

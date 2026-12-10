@@ -79,6 +79,7 @@ class FamilySearchSyncGramplet(Gramplet):
     self.gramps_view = None   # PersonView of the person shown
     self.differences = []     # comparison rows shown (COL_INDEX points here)
     self.fs_view = None       # FamilySearch PersonView shown
+    self.note = (None, '')    # (handle, line) shown under the status of that person
 
   # -- widgets ----------------------------------------------------------
 
@@ -222,6 +223,8 @@ class FamilySearchSyncGramplet(Gramplet):
     self.request += 1
     request = self.request
     db = self.dbstate.db
+    if self.note[0] != self.get_active('Person'):
+      self.note = (None, '')
     self.sign_in_button.set_visible(auth.SignIn.current() is None)
     if db is None or not db.is_open():
       self._clear(message=_('No family tree is open.'))
@@ -318,6 +321,8 @@ class FamilySearchSyncGramplet(Gramplet):
     if refresh or gramps_view.handle in self.to_tag:
       self.to_tag.discard(gramps_view.handle)
       lines.append(self._tag(gramps_view, fs_view))
+    if self.note[0] == gramps_view.handle:
+      lines.append(self.note[1])        # the relatives compared after an import
     self.status.set_text('\n'.join(lines))
 
   def _tag(self, gramps_view, fs_view):
@@ -598,6 +603,69 @@ class FamilySearchSyncGramplet(Gramplet):
     self.show_person()
     if not done:
       self.status.set_text(_('Nothing to copy: Gramps already has these data.'))
+    joined = [a.result for a in actions
+              if isinstance(a, relatives.RelativeAction) and a.result]
+    if joined:
+      self._tag_relatives(list(dict.fromkeys(joined)))
+
+  def _tag_relatives(self, handles):
+    """
+    after an import: compare and tag the relatives connected, linked or
+    created, as Compare does (FamilySearch read through the cache)
+    """
+    db = self.dbstate.db
+    session = auth.SignIn.current()
+    try:
+      store = self._open_store()
+    except Exception:
+      store = None
+    if session is None and store is None:
+      return
+    inner = NetworkSource(session) if session else None
+    source = source_for(store, inner, days=CACHE_DAYS) if store is not None else inner
+    service = CompareService(db, FsClient(source))
+    items = service.plan(handles, 0, True)
+    if not items:
+      return
+
+    def work(_job):
+      for item in items:
+        item.view, item.error = service.fetch(item)
+      return items
+
+    def finished(_items):
+      if db is not self.dbstate.db:
+        return
+      self.writing = True
+      try:
+        service.prepare()
+        with DbTxn(_('FamilySearch Sync: Compare'), db) as txn:
+          outcomes = [service.apply(item, txn) for item in items]
+      except Exception as error:
+        self._relatives_line(_('The tags of the relatives could not be updated: %s') % error)
+        return
+      finally:
+        GLib.idle_add(self._stop_writing)
+      tagged = [o for o in outcomes if not o.error]
+      text = _('Relatives compared and tagged: %d') % len(tagged)
+      if len(tagged) < len(outcomes):
+        text += ' ' + _('(%d could not be read from FamilySearch; run Compare later)') % (
+            len(outcomes) - len(tagged))
+      self._relatives_line(text)
+
+    def failed(error):
+      if isinstance(error, SessionExpired):
+        auth.SignIn.forget()
+      self._relatives_line(_('The relatives could not be compared: %s') % error)
+
+    Job(on_finish=finished, on_error=failed).start(work)
+
+  def _relatives_line(self, text):
+    """ a line under the status of the person shown, kept when the view reloads """
+    handle = self.gramps_view.handle if self.gramps_view else None
+    self.note = (handle, text)
+    if not self.spinner.get_property('active'):
+      self.status.set_text((self.status.get_text() + '\n' + text).strip())
 
   def refresh(self):
     if auth.SignIn.current() is None:

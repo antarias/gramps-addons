@@ -126,8 +126,8 @@ and says whether FamilySearch suggests duplicates or records.
   the same other parent), or to a new family; a spouse to a new family; a
   child to the family with the spouse that FamilySearch shows (add the
   spouse first, or both at once). A Gramps relative not linked yet (yellow)
-  can be linked from its row. New persons are not tagged until you look at
-  them or run Compare.
+  can be linked from its row. Afterwards the relatives connected, linked
+  or created are compared and tagged too, as Compare does.
 - The FamilySearch id opens the person on familysearch.org.
 - Right-click → *Copy the selected rows as text* (or Ctrl+C) and *Copy
   everything as text* put the comparison in the clipboard.
