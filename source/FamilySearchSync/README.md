@@ -105,6 +105,12 @@ and says whether FamilySearch suggests duplicates or records.
     the event remembers its FamilySearch fact, so later comparisons pair
     them;
   - the sex is set.
+  Dates and places that are the same written differently are not offered
+  (and are green): `1739-12-19` and *19 de diciembre de 1739* or *14 Jun
+  1736*; *Robladillo, Valladolid, España* and *Robladillo, Valladolid,
+  Castilla y León, Spain* (same locality, the levels of one found in the
+  other, accents, capitals and the country language ignored). A FamilySearch
+  date less precise than the Gramps one is not offered either.
   A place is looked up by name and created if there is none, so check new
   places if your places are a hierarchy. The whole copy is one transaction
   (one *Undo*), and the person is compared and tagged again. Parents,

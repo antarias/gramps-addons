@@ -23,6 +23,7 @@ from typing import Optional
 
 from .. import model
 from . import matching
+from .equivalence import same_date
 
 GREEN, YELLOW, DARK_YELLOW, ORANGE, RED = 'green', 'yellow', 'yellow3', 'orange', 'red'
 
@@ -88,7 +89,7 @@ def date_colour(g_date, f_date, far=RED):
     return GREEN, SAME
   if not g_date or not f_date:
     return _one_sided(bool(g_date))
-  if g_date.formal and g_date.formal == f_date.formal:
+  if same_date(g_date, f_date):           # also the same date written differently
     return GREEN, SAME
   if g_date.year is None or f_date.year is None:
     return YELLOW, VARIANT
@@ -257,8 +258,8 @@ def _pair_facts(g_facts, f_facts, section, family=None, far_by_type=YELLOW):
   for gf in g_facts:
     match = next((ff for ff in f_left if gf.id and ff.id == gf.id), None)
     if match is None:
-      match = next((ff for ff in f_left if ff.type == gf.type and gf.date.formal
-                    and ff.date.formal == gf.date.formal), None)
+      match = next((ff for ff in f_left if ff.type == gf.type
+                    and same_date(gf.date, ff.date)), None)
     if match is None:
       g_left.append(gf)
       continue

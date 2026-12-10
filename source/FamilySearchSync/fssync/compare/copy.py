@@ -19,6 +19,7 @@ from typing import List, Optional
 from .. import model
 from ..model import Name
 from .engine import ESSENTIALS, FACTS, NAMES
+from .equivalence import less_precise, same_date, same_place
 
 PRIMARY_NAME = 'primary_name'
 ADD_NAME = 'add_name'
@@ -99,21 +100,17 @@ def _fs_name(fs_name, gramps_name):
   return replace(fs_name, surnames=surnames)
 
 
-def _same_place(a, b):
-  return _fold(a) == _fold(b)
-
-
 def _fact_actions(g, f):
   if g is None:
     return [CopyAction(ADD_EVENT, 'Add the %s from FamilySearch' % f.label.lower(), f,
                        fact_id=f.id)]
   actions = []
-  if f.date and (not g.date or g.date.formal != f.date.formal
-                 or (not g.date.formal and str(g.date) != str(f.date))):
+  if (f.date and not same_date(g.date, f.date) and _fold(str(g.date)) != _fold(str(f.date))
+      and not less_precise(f.date, g.date)):
     text = ('Set the date of the %s' if not g.date else 'Replace the date of the %s '
             '(the old one is kept in a note)') % g.label.lower()
     actions.append(CopyAction(EVENT_DATE, text, f.date, g.handle, f.id))
-  if f.place and not _same_place(g.place, f.place):
+  if f.place and not same_place(g.place, f.place):
     text = ('Set the place of the %s' if not g.place else 'Replace the place of the %s '
             '(the old one is kept in a note)') % g.label.lower()
     actions.append(CopyAction(EVENT_PLACE, text, f.place, g.handle, f.id))
