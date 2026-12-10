@@ -111,6 +111,26 @@ class TestWriter(GrampsDbCase):
     self.assertEqual(person.get_primary_name().get_first_name(), 'Felisa')
     self.assertEqual(read_person(self.db, person).names[1].surname, 'Gómez Pérez')
 
+  def test_place_hierarchy(self):
+    with DbTxn('places', self.db) as txn:
+      valladolid = writer.find_or_add_place(self.db, 'Valladolid, España', txn)
+    self.assertEqual(writer.find_place(self.db, 'Valladolid'), valladolid)
+    self.assertEqual(self.db.get_number_of_places(), 2)
+    top = [p for p in self.db.iter_places() if not p.get_placeref_list()]
+    self.assertEqual([p.get_name().get_value() for p in top], ['España'])
+    self.assertEqual(top[0].get_type().xml_str(), 'Country')
+    # FamilySearch writes more levels and English names: only the missing ones are created
+    fact = model.Fact(model.BIRTH, place='Robladillo, Valladolid, Castilla y León, Spain')
+    handle = writer.add_event(self.db, self.handle, fact)
+    place = self.db.get_place_from_handle(self.db.get_event_from_handle(handle).get_place_handle())
+    self.assertEqual(place.get_name().get_value(), 'Robladillo')
+    self.assertEqual(place.get_placeref_list()[0].ref, valladolid)
+    self.assertEqual(self.db.get_number_of_places(), 3)
+    self.assertEqual(writer.existing_place(self.db, 'Robladillo, Valladolid, Spain'),
+                     place.get_handle())
+    self.assertIsNone(writer.existing_place(self.db, 'Puras, Valladolid, España'))
+    self.assertEqual(self.db.get_number_of_places(), 3)
+
   def test_dates_never_lost(self):
     birth = self.person().get_birth_ref().ref
     with self.assertRaises(writer.WouldLoseData):

@@ -109,8 +109,12 @@ and says whether FamilySearch suggests duplicates or records.
   Castilla y León, Spain* (same locality, the levels of one found in the
   other, accents, capitals and the country language ignored). A FamilySearch
   date less precise than the Gramps one is not offered either.
-  A place is looked up by name and created if there is none, so check new
-  places if your places are a hierarchy. The whole copy is one transaction
+  Places follow the Gramps place hierarchy: *Robladillo, Valladolid,
+  Castilla y León, Spain* is found as Robladillo inside Valladolid inside
+  España, even if Gramps has one level more or less, and only the levels
+  that are missing are created, each one inside the one above (a new top
+  level is a Country). A place whose whole name is written as is in Gramps
+  is reused as before. The whole copy is one transaction
   (one *Undo*), and the person is compared and tagged again.
 - **Relatives**: the parents, spouses and children only in FamilySearch
   (dark yellow) are marked with ← too. Copy to Gramps adds them without

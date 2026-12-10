@@ -175,6 +175,9 @@ strings, global state.
    `PersonView.duplicates` (from the matches response) listed in the
    gramplet, with *Compare (and merge) in FamilySearch*; *Go to this person
    in Gramps* for the relative rows.
+   0.10.0: `compare/places.py` plans where a place text goes in the place
+   hierarchy (PlaceIndex: levels from the top, two levels of slack);
+   `writer.find_or_add_place` creates only the missing levels with PlaceRefs.
    Next: release 1.0.
 6. Retire PersonFS (migration note), release 1.0.
 

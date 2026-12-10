@@ -20,9 +20,12 @@ from gramps.gen.db import DbTxn
 from gramps.gen.lib import (Attribute, ChildRef, Date as GrampsDate, Event, EventRef,
                             EventRoleType, Family,
                             Name as GrampsName, NameType, Note, NoteType, Person, Place, PlaceName,
+                            PlaceRef, PlaceType,
                             StyledText, Surname, Tag)
 
 from .. import model
+from ..compare.equivalence import COUNTRIES
+from ..compare.places import PlaceIndex, PlaceNode, place_key
 from ..compare.tags import TAG_NAMES, TAG_COLOURS, CONTRADICTION_TAGS
 from .fact_types import to_gramps
 from .reader import FSID_ATTRIBUTE, get_fsid
@@ -264,21 +267,75 @@ def find_place(db, text):
   return None
 
 
+def _place_index(db):
+  """ the Gramps places as a PlaceIndex """
+  nodes = []
+  for place in db.iter_places():
+    names = {place_key(n.get_value()) for n in place.get_all_names() if n.get_value()}
+    parents = tuple(ref.ref for ref in place.get_placeref_list())
+    nodes.append(PlaceNode(place.get_handle(), names, parents, place.get_type().xml_str()))
+  return PlaceIndex(nodes)
+
+
+def _place_text(db, place):
+  """ the full name of a place ('Robladillo, Valladolid, España') """
+  try:
+    from gramps.gen.display.place import displayer
+    text = displayer.display(db, place)
+    if text:
+      return text
+  except Exception:              # pragma: no cover
+    pass
+  return place.get_title() or place.get_name().get_value()
+
+
+def existing_place(db, text):
+  """ the place text names, written as is or found in the hierarchy; None if it is not there """
+  handle = find_place(db, text)
+  if handle or not (text or '').strip():
+    return handle
+  plan = _place_index(db).plan(text)
+  return plan.parent if not plan.create else None
+
+
 def find_or_add_place(db, text, txn):
-  """ the place whose name or title is text, or a new place with that name """
+  """
+  the place text names: a place written as is, or the place found in the
+  hierarchy (España > Valladolid > Robladillo); the levels that are not
+  there are created, each one enclosed by the one above
+  """
   text = (text or '').strip()
   if not text:
     return None
   handle = find_place(db, text)
   if handle:
     return handle
-  place = Place()
-  name = PlaceName()
-  name.set_value(text)
-  place.set_name(name)
-  place.set_title(text)
-  db.add_place(place, txn)
-  return place.get_handle()
+  index = _place_index(db)
+  plan = index.plan(text)
+  parent = plan.parent
+  for position, level in enumerate(plan.create):
+    kind = ''
+    if position == 0:
+      if plan.top_level:
+        if len(plan.create) > 1 or place_key(level) in COUNTRIES.values():
+          kind = 'Country'
+      else:
+        kind = index.sibling_type(parent)
+    place = Place()
+    name = PlaceName()
+    name.set_value(level)
+    place.set_name(name)
+    if kind:
+      place_type = PlaceType()
+      place_type.set_from_xml_str(kind)
+      place.set_type(place_type)
+    if parent:
+      ref = PlaceRef()
+      ref.set_reference_handle(parent)
+      place.add_placeref(ref)
+    db.add_place(place, txn)
+    parent = place.get_handle()
+  return parent
 
 
 def _new_event(db, fact, txn):
@@ -461,7 +518,7 @@ def set_event_place(db, event_handle, place_text, replace=False, txn=None):
     return False
   event = db.get_event_from_handle(event_handle)
   old = event.get_place_handle()
-  existing = find_place(db, place_text)
+  existing = existing_place(db, place_text)
   if old and old == existing:
     return False
   if old and not replace:
@@ -470,7 +527,7 @@ def set_event_place(db, event_handle, place_text, replace=False, txn=None):
     new = existing or find_or_add_place(db, place_text, t)
     if old:
       place = db.get_place_from_handle(old)
-      _keep_in_note(db, event, 'Place', place.get_title() or place.get_name().get_value(), t)
+      _keep_in_note(db, event, 'Place', _place_text(db, place), t)
     event.set_place_handle(new)
     db.commit_event(event, t)
   return True
@@ -574,6 +631,6 @@ def add_child(db, family_handle, child_handle, txn):
 
 __all__ = ['WouldLoseData', 'transaction', 'link_person', 'unlink_person', 'link_event',
            'ensure_tags', 'current_tags', 'set_tags', 'has_contradiction_tag',
-           'to_gramps_date', 'find_place', 'find_or_add_place', 'add_event', 'add_family_event',
+           'to_gramps_date', 'find_place', 'existing_place', 'find_or_add_place', 'add_event', 'add_family_event',
            'add_alternate_name', 'set_primary_name', 'set_gender', 'create_person', 'new_family',
            'set_parent', 'add_child', 'set_event_date', 'set_event_place', 'get_fsid']
