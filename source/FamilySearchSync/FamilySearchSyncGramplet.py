@@ -21,12 +21,14 @@ FamilySearch person, with the colours of the Compare tool.
 
 It reads FamilySearch through the tree's cache: a person already compared
 shows at once, even without signing in. Downloads run in a worker thread.
-Looking at a person never writes to the tree.
+Looking at a person never writes to the tree; Refresh, an explicit action,
+also updates the person's tags as the Compare tool does.
 """
 import time
 
 from gi.repository import GLib, Gtk, Pango
 
+from gramps.gen.db import DbTxn
 from gramps.gen.plug import Gramplet
 
 from fssync import auth
@@ -34,6 +36,7 @@ from fssync.compare import compare
 from fssync.fsclient import (FsClient, FsError, NetworkSource, NotCached, PersonDeleted,
                              PersonNotFound, ResponseStore, SessionExpired, source_for)
 from fssync.gramps_adapter import get_fsid, read_person
+from fssync.services import CompareItem, CompareService
 from fssync.ui.cache import CACHE_DAYS, cache_path
 from fssync.ui.i18n import _
 from fssync.ui.rows import COLOURS, group, hint_text, differing_sections
@@ -50,6 +53,7 @@ class FamilySearchSyncGramplet(Gramplet):
 
   def init(self):
     self.request = 0          # number of the last request: older answers are dropped
+    self.writing = False      # True while the gramplet writes tags (ignore its own signal)
     self.store = None         # ResponseStore of the open tree
     self.store_path = None
     self.gui.WIDGET = self.build()
@@ -139,6 +143,8 @@ class FamilySearchSyncGramplet(Gramplet):
     self.update()
 
   def _person_updated(self, handles):
+    if self.writing:                    # our own tags after a Refresh
+      return
     if self.get_active('Person') in handles:
       self.update()
 
@@ -224,11 +230,12 @@ class FamilySearchSyncGramplet(Gramplet):
     def work(_job):
       return FsClient(source).person_view(fsid)
 
-    job = Job(on_finish=lambda view: self._loaded(request, gramps_view, view, started),
+    job = Job(on_finish=lambda view: self._loaded(request, gramps_view, view, started,
+                                                  refresh),
               on_error=lambda error: self._failed(request, error))
     job.start(work)
 
-  def _loaded(self, request, gramps_view, fs_view, started):
+  def _loaded(self, request, gramps_view, fs_view, started, refresh=False):
     if request != self.request:
       return                            # the user moved on to another person
     self.spinner.stop()
@@ -252,7 +259,33 @@ class FamilySearchSyncGramplet(Gramplet):
                         (fs_view.has_record_hints, _('FamilySearch suggests records.'))):
       if hint_text(value, text, None):
         lines.append(text)
+    if refresh:
+      lines.append(self._tag(gramps_view, fs_view))
     self.status.set_text('\n'.join(lines))
+
+  def _tag(self, gramps_view, fs_view):
+    """ after a Refresh: write the tags and status of the person, as Compare does """
+    db = self.dbstate.db
+    item = CompareItem(gramps_view.handle, gramps_view.id, gramps_view.gramps_id or '',
+                       view=fs_view)
+    service = CompareService(db, None)
+    self.writing = True
+    try:
+      service.prepare()
+      with DbTxn(_('FamilySearch Sync: Compare'), db) as txn:
+        outcome = service.apply(item, txn)
+    except Exception as error:
+      return _('The tags could not be updated: %s') % error
+    finally:
+      # the signals of the commit may come later: stop ignoring them afterwards
+      GLib.idle_add(self._stop_writing)
+    if outcome.error:
+      return _('The tags could not be updated: %s') % outcome.error
+    return _('Tags: %s') % (', '.join(outcome.tags) or '-')
+
+  def _stop_writing(self):
+    self.writing = False
+    return False
 
   def _failed(self, request, error):
     if request != self.request:

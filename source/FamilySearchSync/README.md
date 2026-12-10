@@ -79,9 +79,10 @@ and says whether FamilySearch suggests duplicates or records.
 
 - It reads through the cache: a person already compared shows at once, even
   without signing in. Others need **Sign in**.
-- **Refresh** downloads only this person again.
+- **Refresh** downloads only this person again and updates its tags, as
+  Compare does.
 - The FamilySearch id opens the person on familysearch.org.
-- Looking at a person never writes to the tree (Compare sets the tags).
+- Only looking at a person never writes to the tree.
 
 Colours: green same; yellow variant or only in Gramps (or a relative not
 linked yet); dark yellow only in FamilySearch; orange different; red
