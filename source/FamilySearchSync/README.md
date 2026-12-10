@@ -137,6 +137,15 @@ Colours: green same; yellow variant or only in Gramps (or a relative not
 linked yet); dark yellow only in FamilySearch; orange different; red
 contradiction in essential data.
 
+## People views with the FSID
+
+Two more views in the People category, **People (FamilySearch)** (flat
+list) and **People Tree (FamilySearch)** (grouped by surname), are the
+Gramps People views with an **FSID** column (the FamilySearch ID, attribute
+`_FSFTID`) right after the ID. Choose them in the toolbar of the People
+category. The column can be sorted, used in the search bar, moved or hidden
+with *Configure View*, like the others.
+
 ## FamilySearch cache
 
 What the tools download from FamilySearch is kept in a cache, so running

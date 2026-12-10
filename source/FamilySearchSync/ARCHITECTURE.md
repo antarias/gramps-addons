@@ -168,6 +168,9 @@ strings, global state.
    CREATE / LINK_ONLY for the relative rows (Gramps candidates scored with
    matching), fetch() downloads the persons to create, apply() joins them
    with `writer.create_person`, `new_family`, `set_parent`, `add_child`.
+   0.9.1: the relatives joined are compared and tagged after an import.
+   0.9.2: `FamilySearchSyncViews.py`, People views (list and tree) whose
+   models insert an FSID column (15) before the tag colour (16).
    Next: release 1.0.
 6. Retire PersonFS (migration note), release 1.0.
 

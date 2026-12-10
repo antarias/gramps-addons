@@ -15,7 +15,7 @@
         "i": "FamilySearchSync compare",
         "t": 2,
         "d": "Compares, links and (soon) imports between Gramps and FamilySearch. Beta: successor of PersonFS.",
-        "v": "0.9.1",
+        "v": "0.9.2",
         "g": "6.0",
         "s": 2,
         "z": "FamilySearchSync.addon.tgz"
