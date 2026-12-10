@@ -42,6 +42,23 @@ register(TOOL,
     include_in_listing = False,
 )
 
+register(TOOL,
+    id = 'FamilySearchSync import',
+    name = _("FamilySearch Sync: Import Ancestors"),
+    description = _("Imports the FamilySearch ancestors of a person, linking the Gramps "
+                    "persons that are already there."),
+    version = '0.14.1',
+    gramps_target_version = major_version,
+    status = BETA,
+    fname = 'FamilySearchSyncTools.py',
+    category = TOOL_DBPROC,
+    toolclass = 'ImportTool',
+    optionclass = 'ImportOptions',
+    tool_modes = [TOOL_MODE_GUI],
+    authors = ['Antonio Arias', 'Jean Michault'],
+    include_in_listing = False,
+)
+
 register(GRAMPLET,
     id = 'FamilySearchSync gramplet',
     name = _("FamilySearch Sync"),

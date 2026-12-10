@@ -9,7 +9,7 @@ from fssync.model import (Date, Fact, Name, ParentFamily, PersonView, Relative, 
 
 if HAVE_GRAMPS:
   from gramps.gen.db import DbTxn
-  from gramps.gen.lib import EventType, Person
+  from gramps.gen.lib import EventType, Family, Person
   from fssync.compare import compare
   from fssync.gramps_adapter import get_fsid, read_person
   from fssync.services import relatives as rel
@@ -74,6 +74,36 @@ class TestRelatives(GrampsDbCase):
     self.assertEqual(mother[0].handle, self.mother.get_handle())
     self.assertTrue(mother[1].alternative)
     self.assertEqual(father[0].other_parent, 'KA00-011')
+
+  def test_namesakes_are_not_the_default(self):
+    with DbTxn('namesakes', self.db) as txn:
+      # same name as the FamilySearch father, no dates: only an alternative
+      undated = self.add_person(txn, 'Pedro', ['Pérez'], Person.MALE)
+      # same name, born after the child: never offered
+      self.add_person(txn, 'Pedro', ['Pérez'], Person.MALE, None,
+                      [(EventType(EventType.BIRTH), 1870, None)])
+    father = self.plan('Father')
+    self.assertEqual([a.kind for a in father], [rel.CREATE, rel.LINK])
+    self.assertTrue(father[1].alternative)
+    self.assertEqual(father[1].handle, undated.get_handle())
+    self.assertIn('no dates to compare', father[1].text)
+    # the mother (same name and year) is still the default
+    self.assertEqual(self.plan('Mother')[0].kind, rel.LINK)
+
+  def test_family_evidence(self):
+    with DbTxn('family', self.db) as txn:
+      father = self.add_person(txn, 'Pedro', ['Pérez'], Person.MALE)
+      mother = self.add_person(txn, 'María', ['Gómez'], Person.FEMALE, 'KA00-011')
+      family = Family()
+      family.set_father_handle(father.get_handle())
+      family.set_mother_handle(mother.get_handle())
+      self.db.add_family(family, txn)
+      for person in (father, mother):
+        person = self.db.get_person_from_handle(person.get_handle())
+        person.add_family_handle(family.get_handle())
+        self.db.commit_person(person, txn)
+    self.assertEqual(rel.family_evidence(self.db, father.get_handle(), 'father', self.handle,
+                                         'KA00-011')[0], 1)
 
   def test_parents_created_and_linked_in_one_family(self):
     father, mother = self.plan('Father')[0], self.plan('Mother')[0]

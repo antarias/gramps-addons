@@ -23,7 +23,7 @@ accepts the proposals; nothing is ever written to FamilySearch.
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
-from ..compare import matching
+from ..compare import linking, matching
 from ..compare.candidates import summary
 from ..fsclient import FsError, SessionExpired
 from ..gramps_adapter import get_fsid, writer
@@ -50,6 +50,7 @@ class Proposal:
   conflicts: List[str] = field(default_factory=list)
   gramps_text: str = ''
   fs_text: str = ''
+  why: str = ''             # the evidence, explained
 
 
 @dataclass
@@ -141,10 +142,10 @@ class AutoLinkService:
           if parent.handle in handled:      # siblings share their parents
             continue
           handled.add(parent.handle)
-        self._role(generation, role, child_text, parent, candidates[role])
+        self._role(generation, role, child_text, parent, candidates[role], child.birth_year)
     return generation
 
-  def _role(self, generation, role_name, child_text, parent, candidates):
+  def _role(self, generation, role_name, child_text, parent, candidates, child_birth=None):
     role = '%s of %s' % (role_name.lower(), child_text)
     if parent is None and not candidates:
       return
@@ -166,7 +167,9 @@ class AutoLinkService:
       return
     best = None
     for rel in candidates:
-      result = matching.compare(summary(parent), summary(rel))
+      # the Gramps person is already this person's parent: the family agrees
+      result = linking.judge(summary(parent), summary(rel), role_name.lower(), child_birth,
+                             family=1, family_text='parent in Gramps')
       if len(candidates) > 1:
         result.conflicts.append('%d parents in FS' % len(candidates))
       other = self._used.get(rel.fsid)
@@ -177,7 +180,7 @@ class AutoLinkService:
         best = Proposal(role=role_name, child=child_text, handle=parent.handle,
                         fsid=rel.fsid, score=result.score, level=result.level,
                         conflicts=list(result.conflicts), gramps_text=describe(parent),
-                        fs_text=describe(rel))
+                        fs_text=describe(rel), why=result.explain())
     if best is not None:
       generation.proposals.append(best)
 

@@ -22,7 +22,7 @@ apply() writes inside the caller's transaction.
 from dataclasses import dataclass, field
 from typing import List, Optional
 
-from ..compare import matching
+from ..compare import linking, matching
 from ..compare.candidates import summary
 from ..compare.engine import FAMILY, FS_ONLY, NOT_LINKED, PARENTS
 from ..gramps_adapter import get_fsid, writer
@@ -50,6 +50,7 @@ class RelativeAction:
   alternative: bool = False          # only in the row menu
   view: object = None                # PersonView downloaded for CREATE
   result: Optional[str] = None       # Gramps person connected, linked or created (apply)
+  evidence: object = None            # compare.linking.Evidence of a LINK
 
 
 def _label(rel):
@@ -94,10 +95,66 @@ def linked_handles(db):
   return index
 
 
-def similar_unlinked(db, fs, exclude=(), limit=MAX_CANDIDATES):
-  """ [(score, Relative)] of Gramps persons not linked that look like fs, best first """
+def family_evidence(db, handle, role, anchor_handle=None, other_fsid=None, fs_children=()):
+  """
+  (evidence, text) of the Gramps family of a candidate for role of the anchor
+  person: > 0 it is already where FamilySearch puts it, < 0 its relatives are
+  linked to other FamilySearch persons, 0 nothing known
+  """
+  person = db.get_person_from_handle(handle)
+  anchor = db.get_person_from_handle(anchor_handle) if anchor_handle else None
+  anchor_fsid = get_fsid(anchor) if anchor else None
+  spouses, children, parents = set(), set(), set()
+  for family_handle in person.get_family_handle_list():
+    family = db.get_family_from_handle(family_handle)
+    other = (family.get_mother_handle() if family.get_father_handle() == handle
+             else family.get_father_handle())
+    if other:
+      spouses.add(get_fsid(db.get_person_from_handle(other)))
+    for ref in family.get_child_ref_list():
+      children.add(get_fsid(db.get_person_from_handle(ref.ref)))
+  for family_handle in person.get_parent_family_handle_list():
+    family = db.get_family_from_handle(family_handle)
+    for parent in (family.get_father_handle(), family.get_mother_handle()):
+      if parent:
+        parents.add(get_fsid(db.get_person_from_handle(parent)))
+  spouses.discard(None)
+  children.discard(None)
+  parents.discard(None)
+  if role in ('father', 'mother', 'parent'):
+    if other_fsid and other_fsid in spouses:
+      return 1, 'married to the other parent'
+    if anchor_fsid and anchor_fsid in children:
+      return 1, 'parent of this person'
+  elif role == 'spouse':
+    if anchor_fsid and anchor_fsid in spouses:
+      return 1, 'married to this person'
+    if children & set(fs_children):
+      return 1, 'same children'
+  elif role == 'child':
+    if parents & {anchor_fsid, other_fsid} - {None}:
+      return 1, 'same parents'
+    if parents:
+      return -1, 'parents linked to other persons'
+  return 0, ''
+
+
+def _birth_year(db, handle):
+  if not handle:
+    return None
+  return gramps_relative(db, handle).birth_year
+
+
+def similar_unlinked(db, fs, exclude=(), limit=MAX_CANDIDATES, role=None, anchor_handle=None,
+                     other_fsid=None, fs_children=()):
+  """
+  [(Evidence, Relative)] of the Gramps persons not linked that may be fs,
+  the most certain first. Only proposable ones (compare.linking): a
+  similar name is not enough when nothing else agrees.
+  """
   wanted = summary(fs)
   surname = wanted.surname
+  anchor_birth = _birth_year(db, anchor_handle)
   found = []
   for person in db.iter_people():
     if person.get_handle() in exclude or get_fsid(person):
@@ -108,10 +165,12 @@ def similar_unlinked(db, fs, exclude=(), limit=MAX_CANDIDATES):
     if surname and own and (quick is None or quick < 0.5):
       continue
     rel = gramps_relative(db, person.get_handle())
-    result = matching.compare(summary(rel), wanted)
-    if result.score >= matching.HIGH_THRESHOLD and not result.conflicts:
-      found.append((result.score, rel))
-  found.sort(key=lambda pair: -pair[0])
+    family, family_text = (family_evidence(db, person.get_handle(), role, anchor_handle,
+                                           other_fsid, fs_children) if role else (0, ''))
+    evidence = linking.judge(summary(rel), wanted, role, anchor_birth, family, family_text)
+    if evidence.proposable:
+      found.append((evidence, rel))
+  found.sort(key=lambda pair: (not pair[0].certain, -pair[0].score))
   return found[:limit]
 
 
@@ -139,16 +198,29 @@ def plan(db, gramps_view, fs_view, difference, linked=None):
     person = db.get_person_from_handle(owner)
     return [RelativeAction(CONNECT, role, fs, 'Add %s (%s, already linked) as %s' % (
         name, person.get_gramps_id(), role), handle=owner, **common)]
-  actions = []
-  for score, rel in similar_unlinked(db, fs, exclude={gramps_view.handle}):
+  fs_children = ()
+  if role == 'spouse':
+    fs_children = [c.fsid for f in fs_view.spouse_families
+                   if f.spouse and f.spouse.fsid == fs.fsid for c in f.children]
+  links, create = [], RelativeAction(CREATE, role, fs, 'Create %s from FamilySearch and add as %s'
+                                     % (name, role), **common)
+  for evidence, rel in similar_unlinked(db, fs, exclude={gramps_view.handle}, role=role,
+                                        anchor_handle=gramps_view.handle, other_fsid=other,
+                                        fs_children=fs_children):
     person = db.get_person_from_handle(rel.handle)
-    actions.append(RelativeAction(LINK, role, fs, 'Link %s %s%s (match %d) to %s and add '
-                                  'as %s' % (person.get_gramps_id(), _label(rel), _years(rel),
-                                             score, fs.fsid, role),
-                                  handle=rel.handle, alternative=bool(actions), **common))
-  actions.append(RelativeAction(CREATE, role, fs, 'Create %s from FamilySearch and add as %s'
-                                % (name, role), alternative=bool(actions), **common))
-  return actions
+    links.append(RelativeAction(LINK, role, fs, 'Link %s %s%s to %s and add as %s (%s)' % (
+        person.get_gramps_id(), _label(rel), _years(rel), fs.fsid, role, evidence.explain()),
+        handle=rel.handle, **common))
+    links[-1].evidence = evidence
+  # only a certain match is the default; otherwise Create is, and the
+  # possible matches are in the row menu
+  if links and links[0].evidence.certain:
+    for action in links[1:] + [create]:
+      action.alternative = True
+    return links + [create]
+  for action in links:
+    action.alternative = True
+  return [create] + links
 
 
 def needs_download(action):
@@ -259,5 +331,5 @@ def apply(db, person_handle, action, txn):
 
 
 __all__ = ['RelativeAction', 'CannotJoin', 'is_relative_row', 'plan', 'fetch', 'check', 'apply',
-           'needs_download', 'linked_handles', 'similar_unlinked',
+           'needs_download', 'linked_handles', 'similar_unlinked', 'family_evidence',
            'CONNECT', 'LINK', 'CREATE', 'LINK_ONLY']
