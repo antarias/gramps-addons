@@ -350,9 +350,18 @@ class FamilySearchSyncGramplet(Gramplet):
     bad = differing_sections(groups)
     lines.append(_('Differs from FamilySearch in: %s') % ', '.join(bad) if bad
                  else _('Nothing contradicts FamilySearch.'))
-    if fs_view.forwarded_from or (gramps_view.id and fs_view.id and fs_view.id != gramps_view.id):
-      lines.append(_('FamilySearch merged this person into %s: run Compare to update '
-                     'the link.') % fs_view.id)
+    merged = bool(fs_view.forwarded_from
+                  or (gramps_view.id and fs_view.id and fs_view.id != gramps_view.id))
+    if merged:
+      lines.append(_('FamilySearch merged this person into %s: the link was updated.')
+                   % fs_view.id)
+      self.fs_link.set_uri(FS_PERSON_URL + fs_view.id)
+      self.fs_link.set_label(fs_view.id)
+      others = [person.get_gramps_id() for person in self.dbstate.db.iter_people()
+                if get_fsid(person) == fs_view.id and person.get_handle() != gramps_view.handle]
+      if others:
+        lines.append(_('%s is linked to %s too: they are the same person, merge them in '
+                       'Gramps.') % (', '.join(others), fs_view.id))
     duplicates = (_('FamilySearch suggests possible duplicates: right-click one to compare '
                     'them in FamilySearch.') if fs_view.duplicates
                   else _('FamilySearch suggests possible duplicates.'))
@@ -362,7 +371,7 @@ class FamilySearchSyncGramplet(Gramplet):
                         (fs_view.has_record_hints, records)):
       if hint_text(value, text, None):
         lines.append(text)
-    if refresh or gramps_view.handle in self.to_tag:
+    if refresh or merged or gramps_view.handle in self.to_tag:
       self.to_tag.discard(gramps_view.handle)
       lines.append(self._tag(gramps_view, fs_view))
     if self.note[0] == gramps_view.handle:
@@ -574,8 +583,9 @@ class FamilySearchSyncGramplet(Gramplet):
       items.append((_('Open %s in FamilySearch') % fsid,
                     lambda: display_url(FS_PERSON_URL + fsid)))
     if row[COL_DUPLICATE] and self.fs_view is not None and self.fs_view.id:
-      url = FS_MERGE_URL % {'survivor': self.fs_view.id, 'duplicate': fsid}
-      items.append((_('Compare (and merge) in FamilySearch'), lambda: display_url(url)))
+      survivor = self.fs_view.id
+      items.append((_('Compare (and merge) in FamilySearch'),
+                    lambda: self._open_merge(survivor, fsid)))
     index = row[COL_INDEX]
     if 0 <= index < len(self.differences):
       item = self.differences[index]
@@ -584,6 +594,19 @@ class FamilySearchSyncGramplet(Gramplet):
       if url:
         items.append((_('Open the record in FamilySearch'), lambda: display_url(url)))
     return items
+
+  def _open_merge(self, survivor, duplicate):
+    """
+    open the FamilySearch merge page; both persons are dropped from the cache
+    so that, merged or not, the next look at them downloads them again
+    """
+    try:
+      store = self._open_store()
+      store.forget(survivor)
+      store.forget(duplicate)
+    except Exception:
+      pass
+    display_url(FS_MERGE_URL % {'survivor': survivor, 'duplicate': duplicate})
 
   def _linked(self, fsid):
     """ handle of the Gramps person linked to fsid, '' if none """

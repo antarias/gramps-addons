@@ -2,6 +2,15 @@
 
 FamilySearch Sync, a rewrite of PersonFS by Jean Michault. Newest first.
 
+## 0.14.0 — 2026-12-10
+- Merges in FamilySearch are no longer hidden by the cache: a person with
+  possible duplicates is always asked again (one request), and all its data
+  when it changed. *Compare (and merge) in FamilySearch* drops both persons
+  from the cache.
+- Gramplet: a person merged into another one in FamilySearch is relinked at
+  once (no need to run Compare), and it says when another Gramps person is
+  linked to the same FamilySearch person.
+
 ## 0.13.0 — 2026-12-10
 - Places are found first by the FamilySearch place URL that PersonFS kept on
   them; new places keep it too.

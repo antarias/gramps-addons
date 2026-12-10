@@ -182,8 +182,12 @@ again. The option **Reuse FamilySearch data downloaded in the last days**
 and refreshes the cache. The results end with how many responses came from
 the cache and how many were downloaded.
 
+Merges in FamilySearch are not hidden by the cache: a person with possible
+duplicates is always asked again (one small request), and all its data when
+it changed, so a person merged into another one is relinked to it.
+
 The cache is one file per tree, `familysearch-sync/<tree id>.sqlite` in the
-Gramps user folder (on Windows `%APPDATA%\gramps\gramps60amilysearch-sync`).
+Gramps user folder (on Windows `%APPDATA%\gramps\gramps60\familysearch-sync`).
 It holds what FamilySearch showed you, including living persons, never the
 sign-in. It is not part of the tree or its backups, and you can delete it at
 any time.

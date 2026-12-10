@@ -118,12 +118,30 @@ class StoredSource(Source):
     return stored[0]
 
 
+def _header(response, name):
+  for key, value in (response.headers or {}).items():
+    if key.lower() == name:
+      return value
+  return None
+
+
+def _pending_duplicates(response):
+  """ a stored matches response that lists possible duplicates """
+  body = response.body if isinstance(response.body, dict) else {}
+  return response.status == 200 and bool(body.get('entries'))
+
+
 class CachedSource(Source):
   """
   A Source that answers from the store when the stored response was
   downloaded at or after `fresh_after` (Unix seconds), and otherwise asks
   `inner` and stores the answer. Errors raised by `inner` (not found,
   deleted, session expired…) are not stored.
+
+  Merges in FamilySearch must not hide behind the cache: the person of
+  someone with possible duplicates is always asked again (one request:
+  a merged person answers with the id it was merged into), and when it
+  changed, the rest of its data is asked again too.
   """
 
   def __init__(self, inner, store, fresh_after, now=time.time):
@@ -133,15 +151,33 @@ class CachedSource(Source):
     self.now = now
     self.hits = 0
     self.downloads = 0
+    self.changed = set()        # persons whose person response changed in this run
+    self.started = now()        # what was downloaded in this run is never asked again
     self._lock = threading.Lock()
+
+  def _stale(self, name, fsid, fetched):
+    if fetched >= self.started:
+      return False
+    if fsid in self.changed:
+      return True
+    if name == 'person':
+      matches = self.store.get('matches', fsid)
+      return matches is not None and _pending_duplicates(matches[0])
+    return False
 
   def get(self, name, fsid):
     stored = self.store.get(name, fsid)
-    if stored is not None and stored[1] >= self.fresh_after:
+    if (stored is not None and stored[1] >= self.fresh_after
+        and not self._stale(name, fsid, stored[1])):
       with self._lock:
         self.hits += 1
       return stored[0]
     response = self.inner.get(name, fsid)
+    if (name == 'person' and stored is not None
+        and ((response.forwarded_id or _forwarded(response.headers)) != stored[0].forwarded_id
+             or _header(response, 'last-modified') != _header(stored[0], 'last-modified'))):
+      with self._lock:
+        self.changed.add(fsid)
     self.store.put(name, fsid, response, self.now())
     with self._lock:
       self.downloads += 1

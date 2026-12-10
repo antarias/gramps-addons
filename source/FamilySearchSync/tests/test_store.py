@@ -116,6 +116,30 @@ class TestCachedSource(unittest.TestCase):
 
 
 
+  def test_person_with_duplicates_is_asked_again(self):
+    duplicates = Response(200, 'u', body={'entries': [{'id': 'DUPL-001'}]})
+    self.store.put('matches', 'AAAA-001', duplicates, 900)
+    self.store.put('person', 'AAAA-001', Response(200, 'u', body={}), 900)
+    self.store.put('parents', 'AAAA-001', Response(200, 'u', body={}), 900)
+    self.store.put('person', 'BBBB-002', Response(200, 'u', body={}), 900)
+    source = self.source(fresh_after=0)
+    source.get('person', 'AAAA-001')      # possible duplicates: asked again
+    source.get('person', 'AAAA-001')      # only once per run
+    source.get('parents', 'AAAA-001')     # the person did not change: from the store
+    source.get('person', 'BBBB-002')      # no duplicates: from the store
+    self.assertEqual(self.inner.calls, [('person', 'AAAA-001')])
+
+  def test_merged_person_data_is_asked_again(self):
+    duplicates = Response(200, 'u', body={'entries': [{'id': 'OLD-001'}]})
+    self.store.put('matches', 'OLD-001', duplicates, 900)
+    self.store.put('person', 'OLD-001', Response(200, 'u', body={}), 900)
+    self.store.put('parents', 'OLD-001', Response(200, 'u', body={}), 900)
+    source = self.source(fresh_after=0)
+    source.get('person', 'OLD-001')       # now answers that it was merged into NEW-001
+    source.get('parents', 'OLD-001')      # the person changed: asked again
+    self.assertEqual(self.inner.calls, [('person', 'OLD-001'), ('parents', 'OLD-001')])
+
+
 class TestSourceFor(unittest.TestCase):
 
   def setUp(self):
