@@ -2,6 +2,13 @@
 
 FamilySearch Sync, a rewrite of PersonFS by Jean Michault. Newest first.
 
+## 0.16.1 — 2026-12-11
+- Import: the children of a couple were proposed twice when both parents were
+  walked down (descendants of each ancestor); the second row said *Add
+  (already linked)* for a person not in Gramps yet. Each child is proposed
+  once; a relative repeated in one generation now says *Add (imported
+  above)*.
+
 ## 0.16.0 — 2026-12-11
 - New tool **Import Descendants**: the spouses and the children of each couple,
   generation by generation, as Import Ancestors does upwards.

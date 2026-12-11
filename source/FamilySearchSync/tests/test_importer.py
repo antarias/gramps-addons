@@ -4,7 +4,7 @@ import unittest
 from gramps_helpers import GrampsDbCase, HAVE_GRAMPS
 from helpers import FIXTURES
 from fssync import model
-from fssync.model import Date, Fact, Name, PersonView, FEMALE, MALE
+from fssync.model import Date, Fact, Name, PersonView, Relative, SpouseFamily, FEMALE, MALE
 
 if HAVE_GRAMPS:
   from gramps.gen.db import DbTxn
@@ -147,6 +147,25 @@ class TestImport(GrampsDbCase):
     family = self.db.get_family_from_handle(child.get_main_parents_family_handle())
     self.assertEqual(family.get_father_handle(), husband.get_handle())
     self.assertEqual(len(service.report.created), 1)
+
+  def test_couple_children_once(self):
+    # both parents walked down in the same generation: each child is proposed once
+    me, husband, _linked, _badi = self.descendants_setup()
+    wife = FsClient(CaptureSource(FIXTURES)).person_view('KA00-001', hints=False)
+    couple = wife.spouse_families[0]
+    husband_view = PersonView(id='KA00-004', gender=MALE, names=[Name(given='Lomi',
+                                                                        surnames=['Lono'])],
+                              spouse_families=[SpouseFamily(
+                                  spouse=Relative(fsid='KA00-001', name=wife.names[0],
+                                                  gender=FEMALE),
+                                  children=couple.children, id=couple.id)])
+    service = self.service({'KA00-004': husband_view})
+    service.start(me.get_handle())
+    current = [(me.get_handle(), 'KA00-001'), (husband.get_handle(), 'KA00-004')]
+    generation = service.build_down(current, service.fetch(current))
+    fsids = [p.action.fs.fsid for p in generation.proposals]
+    self.assertEqual(len(fsids), len(set(fsids)))
+    self.assertFalse([p for p in generation.proposals if p.what == 'Add (already linked)'])
 
   def test_stop(self):
     me, _husband, linked, _badi = self.descendants_setup()

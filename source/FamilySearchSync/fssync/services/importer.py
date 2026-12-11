@@ -67,6 +67,8 @@ class ImportProposal:
 
   @property
   def what(self):
+    if getattr(self.action, 'same_as', None) is not None:
+      return 'Add (imported above)'
     return {CONNECT: 'Add (already linked)', LINK: 'Link and add', LINK_ONLY: 'Link',
             CREATE: 'Create'}[self.action.kind]
 
@@ -167,7 +169,9 @@ class ImportService:
     if first is not None and proposal.action.kind in (CREATE, LINK):
       proposal.action.kind = CONNECT
       proposal.action.same_as = first
-      proposal.notes = 'also %s of %s' % (first.action.role, first.anchor_text)
+      proposal.gramps_text = '(the one above)'
+      proposal.why = 'also %s of %s' % (first.action.role, first.anchor_text)
+      proposal.notes = ''
     proposed.setdefault(proposal.action.fs.fsid, proposal)
     generation.proposals.append(proposal)
 
@@ -262,6 +266,7 @@ class ImportService:
     """ proposals for the spouses and children of the persons in current """
     generation, current = self._new_generation(current, 'down')
     proposed = {}
+    couples = set()           # a couple's children once, from whichever parent comes first
     for handle, fsid in current:
       view = self._view(generation, views, handle, fsid)
       if view is None:
@@ -272,6 +277,10 @@ class ImportService:
       for couple in view.spouse_families:
         spouse = couple.spouse if couple.spouse and couple.spouse.fsid else None
         spouse_fsid = spouse.fsid if spouse else None
+        couple_key = frozenset((fsid, spouse_fsid))
+        if spouse_fsid and couple_key in couples:
+          continue                      # done from the other parent
+        couples.add(couple_key)
         if spouse:
           self._add(generation, proposed, self._in_gramps(
               generation, 'spouse', spouse, None, handle, person, person_text, spouses,
