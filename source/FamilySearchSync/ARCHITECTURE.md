@@ -189,6 +189,12 @@ strings, global state.
    0.13.0: `Fact.place_id` (FamilySearch place description id): places are
    found first by the URL PersonFS kept on them, and new ones get it too.
    README: moving from PersonFS.
+   0.14.x: merges followed through the cache (persons with possible
+   duplicates asked again), case-insensitive redirect headers.
+   0.15.0: `compare/linking.py` (judge: name score, a dated year, generation,
+   family evidence -> proposable / certain), used by relatives.plan,
+   AutoLinkService and the new `services/importer.py` (Import Ancestors,
+   reusing relatives.apply to create and join parents).
    Next: release 1.0 once 0.10-0.13 are tested in a real tree.
 6. Retire PersonFS (migration note in the README: done), release 1.0.
 

@@ -25,7 +25,7 @@ Back up your tree before a first big run. What changed in each version is in
 
 ## Tools
 
-Both are in *Tools → Family Tree Processing*. While they run, Gramps stays
+The three tools are in *Tools → Family Tree Processing*. While they run, Gramps stays
 usable: a small window shows the progress and has a **Cancel** button. What
 was done before cancelling is kept. When the tool ends, the summary is in the tool window's
 **Results** tab.
@@ -62,13 +62,57 @@ compared in the last N days; how old the cached FamilySearch data may be (see
 Starting from a linked person, it climbs the Gramps ancestors one generation
 at a time and, for each parent not linked yet, proposes the FamilySearch
 parent that matches best (names with spelling variants, sex, years). You tick
-the proposals of each generation before anything is written. Nothing is ever
+the proposals of each generation before anything is written. A proposal comes
+ticked only when it is certain (see [How a Gramps person is matched](#how-a-gramps-person-is-matched));
+the *Why* column says what agrees and what is missing. Nothing is ever
 written to FamilySearch. At the end it lists new links, conflicts, rejected
 proposals and parents found only on one side.
 
 With *Compare and tag the persons linked* (on by default) the persons it links
 are then compared and tagged as the Compare tool does, reusing the data
 already downloaded, so there is no need to run Compare afterwards.
+
+### FamilySearch Sync: Import Ancestors
+
+Starting from a linked person, it climbs the FamilySearch ancestors one
+generation at a time (5 by default) and brings into Gramps the parents that
+are missing, without duplicating anybody. For each FamilySearch parent:
+
+- the Gramps parent is already linked to it: it climbs on;
+- the Gramps parent is not linked yet: it proposes to link it (as Auto-link);
+- the Gramps parent is linked to another FamilySearch person: a conflict,
+  that line stops;
+- there is no Gramps parent: the Gramps person already linked to it is
+  joined; a Gramps person not linked that is certainly the same is linked
+  and joined; otherwise the ancestor is created from FamilySearch (names,
+  sex, events, places in the hierarchy, link) and joined. Possible but not
+  certain matches are listed so you can untick and link by hand.
+
+Only one FamilySearch parent set is followed: the only one, or the one that
+agrees with the Gramps parents; when there are several, the summary lists
+them and that line stops. You see each generation before anything is
+written (*Tick all* / *Untick all*); an unticked ancestor stops its line,
+*Stop* ends the run. Each generation is one transaction (one *Undo*).
+Options: add the FamilySearch sources of the persons imported, and compare
+and tag them at the end (on by default). Nothing is written to FamilySearch.
+
+### How a Gramps person is matched
+
+Before linking a Gramps person to a FamilySearch person (Auto-link, Import
+Ancestors, importing relatives in the gramplet), a similar name is not
+enough:
+
+- the name and surnames score high (spelling variants allowed) and nothing
+  contradicts them (sex, names, years more than 15 apart);
+- at least one year agrees (birth or death, 5 years apart at most);
+- the generation makes sense (a parent born 13-75 years before the child, a
+  spouse within 35 years);
+- the family counts: married to the other parent, same children, same
+  parents… raise it; parents linked to other FamilySearch persons are a
+  conflict.
+
+Only a certain match (name, a year and no conflict) is the default; a match
+without dates (*no dates to compare*) is only offered as an alternative.
 
 ## The FamilySearch gramplet
 
@@ -123,9 +167,10 @@ and says whether FamilySearch suggests duplicates or records.
   duplicating anybody:
   - a Gramps person already linked to that FamilySearch person is only
     joined to the family;
-  - a Gramps person not linked yet that looks the same (name and years,
-    match 80 or more) is linked and joined (the row menu offers the other
-    candidates and *Create*);
+  - a Gramps person not linked yet that is certainly the same (see [How a
+    Gramps person is matched](#how-a-gramps-person-is-matched)) is linked and
+    joined; possible matches that are not certain are only in the row menu,
+    with what agrees and what is missing;
   - otherwise the relative is downloaded and created, with its names
     (surnames split), sex, events and link, and joined.
   A parent goes to the parent family with that place empty (the one with

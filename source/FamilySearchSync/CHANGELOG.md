@@ -2,6 +2,16 @@
 
 FamilySearch Sync, a rewrite of PersonFS by Jean Michault. Newest first.
 
+## 0.15.0 — 2026-12-11
+- New tool **Import Ancestors**: climbs the FamilySearch ancestors of a linked
+  person and brings the missing ones into Gramps, joining or linking the
+  Gramps persons already there; each generation is shown before writing.
+- Stricter matching before linking a Gramps person (gramplet relatives,
+  Auto-link, Import Ancestors): a year must agree, the generation must make
+  sense and the family counts; namesakes without dates are only
+  alternatives. In the gramplet, *Create* is the default unless a match is
+  certain; Auto-link ticks only certain proposals and says why.
+
 ## 0.14.1 — 2026-12-10
 - A person merged in FamilySearch gave "HTTP 301": the redirect headers are
   now read whatever their case, and a redirect with only the new id is
