@@ -288,6 +288,10 @@ class _ImportOptions(MenuToolOptions):
     create.set_help(_('Untick to only link (and join to the family) the Gramps persons '
                       'that are already there; the summary lists the others.'))
     menu.add_option(category, 'create', create)
+    living = BooleanOption(_('Skip living persons'), True)
+    living.set_help(_('Living persons are not created (the summary lists them) and their '
+                      'lines stop there. Untick to import them too.'))
+    menu.add_option(category, 'living', living)
     limit = NumberOption(_('Stop after this many persons'), 200, 10, 5000)
     limit.set_help(_('The run stops after the generation that reaches this many persons '
                      'created, linked or joined.'))
@@ -325,6 +329,7 @@ class _ImportTool(_AsyncTool):
     self.generations = value('generations')
     self.collateral = 0 if self.DOWN else value('collateral')
     self.create = value('create')
+    self.skip_living = value('living')
     self.limit = value('limit')
     self.sources = value('sources')
     self.tag = value('tag')
@@ -339,7 +344,8 @@ class _ImportTool(_AsyncTool):
     return text
 
   def work(self, job, cache):
-    service = self.service = ImportService(self.db, cache, create=self.create)
+    service = self.service = ImportService(self.db, cache, create=self.create,
+                                           skip_living=self.skip_living)
 
     def start():
       self.check(job)
@@ -454,8 +460,8 @@ class _ImportTool(_AsyncTool):
     label_widget = Gtk.Label(label=_(
         'Ticked: what will be written. A Gramps person is linked only when it is certainly '
         'the same (name, a year that agrees, family); otherwise the relative is created and '
-        'the possible matches are listed under Why. Living persons come unticked. An '
-        'unticked relative stops that line.'))
+        'the possible matches are listed under Why. An unticked relative stops that '
+        'line.'))
     label_widget.set_xalign(0)
     label_widget.set_line_wrap(True)
     buttons = Gtk.Box(spacing=6)

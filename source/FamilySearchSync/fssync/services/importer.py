@@ -89,6 +89,7 @@ class ImportReport:
   already: int = 0
   conflicts: List[str] = field(default_factory=list)
   not_created: List[str] = field(default_factory=list)
+  living: List[str] = field(default_factory=list)
   rejected: List[str] = field(default_factory=list)
   several_sets: List[str] = field(default_factory=list)
   errors: List[str] = field(default_factory=list)
@@ -110,6 +111,7 @@ class ImportReport:
                          ('Several parent sets in FamilySearch (choose by hand)',
                           self.several_sets),
                          ('Not in Gramps (not created)', self.not_created),
+                         ('Living, skipped', self.living),
                          ('Not imported (unticked)', self.rejected),
                          ('Not downloaded', self.errors)):
       if items:
@@ -121,10 +123,11 @@ class ImportReport:
 
 class ImportService:
 
-  def __init__(self, db, cache, create=True):
+  def __init__(self, db, cache, create=True, skip_living=True):
     self.db = db
     self.cache = cache
     self.create = create
+    self.skip_living = skip_living
     self.report = ImportReport()
     self.generation = 0
     self.stop = set()               # Gramps handles not to walk down from
@@ -431,8 +434,11 @@ class ImportService:
     return views
 
   def download(self, generation, cancelled=lambda: False):
-    """ the persons to create of a generation (with their facts); living ones unticked """
-    for proposal in generation.proposals:
+    """
+    the persons to create of a generation (with their facts); the living
+    ones are left out (skip_living) or marked
+    """
+    for proposal in list(generation.proposals):
       if cancelled():
         break
       action = proposal.action
@@ -446,8 +452,12 @@ class ImportService:
           proposal.notes = 'not downloaded: %s' % error
           continue
         if action.view.living:
-          proposal.ticked = False
-          proposal.notes = ('living; ' + proposal.notes).rstrip('; ')
+          if self.skip_living:
+            generation.proposals.remove(proposal)
+            self.report.living.append('%s of %s: %s' % (action.role, proposal.anchor_text,
+                                                       proposal.fs_text))
+          else:
+            proposal.notes = ('living; ' + proposal.notes).rstrip('; ')
 
   def sources_of(self, handles, cancelled=lambda: False):
     """ {handle: [FsSource]} of the persons imported (worker thread) """

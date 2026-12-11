@@ -26,7 +26,7 @@ from gramps.gen.lib import (Attribute, ChildRef, Date as GrampsDate, Event, Even
 from .. import model
 from ..compare.equivalence import COUNTRIES
 from ..compare.places import PlaceIndex, PlaceNode, place_key
-from ..compare.tags import TAG_NAMES, TAG_COLOURS, CONTRADICTION_TAGS
+from ..compare.tags import TAG_NAMES, TAG_COLOURS, CONTRADICTION_TAGS, ordered, tag_key
 from .fact_types import to_gramps
 from .reader import FSID_ATTRIBUTE, get_fsid
 from .status import StatusStore
@@ -182,6 +182,8 @@ def set_tags(db, handle, computed, txn=None):
         tags.append(tag)
       elif not value and tag in tags:
         tags.remove(tag)
+    keys = [tag_key(db.get_tag_from_handle(h).get_name()) for h in tags]
+    tags = [tags[i] for i in ordered(keys)]
     if tags == list(person.get_tag_list()):
       return False
     person.set_tag_list(tags)

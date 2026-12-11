@@ -2,6 +2,20 @@
 
 FamilySearch Sync, a rewrite of PersonFS by Jean Michault. Newest first.
 
+## 0.16.2 — 2026-12-11
+- The people views are renamed **FS People** (flat list) and **FS Grouped
+  People** (grouped by surname); their settings are kept.
+- The Gramps People views are hidden while the addon is installed (only in
+  memory: they come back if it is uninstalled); *Configure View* →
+  FamilySearch shows them again.
+- Import Ancestors and Import Descendants: **Skip living persons** (on by
+  default); before, living persons were proposed unticked.
+- The FamilySearch tags of a person are kept after the user's own tags and in
+  order of importance, so the Pedigree view (Show tags) colours a box with the
+  most important one.
+- README rewritten for users: installation, quick start, what to use for what,
+  safety, tag colours, the charts, troubleshooting.
+
 ## 0.16.1 — 2026-12-11
 - Import: the children of a couple were proposed twice when both parents were
   walked down (descendants of each ancestor); the second row said *Add

@@ -167,6 +167,20 @@ class TestImport(GrampsDbCase):
     self.assertEqual(len(fsids), len(set(fsids)))
     self.assertFalse([p for p in generation.proposals if p.what == 'Add (already linked)'])
 
+  def test_living(self):
+    me, _husband, _linked, _badi = self.descendants_setup()
+    alive = made('KA00-005', 'Bano Bave', 'Bara Bate', FEMALE, 1826)
+    alive.living = True
+    service = self.service({'KA00-005': alive})
+    generation = self.generation(service, me.get_handle(), down=True)
+    self.assertNotIn('KA00-005', [p.action.fs.fsid for p in generation.proposals])
+    self.assertEqual(len(service.report.living), 1)
+    service = ImportService(self.db, FakeCache({'KA00-005': alive}), skip_living=False)
+    generation = self.generation(service, me.get_handle(), down=True)
+    kept = [p for p in generation.proposals if p.action.fs.fsid == 'KA00-005'][0]
+    self.assertTrue(kept.ticked)
+    self.assertIn('living', kept.notes)
+
   def test_stop(self):
     me, _husband, linked, _badi = self.descendants_setup()
     service = self.service(create=False)

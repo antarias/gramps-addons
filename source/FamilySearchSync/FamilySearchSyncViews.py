@@ -10,6 +10,9 @@ after the Gramps ID: the flat list and the tree grouped by surname. They
 are the Gramps People views with one more column, which can be sorted,
 searched and hidden like the others (Configure View).
 """
+from gi.repository import Gtk
+
+from gramps.gen.config import config
 from gramps.gen.const import GRAMPS_LOCALE as glocale
 from gramps.gui.views.listview import TEXT
 from gramps.gui.views.treemodels.flatbasemodel import FlatBaseModel
@@ -102,6 +105,44 @@ CONFIGSETTINGS = (
 )
 
 
+HIDE_OPTION = 'views.hide-gramps-people'
+
+
+def settings():
+  """ FamilySearchSync.ini, registered by the .gpr.py at start-up """
+  if config.has_manager('FamilySearchSync'):
+    manager = config.get_manager('FamilySearchSync')
+  else:
+    manager = config.register_manager('FamilySearchSync', use_config_path=True)
+  try:
+    manager.get(HIDE_OPTION)
+  except AttributeError:
+    manager.register(HIDE_OPTION, True)
+    manager.load()
+  return manager
+
+
+def familysearch_page(configdialog):
+  """ Configure View → FamilySearch: hide or show the Gramps People views """
+  manager = settings()
+  box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, border_width=12)
+  check = Gtk.CheckButton(label=_('Hide the Gramps People and Grouped People views'))
+  check.set_active(bool(manager.get(HIDE_OPTION)))
+
+  def toggled(button):
+    manager.set(HIDE_OPTION, button.get_active())
+    manager.save()
+  check.connect('toggled', toggled)
+  note = Gtk.Label(label=_('FS People and FS Grouped People do everything they do, with the '
+                           'FSID column. The change is seen after restarting Gramps. They '
+                           'are only hidden while FamilySearch Sync is installed.'))
+  note.set_xalign(0)
+  note.set_line_wrap(True)
+  box.pack_start(check, False, False, 0)
+  box.pack_start(note, False, False, 0)
+  return _('FamilySearch'), box
+
+
 class FsPersonListView(PersonListView):
   """ the People flat list with the FSID column """
   COLUMNS = COLUMNS
@@ -109,7 +150,7 @@ class FsPersonListView(PersonListView):
 
   def __init__(self, pdata, dbstate, uistate, nav_group=0):
     BasePersonView.__init__(self, pdata, dbstate, uistate,
-                            _('People (FamilySearch)'), FsPersonListModel,
+                            _('FS People'), FsPersonListModel,
                             nav_group=nav_group)
 
   def get_config_name(self):
@@ -120,6 +161,9 @@ class FsPersonListView(PersonListView):
     sidebar, bottombar = super().get_default_gramplets()
     return sidebar, tuple(bottombar) + (GRAMPLET,)
 
+  def _get_configure_page_funcs(self):
+    return list(super()._get_configure_page_funcs()) + [familysearch_page]
+
 
 class FsPersonTreeView(PersonTreeView):
   """ the People tree grouped by surname with the FSID column """
@@ -128,7 +172,7 @@ class FsPersonTreeView(PersonTreeView):
 
   def __init__(self, pdata, dbstate, uistate, nav_group=0):
     BasePersonView.__init__(self, pdata, dbstate, uistate,
-                            _('People Tree (FamilySearch)'), FsPersonTreeModel,
+                            _('FS Grouped People'), FsPersonTreeModel,
                             nav_group=nav_group)
 
   def get_config_name(self):
@@ -138,3 +182,6 @@ class FsPersonTreeView(PersonTreeView):
   def get_default_gramplets(self):
     sidebar, bottombar = super().get_default_gramplets()
     return sidebar, tuple(bottombar) + (GRAMPLET,)
+
+  def _get_configure_page_funcs(self):
+    return list(super()._get_configure_page_funcs()) + [familysearch_page]

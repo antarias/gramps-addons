@@ -26,6 +26,12 @@ TAG_COLOURS = {
   'FS_Identa': 'green', 'FS_Konf': 'green', 'FS_Gramps': 'yellow', 'FS_FS': 'yellow',
 }
 
+# the order of the FamilySearch tags on a person, least important first: the
+# Pedigree view (Show tags) colours a box with the last coloured tag, and the
+# FamilySearch tags go after the user's own ones
+PRIORITY = ('FS_Konf', 'FS_Identa', 'FS_Dok', 'FS_Dup', 'FS_Gramps', 'FS_FS', 'FS_Nomo',
+            'FS_Fakto', 'FS_Familio', 'FS_Gepatro', 'FS_Esenco')
+
 SECTION_TAGS = {
   engine.ESSENTIALS: 'FS_Esenco',
   engine.NAMES: 'FS_Nomo',
@@ -47,6 +53,15 @@ def tag_key(name):
     if name in (key, value):
       return key
   return None
+
+
+def ordered(keys):
+  """ tag keys (None: not a FamilySearch tag) -> their positions, in PRIORITY order
+  after the others (which keep their order) """
+  others = [i for i, key in enumerate(keys) if key not in PRIORITY]
+  ours = sorted((i for i, key in enumerate(keys) if key in PRIORITY),
+                key=lambda i: PRIORITY.index(keys[i]))
+  return others + ours
 
 
 def tags_for(differences, has_duplicates=None, has_record_hints=None):

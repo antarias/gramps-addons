@@ -60,6 +60,20 @@ class TestWriter(GrampsDbCase):
     self.assertTrue(writer.has_contradiction_tag(self.db, self.person()))
     self.assertEqual(self.person().get_change_time(), change)
 
+  def test_tag_order(self):
+    # the user's tags first, then the FamilySearch ones, the most important last
+    with DbTxn('mine', self.db) as txn:
+      mine = Tag()
+      mine.set_name('Mine')
+      self.db.add_tag(mine, txn)
+      person = self.person()
+      person.add_tag(mine.get_handle())
+      self.db.commit_person(person, txn)
+    writer.set_tags(self.db, self.handle, {'FS_Esenco': True})
+    writer.set_tags(self.db, self.handle, {'FS_FS': True, 'FS_Dup': True})
+    names = [self.db.get_tag_from_handle(h).get_name() for h in self.person().get_tag_list()]
+    self.assertEqual(names, ['Mine', 'FS_Duplicates', 'FS_ChangedInFS', 'FS_Essentials'])
+
   def test_old_tag_names_renamed(self):
     with DbTxn('old', self.db) as txn:
       tag = Tag()
