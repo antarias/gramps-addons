@@ -4,8 +4,15 @@ Addons for [Gramps](https://gramps-project.org/) 6.0.
 
 | Addon | Type | Description |
 |---|---|---|
-| [FamilySearch Sync](source/FamilySearchSync) | Tools and gramplet | Compares and links the persons of a Gramps tree with the FamilySearch Family Tree. Tools: **Compare** tags the differences, **Import Ancestors** and **Import Descendants** walk the FamilySearch tree generation by generation (optionally with the collateral lines) and bring the missing relatives into Gramps, or only link those already there (a Gramps person is linked only when a year agrees and nothing contradicts). Gramplet **FamilySearch**: the active person side by side with FamilySearch, search and link or unlink, copy names, sex, events, dates, places (into the place hierarchy) and sources to Gramps without losing data, import the parents, spouses and children only in FamilySearch without duplicating anybody, list record hints and possible duplicates (compare and merge them on FamilySearch). People views with an FSID column. Gramps stays usable while it works, downloads are cached, and sign-in uses your browser (works with two-step verification). Keeps what PersonFS wrote (links, tags, citations, places). |
+| [FamilySearch Sync](https://github.com/antarias/gramps-familysearch-sync) | Tools and gramplet | **Moved to [antarias/gramps-familysearch-sync](https://github.com/antarias/gramps-familysearch-sync).** Compares, links and imports between Gramps and the FamilySearch Family Tree. |
 | [Implex](source/Implex) | Quick report | Pedigree collapse (implex) per generation. |
+
+> **FamilySearch Sync has moved** to its own repository,
+> [antarias/gramps-familysearch-sync](https://github.com/antarias/gramps-familysearch-sync).
+> In the Addon Manager add the project
+> `https://raw.githubusercontent.com/antarias/gramps-familysearch-sync/main`
+> to keep receiving updates; the addon, its settings and its data stay the
+> same. The copy here stays at 0.16.2 and will be removed.
 
 ## Install from Gramps
 

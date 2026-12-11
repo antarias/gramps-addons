@@ -1,5 +1,8 @@
 # FamilySearch Sync for Gramps
 
+> **Moved** to [antarias/gramps-familysearch-sync](https://github.com/antarias/gramps-familysearch-sync).
+> This copy stays at 0.16.2 and is no longer updated.
+
 FamilySearch Sync compares and links the persons of a
 [Gramps](https://gramps-project.org/) 6 family tree with the
 [FamilySearch](https://www.familysearch.org/) Family Tree, and brings
