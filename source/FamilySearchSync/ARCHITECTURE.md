@@ -74,7 +74,7 @@ other addons in Gramps' `sys.path` (PersonFS used flat names like `tree`).
    field, Gramps value, FamilySearch value, colour and kind. Name and year
    similarity come from PersonFS `matching.py` (copied unchanged with its
    tests).
-5. **Services** (`fssync/services/`). Compare, Auto-link (and Import, phase 5)
+5. **Services** (`fssync/services/`). Compare and Import (ancestors and descendants)
    as plain classes that take the database and a per-run `Cache` of
    FamilySearch persons. Their steps are of two kinds: *fetch* steps only use
    the network and may run in a worker thread; *plan/apply* steps read and
@@ -195,6 +195,9 @@ strings, global state.
    family evidence -> proposable / certain), used by relatives.plan,
    AutoLinkService and the new `services/importer.py` (Import Ancestors,
    reusing relatives.apply to create and join parents).
+   0.16.0: importer walks down too (build_down: spouses, then the children of
+   each couple; `stop` keeps collateral walks off the direct line), `create`
+   off replaces Auto-link (services/autolink.py removed).
    Next: release 1.0 once 0.10-0.13 are tested in a real tree.
 6. Retire PersonFS (migration note in the README: done), release 1.0.
 

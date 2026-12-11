@@ -2,6 +2,16 @@
 
 FamilySearch Sync, a rewrite of PersonFS by Jean Michault. Newest first.
 
+## 0.16.0 — 2026-12-11
+- New tool **Import Descendants**: the spouses and the children of each couple,
+  generation by generation, as Import Ancestors does upwards.
+- Import Ancestors can also bring the descendants of each ancestor (brothers
+  and sisters, nephews, cousins), without going down the direct line again.
+- Both have **Create the persons that are not in Gramps** (on by default) and
+  a limit of persons per run; living persons come unticked.
+- **Auto-link Ancestors is removed**: Import Ancestors with *Create* unticked
+  does the same (and also joins the Gramps persons already linked).
+
 ## 0.15.0 — 2026-12-11
 - New tool **Import Ancestors**: climbs the FamilySearch ancestors of a linked
   person and brings the missing ones into Gramps, joining or linking the

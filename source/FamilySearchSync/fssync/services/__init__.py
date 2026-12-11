@@ -14,9 +14,9 @@ GLib.idle_add; tests and dev scripts call them in sequence.
 """
 from .run import Cache, Cancelled
 from .compare import CompareService, CompareItem, CompareOutcome
-from .autolink import AutoLinkService, Proposal, Generation
+from .importer import ImportService
 from .search import Candidate, query_for, rank, linked_index
 
 __all__ = ['Cache', 'Cancelled', 'CompareService', 'CompareItem', 'CompareOutcome',
-           'AutoLinkService', 'Proposal', 'Generation',
+           'ImportService',
            'Candidate', 'query_for', 'rank', 'linked_index']

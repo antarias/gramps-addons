@@ -37,12 +37,13 @@ class FakeCache:
 
 class TestImport(GrampsDbCase):
 
-  def service(self, extra=None):
-    return ImportService(self.db, FakeCache(extra or {}))
+  def service(self, extra=None, create=True):
+    return ImportService(self.db, FakeCache(extra or {}), create=create)
 
-  def generation(self, service, handle):
+  def generation(self, service, handle, down=False):
     current = service.start(handle)
-    generation = service.build(current, service.fetch(current))
+    build = service.build_down if down else service.build
+    generation = build(current, service.fetch(current))
     service.download(generation)
     return generation
 
@@ -93,6 +94,66 @@ class TestImport(GrampsDbCase):
                      'KA00-097')
     self.assertEqual(len(service.report.created), 1)
     self.assertEqual(len(service.report.connected), 1)
+
+  def test_only_link(self):
+    # create unticked: the father (not in Gramps) is only reported
+    with DbTxn('setup', self.db) as txn:
+      me = self.add_person(txn, 'Teba', ['Rale', 'Telo'], Person.FEMALE, 'KA00-071',
+                           [(EventType(EventType.BIRTH), 1742, None)])
+      self.add_person(txn, 'Tete', ['Telo'], Person.FEMALE, 'KA00-098')
+    service = self.service(create=False)
+    generation = self.generation(service, me.get_handle())
+    self.assertEqual([p.action.kind for p in generation.proposals], [CONNECT])
+    self.assertEqual(len(service.report.not_created), 1)
+    self.assertIn('KA00-097', service.report.not_created[0])
+
+  def descendants_setup(self):
+    # KA00-001 in FamilySearch: husband KA00-004 and ten children (KA00-002 the first);
+    # born 1805 here (the fixture's christening, 1815, is too late for a mother of 1825)
+    with DbTxn('setup', self.db) as txn:
+      me = self.add_person(txn, 'Loba', ['Bate', 'Lodi'], Person.FEMALE, 'KA00-001',
+                           [(EventType(EventType.BIRTH), 1805, None)])
+      husband = self.add_person(txn, 'Lomi', ['Lono'], Person.MALE, 'KA00-004')
+      linked = self.add_person(txn, 'Bami', ['Bara', 'Bate'], Person.FEMALE, 'KA00-002')
+      # KA00-007 Badi Bafo, b. 1827, in Gramps without a link
+      badi = self.add_person(txn, 'Badi Bafo', ['Bara', 'Bate'], Person.MALE, None,
+                             [(EventType(EventType.BIRTH), 1827, None)])
+      self.add_family(txn, husband, me, [linked, badi])
+    return me, husband, linked, badi
+
+  def test_descendants(self):
+    me, _husband, linked, badi = self.descendants_setup()
+    service = self.service(create=False)
+    generation = self.generation(service, me.get_handle(), down=True)
+    self.assertEqual(generation.next, [(linked.get_handle(), 'KA00-002')])
+    self.assertEqual([(p.action.kind, p.action.fs.fsid) for p in generation.proposals],
+                     [(LINK_ONLY, 'KA00-007')])
+    self.assertTrue(generation.proposals[0].ticked)
+    self.assertEqual(len(service.report.not_created), 8)
+    following = service.accept(generation, generation.proposals)
+    self.assertIn((badi.get_handle(), 'KA00-007'), following)
+    self.assertEqual(get_fsid(self.db.get_person_from_handle(badi.get_handle())), 'KA00-007')
+
+  def test_descendants_created_in_the_couple(self):
+    me, husband, _linked, _badi = self.descendants_setup()
+    service = self.service({'KA00-005': made('KA00-005', 'Bano Bave', 'Bara Bate', FEMALE,
+                                             1826)})
+    service.stop = {me.get_handle()}
+    generation = self.generation(service, me.get_handle(), down=True)
+    new = [p for p in generation.proposals if p.action.fs.fsid == 'KA00-005'][0]
+    self.assertEqual(new.action.kind, CREATE)
+    service.accept(generation, [new])
+    child = self.db.get_person_from_handle(new.action.result)
+    family = self.db.get_family_from_handle(child.get_main_parents_family_handle())
+    self.assertEqual(family.get_father_handle(), husband.get_handle())
+    self.assertEqual(len(service.report.created), 1)
+
+  def test_stop(self):
+    me, _husband, linked, _badi = self.descendants_setup()
+    service = self.service(create=False)
+    service.stop = {linked.get_handle()}
+    generation = self.generation(service, me.get_handle(), down=True)
+    self.assertEqual(generation.next, [])
 
   def test_several_parent_sets(self):
     # KA00-038 has three parent sets in FamilySearch and no parents in Gramps

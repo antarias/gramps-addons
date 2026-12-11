@@ -16,8 +16,9 @@
 # GNU General Public License for more details.
 #
 """
-Tools "FamilySearch Sync: Compare", "FamilySearch Sync: Auto-link
-Ancestors" and "FamilySearch Sync: Import Ancestors". They only collect options and show progress and results; the
+Tools "FamilySearch Sync: Compare", "FamilySearch Sync: Import Ancestors"
+and "FamilySearch Sync: Import Descendants". They only collect options and
+show progress and results; the
 work is done by fssync.services, with the network in a worker thread.
 """
 from gi.repository import Gtk
@@ -31,7 +32,7 @@ from gramps.gui.plug import MenuToolOptions, PluginWindows
 
 from fssync import auth
 from fssync.fsclient import SessionExpired
-from fssync.services import AutoLinkService, Cache, Cancelled, CompareService
+from fssync.services import Cache, Cancelled, CompareService
 from fssync.services.compare import summary
 from fssync.services.importer import ImportService
 from fssync.ui.i18n import _
@@ -256,10 +257,11 @@ class CompareTool(_AsyncTool):
 
 
 # ----------------------------------------------------------------------
-# Auto-link Ancestors
+# Import Ancestors and Import Descendants
 # ----------------------------------------------------------------------
 
-class AutoLinkOptions(MenuToolOptions):
+class _ImportOptions(MenuToolOptions):
+  DOWN = False
 
   def __init__(self, name, person_id=None, dbstate=None):
     self.db = dbstate.get_database()
@@ -268,153 +270,28 @@ class AutoLinkOptions(MenuToolOptions):
   def add_menu_options(self, menu):
     category = _('Options')
     start = PersonOption(_('Start person (already linked to FamilySearch)'))
-    start.set_help(_('The person to start climbing from. It must be linked (_FSFTID).'))
-    menu.add_option(category, 'pid', start)
-    generations = NumberOption(_('Number of generations'), 10, 1, 30)
-    generations.set_help(_('How many generations to climb.'))
-    menu.add_option(category, 'generations', generations)
-    medium = BooleanOption(_('Also tick medium-confidence proposals'), False)
-    medium.set_help(_('If ticked, medium-confidence proposals come ticked too.'))
-    menu.add_option(category, 'preselect_medium', medium)
-    tag = BooleanOption(_('Compare and tag the persons linked'), True)
-    tag.set_help(_('After linking, compare the new links with FamilySearch and set '
-                   'their tags, as the Compare tool does, reusing the downloaded data.'))
-    menu.add_option(category, 'tag', tag)
-    add_cache_option(menu, category)
-
-
-class AutoLinkTool(_AsyncTool):
-
-  def get_title(self):
-    return _('FamilySearch Sync: Auto-link Ancestors')
-
-  def prepare_options(self):
-    menu = self.options.menu
-    pid = menu.get_option_by_name('pid').get_value()
-    person = self.db.get_person_from_gramps_id(pid) if pid else None
-    if person is None:
-      raise ValueError(_('Choose a start person.'))
-    self.start_handle = person.get_handle()
-    self.generations = menu.get_option_by_name('generations').get_value()
-    self.preselect_medium = menu.get_option_by_name('preselect_medium').get_value()
-    self.tag = menu.get_option_by_name('tag').get_value()
-    self.cache_days = menu.get_option_by_name('cache_days').get_value()
-    self.service = None
-    self.outcomes = []
-
-  def partial_text(self):
-    text = self.service.report.text() if self.service else ''
-    if self.outcomes:
-      text += '\n' + _('Tags of the persons linked:') + '\n' + summary(self.outcomes)
-    return text
-
-  def work(self, job, cache):
-    service = self.service = AutoLinkService(self.db, cache)
-
-    def start():
-      self.check(job)
-      return service.start(self.start_handle)
-    try:
-      current = job.main(start)
-    except ValueError:
-      return _('The start person is not linked to FamilySearch. Link it first.')
-    for number in range(1, self.generations + 1):
-      if not current or job.cancelled:
-        break
-      job.progress(_('Generation %(n)d: downloading %(count)d persons')
-                   % {'n': number, 'count': len(current)}, (number - 1) / self.generations)
-      views = service.fetch(current, lambda: job.cancelled)
-      if job.cancelled:
-        break
-
-      def build():
-        self.check(job)
-        return service.build(current, views)
-      generation = job.main(build)
-      accepted = []
-      if generation.proposals:
-        accepted = job.main(self.confirm, generation)
-        if accepted is None:
-          job.cancel()
-          break
-
-      def accept():
-        self.check(job)
-        return service.accept(generation, accepted)
-      current = job.main(accept)
-    linked = service.report.linked_handles
-    if self.tag and linked and not job.cancelled:
-      compare_service = CompareService(self.db, cache)
-
-      def plan():
-        self.check(job)
-        items = compare_service.plan(linked, 0, True)
-        compare_service.prepare()
-        return items
-      self.outcomes = compare_items(self, job, compare_service, job.main(plan))
-    return self.partial_text()
-
-  def confirm(self, generation):
-    """ the proposals of one generation; the accepted ones, or None to stop """
-    dialog = Gtk.Dialog(title=_('FamilySearch: proposals for generation %d') % generation.number,
-                        transient_for=self.window, modal=True)
-    dialog.add_button(_('_Stop'), Gtk.ResponseType.CANCEL)
-    dialog.add_button(_('_Link ticked'), Gtk.ResponseType.OK)
-    dialog.set_default_size(1000, 420)
-    store = Gtk.ListStore(bool, str, str, str, str, int, str, int)
-    for index, proposal in enumerate(generation.proposals):
-      store.append([AutoLinkService.preselected(proposal, self.preselect_medium),
-                    '%s of %s' % (_(proposal.role), proposal.child), proposal.gramps_text,
-                    proposal.fs_text, proposal.fsid, proposal.score,
-                    proposal.why or ', '.join(proposal.conflicts), index])
-    view = Gtk.TreeView(model=store)
-    toggle = Gtk.CellRendererToggle()
-
-    def toggled(_renderer, path):
-      store[path][0] = not store[path][0]
-    toggle.connect('toggled', toggled)
-    view.append_column(Gtk.TreeViewColumn(_('Link'), toggle, active=0))
-    for title, column in ((_('Role'), 1), ('Gramps', 2), ('FamilySearch', 3), ('ID', 4),
-                          (_('Score'), 5), (_('Why'), 6)):
-      view_column = Gtk.TreeViewColumn(title, Gtk.CellRendererText(), text=column)
-      view_column.set_resizable(True)
-      view_column.set_sort_column_id(column)
-      view.append_column(view_column)
-    scrolled = Gtk.ScrolledWindow()
-    scrolled.set_vexpand(True)
-    scrolled.add(view)
-    label = Gtk.Label(label=_('Proposals with a high score, a year that agrees and no '
-                              'conflict come ticked. Check the others before ticking them.'))
-    label.set_xalign(0)
-    dialog.get_content_area().pack_start(label, False, False, 6)
-    dialog.get_content_area().pack_start(scrolled, True, True, 0)
-    dialog.show_all()
-    response = dialog.run()
-    accepted = [generation.proposals[row[7]] for row in store if row[0]]
-    dialog.destroy()
-    return accepted if response == Gtk.ResponseType.OK else None
-
-
-
-# ----------------------------------------------------------------------
-# Import Ancestors
-# ----------------------------------------------------------------------
-
-class ImportOptions(MenuToolOptions):
-
-  def __init__(self, name, person_id=None, dbstate=None):
-    self.db = dbstate.get_database()
-    MenuToolOptions.__init__(self, name, person_id, dbstate)
-
-  def add_menu_options(self, menu):
-    category = _('Options')
-    start = PersonOption(_('Start person (already linked to FamilySearch)'))
-    start.set_help(_('The person whose FamilySearch ancestors are imported. It must be '
+    start.set_help(_('The person whose FamilySearch relatives are imported. It must be '
                      'linked (_FSFTID).'))
     menu.add_option(category, 'pid', start)
-    generations = NumberOption(_('Number of generations'), 5, 1, 20)
-    generations.set_help(_('How many generations to climb.'))
+    generations = NumberOption(_('Number of generations'), 3 if self.DOWN else 5, 1, 20)
+    generations.set_help(_('How many generations to go down.') if self.DOWN
+                         else _('How many generations to climb.'))
     menu.add_option(category, 'generations', generations)
+    if not self.DOWN:
+      collateral = NumberOption(_('Also the descendants of each ancestor (generations)'),
+                                0, 0, 5)
+      collateral.set_help(_('0: only the direct line. 1: also the brothers and sisters of '
+                            'the start person and of each ancestor; 2: their children too '
+                            '(nephews, cousins), and so on.'))
+      menu.add_option(category, 'collateral', collateral)
+    create = BooleanOption(_('Create the persons that are not in Gramps'), True)
+    create.set_help(_('Untick to only link (and join to the family) the Gramps persons '
+                      'that are already there; the summary lists the others.'))
+    menu.add_option(category, 'create', create)
+    limit = NumberOption(_('Stop after this many persons'), 200, 10, 5000)
+    limit.set_help(_('The run stops after the generation that reaches this many persons '
+                     'created, linked or joined.'))
+    menu.add_option(category, 'limit', limit)
     sources = BooleanOption(_('Add the FamilySearch sources of the persons imported'), False)
     sources.set_help(_('Each source becomes a citation on the person and its events, '
                        'as Copy to Gramps does in the gramplet.'))
@@ -426,10 +303,16 @@ class ImportOptions(MenuToolOptions):
     add_cache_option(menu, category)
 
 
-class ImportTool(_AsyncTool):
+class ImportAncestorsOptions(_ImportOptions):
+  DOWN = False
 
-  def get_title(self):
-    return _('FamilySearch Sync: Import Ancestors')
+
+class ImportDescendantsOptions(_ImportOptions):
+  DOWN = True
+
+
+class _ImportTool(_AsyncTool):
+  DOWN = False
 
   def prepare_options(self):
     menu = self.options.menu
@@ -438,10 +321,14 @@ class ImportTool(_AsyncTool):
     if person is None:
       raise ValueError(_('Choose a start person.'))
     self.start_handle = person.get_handle()
-    self.generations = menu.get_option_by_name('generations').get_value()
-    self.sources = menu.get_option_by_name('sources').get_value()
-    self.tag = menu.get_option_by_name('tag').get_value()
-    self.cache_days = menu.get_option_by_name('cache_days').get_value()
+    value = lambda name: menu.get_option_by_name(name).get_value()
+    self.generations = value('generations')
+    self.collateral = 0 if self.DOWN else value('collateral')
+    self.create = value('create')
+    self.limit = value('limit')
+    self.sources = value('sources')
+    self.tag = value('tag')
+    self.cache_days = value('cache_days')
     self.service = None
     self.outcomes = []
 
@@ -452,7 +339,7 @@ class ImportTool(_AsyncTool):
     return text
 
   def work(self, job, cache):
-    service = self.service = ImportService(self.db, cache)
+    service = self.service = ImportService(self.db, cache, create=self.create)
 
     def start():
       self.check(job)
@@ -461,46 +348,16 @@ class ImportTool(_AsyncTool):
       current = job.main(start)
     except ValueError:
       return _('The start person is not linked to FamilySearch. Link it first.')
-    for number in range(1, self.generations + 1):
-      if not current or job.cancelled:
-        break
-      job.progress(_('Generation %(n)d: downloading %(count)d persons')
-                   % {'n': number, 'count': len(current)}, (number - 1) / self.generations)
-      views = service.fetch(current, lambda: job.cancelled)
-      if job.cancelled:
-        break
-
-      def build():
-        self.check(job)
-        return service.build(current, views)
-      generation = job.main(build)
-      service.download(generation, lambda: job.cancelled)
-      if job.cancelled:
-        break
-      ticked = []
-      if generation.proposals:
-        ticked = job.main(self.confirm, generation)
-        if ticked is None:
-          job.cancel()
-          break
-      before = len(service.report.handles)
-
-      def accept():
-        self.check(job)
-        return service.accept(generation, ticked)
-      current = job.main(accept)
-      if self.sources:
-        new = set(service.report.handles[before:])
-        imported = [(h, f) for h, f in current if h in new]
-        if imported:
-          job.progress(_('Generation %d: downloading the sources') % number,
-                       (number - 0.5) / self.generations)
-          found = service.sources_of(imported, lambda: job.cancelled)
-
-          def add_sources():
-            self.check(job)
-            service.add_sources([h for h, _f in imported], found)
-          job.main(add_sources)
+    if self.DOWN:
+      self.walk(job, service, current, self.generations, True, _('Descendants'))
+    else:
+      line = self.walk(job, service, current, self.generations, False, _('Ancestors'))
+      if self.collateral and not job.cancelled and not service.report.limit_reached:
+        roots = current + line
+        service.stop = {h for h, _f in roots}
+        service.restart()
+        self.walk(job, service, roots, self.collateral, True,
+                  _('Descendants of the ancestors'))
     handles = list(dict.fromkeys(service.report.handles))
     if self.tag and handles and not job.cancelled:
       compare_service = CompareService(self.db, cache)
@@ -513,9 +370,60 @@ class ImportTool(_AsyncTool):
       self.outcomes = compare_items(self, job, compare_service, job.main(plan))
     return self.partial_text()
 
-  def confirm(self, generation):
+  def walk(self, job, service, current, generations, down, label):
+    """ walk up or down generations; -> every (handle, fsid) reached """
+    reached = []
+    for number in range(1, generations + 1):
+      if not current or job.cancelled:
+        break
+      if len(service.report.handles) >= self.limit:
+        service.report.limit_reached = True
+        break
+      job.progress(_('%(label)s, generation %(n)d: downloading %(count)d persons')
+                   % {'label': label, 'n': number, 'count': len(current)},
+                   (number - 1) / generations)
+      views = service.fetch(current, lambda: job.cancelled)
+      if job.cancelled:
+        break
+
+      def build():
+        self.check(job)
+        return (service.build_down if down else service.build)(current, views)
+      generation = job.main(build)
+      service.download(generation, lambda: job.cancelled)
+      if job.cancelled:
+        break
+      ticked = []
+      if generation.proposals:
+        ticked = job.main(self.confirm, generation, label)
+        if ticked is None:
+          job.cancel()
+          break
+      before = len(service.report.handles)
+
+      def accept():
+        self.check(job)
+        return service.accept(generation, ticked)
+      current = job.main(accept)
+      reached += current
+      if self.sources:
+        new = set(service.report.handles[before:])
+        imported = list(dict.fromkeys((h, f) for h, f in reached if h in new))
+        if imported:
+          job.progress(_('%(label)s, generation %(n)d: downloading the sources')
+                       % {'label': label, 'n': number}, (number - 0.5) / generations)
+          found = service.sources_of(imported, lambda: job.cancelled)
+
+          def add_sources():
+            self.check(job)
+            service.add_sources([h for h, _f in imported], found)
+          job.main(add_sources)
+    return reached
+
+  def confirm(self, generation, label):
     """ the proposals of one generation; the ticked ones, or None to stop """
-    dialog = Gtk.Dialog(title=_('FamilySearch: import generation %d') % generation.number,
+    dialog = Gtk.Dialog(title=_('FamilySearch: %(label)s, generation %(n)d')
+                        % {'label': label, 'n': generation.number},
                         transient_for=self.window, modal=True)
     dialog.add_button(_('_Stop'), Gtk.ResponseType.CANCEL)
     dialog.add_button(_('_Import ticked'), Gtk.ResponseType.OK)
@@ -523,8 +431,8 @@ class ImportTool(_AsyncTool):
     store = Gtk.ListStore(bool, str, str, str, str, str, int)
     for index, proposal in enumerate(generation.proposals):
       notes = '; '.join(t for t in (proposal.why, proposal.notes) if t)
-      store.append([proposal.ticked, '%s of %s' % (_(proposal.action.role),
-                                                   proposal.child_text),
+      store.append([proposal.ticked, _('%(role)s of %(person)s') % {
+          'role': _(proposal.action.role), 'person': proposal.anchor_text},
                     _(proposal.what), proposal.gramps_text, proposal.fs_text, notes, index])
     view = Gtk.TreeView(model=store)
     toggle = Gtk.CellRendererToggle()
@@ -543,20 +451,20 @@ class ImportTool(_AsyncTool):
     scrolled = Gtk.ScrolledWindow()
     scrolled.set_vexpand(True)
     scrolled.add(view)
-    label = Gtk.Label(label=_('Ticked: what will be written. A Gramps person is linked only '
-                              'when it is certainly the same (name, a year that agrees, '
-                              'family); otherwise the ancestor is created and the possible '
-                              'matches are listed under Why. An unticked ancestor stops '
-                              'that line.'))
-    label.set_xalign(0)
-    label.set_line_wrap(True)
+    label_widget = Gtk.Label(label=_(
+        'Ticked: what will be written. A Gramps person is linked only when it is certainly '
+        'the same (name, a year that agrees, family); otherwise the relative is created and '
+        'the possible matches are listed under Why. Living persons come unticked. An '
+        'unticked relative stops that line.'))
+    label_widget.set_xalign(0)
+    label_widget.set_line_wrap(True)
     buttons = Gtk.Box(spacing=6)
     for text, value in ((_('Tick all'), True), (_('Untick all'), False)):
       button = Gtk.Button(label=text)
       button.connect('clicked', lambda _b, v=value: [row.__setitem__(0, v) for row in store])
       buttons.pack_start(button, False, False, 0)
     area = dialog.get_content_area()
-    area.pack_start(label, False, False, 6)
+    area.pack_start(label_widget, False, False, 6)
     area.pack_start(buttons, False, False, 0)
     area.pack_start(scrolled, True, True, 0)
     dialog.show_all()
@@ -564,3 +472,17 @@ class ImportTool(_AsyncTool):
     ticked = [generation.proposals[row[6]] for row in store if row[0]]
     dialog.destroy()
     return ticked if response == Gtk.ResponseType.OK else None
+
+
+class ImportAncestorsTool(_ImportTool):
+  DOWN = False
+
+  def get_title(self):
+    return _('FamilySearch Sync: Import Ancestors')
+
+
+class ImportDescendantsTool(_ImportTool):
+  DOWN = True
+
+  def get_title(self):
+    return _('FamilySearch Sync: Import Descendants')

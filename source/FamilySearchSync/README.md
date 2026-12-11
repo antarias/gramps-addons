@@ -57,49 +57,53 @@ Options: the person filter; *Compare everyone* (default) or skip persons
 compared in the last N days; how old the cached FamilySearch data may be (see
 [FamilySearch cache](#familysearch-cache)).
 
-### FamilySearch Sync: Auto-link Ancestors
+### FamilySearch Sync: Import Ancestors and Import Descendants
 
-Starting from a linked person, it climbs the Gramps ancestors one generation
-at a time and, for each parent not linked yet, proposes the FamilySearch
-parent that matches best (names with spelling variants, sex, years). You tick
-the proposals of each generation before anything is written. A proposal comes
-ticked only when it is certain (see [How a Gramps person is matched](#how-a-gramps-person-is-matched));
-the *Why* column says what agrees and what is missing. Nothing is ever
-written to FamilySearch. At the end it lists new links, conflicts, rejected
-proposals and parents found only on one side.
+Starting from a linked person, they walk the FamilySearch tree one
+generation at a time: **Import Ancestors** climbs through the parents (5
+generations by default); **Import Descendants** goes down through the
+spouses and the children of each couple (3 by default). For each
+FamilySearch relative:
 
-With *Compare and tag the persons linked* (on by default) the persons it links
-are then compared and tagged as the Compare tool does, reusing the data
-already downloaded, so there is no need to run Compare afterwards.
-
-### FamilySearch Sync: Import Ancestors
-
-Starting from a linked person, it climbs the FamilySearch ancestors one
-generation at a time (5 by default) and brings into Gramps the parents that
-are missing, without duplicating anybody. For each FamilySearch parent:
-
-- the Gramps parent is already linked to it: it climbs on;
-- the Gramps parent is not linked yet: it proposes to link it (as Auto-link);
+- the Gramps relative in that place is already linked to it: it walks on;
+- it is there but not linked yet: it proposes to link it;
 - the Gramps parent is linked to another FamilySearch person: a conflict,
   that line stops;
-- there is no Gramps parent: the Gramps person already linked to it is
-  joined; a Gramps person not linked that is certainly the same is linked
-  and joined; otherwise the ancestor is created from FamilySearch (names,
+- there is none: the Gramps person already linked to it is joined to the
+  family; a Gramps person not linked that is certainly the same is linked
+  and joined; otherwise the relative is created from FamilySearch (names,
   sex, events, places in the hierarchy, link) and joined. Possible but not
   certain matches are listed so you can untick and link by hand.
 
-Only one FamilySearch parent set is followed: the only one, or the one that
-agrees with the Gramps parents; when there are several, the summary lists
-them and that line stops. You see each generation before anything is
-written (*Tick all* / *Untick all*); an unticked ancestor stops its line,
-*Stop* ends the run. Each generation is one transaction (one *Undo*).
-Options: add the FamilySearch sources of the persons imported, and compare
-and tag them at the end (on by default). Nothing is written to FamilySearch.
+With **Create the persons that are not in Gramps** unticked, nobody is
+created: only the Gramps persons already there are linked and joined, and the
+summary lists the relatives missing in Gramps. (This replaces the former
+*Auto-link Ancestors* tool.)
+
+Going up, only one FamilySearch parent set is followed: the only one, or the
+one that agrees with the Gramps parents; when there are several, the summary
+lists them and that line stops. Going down, a child is joined to the family
+of the couple FamilySearch shows, so the spouse comes first (the same
+generation). Spouses are not followed further down, only the children.
+
+**Also the descendants of each ancestor** (Import Ancestors, 0 by default):
+after the ancestors, it goes down that many generations from the start person
+and each ancestor, without going down the direct line again: 1 brings the
+brothers and sisters of each one, 2 also their children (nephews, cousins).
+
+You see each generation before anything is written (*Tick all* / *Untick
+all*, the *Why* column says what agrees and what is missing). Living persons
+come unticked. An unticked relative stops its line; *Stop* ends the run. Each
+generation is one transaction (one *Undo*). The run stops after the generation
+that reaches **Stop after this many persons** (200 by default). Options: add
+the FamilySearch sources of the persons imported, and compare and tag them at
+the end (on by default, reusing the data already downloaded). Nothing is
+written to FamilySearch.
 
 ### How a Gramps person is matched
 
-Before linking a Gramps person to a FamilySearch person (Auto-link, Import
-Ancestors, importing relatives in the gramplet), a similar name is not
+Before linking a Gramps person to a FamilySearch person (Import Ancestors,
+Import Descendants, importing relatives in the gramplet), a similar name is not
 enough:
 
 - the name and surnames score high (spelling variants allowed) and nothing
@@ -221,7 +225,7 @@ view was opened with an older version, right-click the bottom bar tabs →
 ## FamilySearch cache
 
 What the tools download from FamilySearch is kept in a cache, so running
-Compare again, or Compare after Auto-link, does not download everything
+Compare again, or Compare after an import, does not download everything
 again. The option **Reuse FamilySearch data downloaded in the last days**
 (7 by default) sets how old that data may be; **0 downloads everything again**
 and refreshes the cache. The results end with how many responses came from

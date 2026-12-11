@@ -1,4 +1,4 @@
-"""Tests of the Compare and Auto-link services on a temporary database and the fixtures."""
+"""Tests of the Compare service on a temporary database and the fixtures."""
 import unittest
 
 from gramps_helpers import GrampsDbCase, HAVE_GRAMPS
@@ -10,7 +10,7 @@ if HAVE_GRAMPS:
   from fssync.fsclient import FsClient, CaptureSource
   from fssync.gramps_adapter import get_fsid, writer
   from fssync.gramps_adapter.status import StatusStore
-  from fssync.services import AutoLinkService, Cache, CompareService
+  from fssync.services import Cache, CompareService
   from fssync.services.compare import summary
 
 
@@ -68,33 +68,6 @@ class TestCompareService(ServiceCase):
     outcome = service.run(service.plan([self.me.get_handle()]))[0]
     self.assertIn('FS_Family', outcome.tags)
     self.assertNotIn('FS_Same', outcome.tags)
-
-
-class TestAutoLinkService(ServiceCase):
-
-  def test_proposals_and_accept(self):
-    service = AutoLinkService(self.db, Cache(self.client))
-    current = service.start(self.me.get_handle())
-    generation = service.build(current, service.fetch(current))
-    proposals = {p.role: p for p in generation.proposals}
-    self.assertEqual(proposals['Father'].fsid, 'KA00-024')
-    self.assertEqual(proposals['Mother'].fsid, 'KA00-025')
-    self.assertEqual(proposals['Mother'].level, 'high')
-    accepted = [p for p in generation.proposals if service.preselected(p)]
-    following = service.accept(generation, accepted)
-    linked = {h: f for h, f in following}
-    self.assertEqual(linked.get(self.mother.get_handle()), 'KA00-025')
-    self.assertEqual(get_fsid(self.db.get_person_from_handle(self.mother.get_handle())),
-                     'KA00-025')
-    self.assertEqual(service.report.linked, len(accepted))
-    # the parents were not captured: the next generation reports it, no crash
-    generation = service.build(following, service.fetch(following))
-    self.assertEqual(generation.proposals, [])
-    self.assertTrue(service.report.errors)
-
-  def test_start_not_linked(self):
-    with self.assertRaises(ValueError):
-      AutoLinkService(self.db, Cache(self.client)).start(self.father.get_handle())
 
 
 if __name__ == '__main__':
