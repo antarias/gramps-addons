@@ -4,15 +4,13 @@ Addons for [Gramps](https://gramps-project.org/) 6.0.
 
 | Addon | Type | Description |
 |---|---|---|
-| [FamilySearch Sync](https://github.com/antarias/gramps-familysearch-sync) | Tools and gramplet | **Moved to [antarias/gramps-familysearch-sync](https://github.com/antarias/gramps-familysearch-sync).** Compares, links and imports between Gramps and the FamilySearch Family Tree. |
 | [Implex](source/Implex) | Quick report | Pedigree collapse (implex) per generation. |
 
-> **FamilySearch Sync has moved** to its own repository,
-> [antarias/gramps-familysearch-sync](https://github.com/antarias/gramps-familysearch-sync).
-> In the Addon Manager add the project
-> `https://raw.githubusercontent.com/antarias/gramps-familysearch-sync/main`
-> to keep receiving updates; the addon, its settings and its data stay the
-> same. The copy here stays at 0.16.2 and will be removed.
+> **FamilySearch Sync** (the successor of PersonFS) has moved to its own
+> repository, [antarias/gramps-familysearch-sync](https://github.com/antarias/gramps-familysearch-sync).
+> To install or update it, add this project in the Gramps Addon Manager:
+> `https://raw.githubusercontent.com/antarias/gramps-familysearch-sync/main`.
+> Its history up to the move is also in this repository's git history.
 
 ## Install from Gramps
 
@@ -24,31 +22,9 @@ Addons for [Gramps](https://gramps-project.org/) 6.0.
 ## Layout
 
 - `source/<Addon>/`: source code, one folder per addon, plus `make.py` from Gramps.
-- `download/`: built `<Addon>.addon.tgz` packages (`dev/build_fssync.py`
-  builds FamilySearch Sync).
+- `download/`: built `<Addon>.addon.tgz` packages.
 - `listings/`: addon index files (`addons-<lang>.json`) read by the Addon Manager.
-- `dev/`: development scripts (packaging, FamilySearch capture, reports).
-
-## FamilySearch Sync, a fork of PersonFS
-
-FamilySearch Sync is a fork of **PersonFS**. PersonFS is written by Jean
-Michault and comes from
-[jmichault/gramps-kromprogramoj](https://github.com/jmichault/gramps-kromprogramoj)
-(`fontoj/PersonFS`, branch `gramps60`), imported here with its history. After
-fixing it here (versions 2.1.x: English menus and tags, sign-in with the
-browser, an Auto-link Ancestors tool, fewer false differences), it was
-rewritten as FamilySearch Sync, and PersonFS itself was removed from this
-repository; its code and history remain in the git history (`source/PersonFS`
-up to commit `5fb0a07`). Many thanks to Jean Michault.
-
-FamilySearch Sync keeps PersonFS's tags and comparison history, so a tree
-compared with PersonFS goes on where it was. If you installed PersonFS from
-this repository, it is no longer updated from here: install FamilySearch Sync
-instead. See [source/FamilySearchSync/README.md](source/FamilySearchSync/README.md)
-for its tools, sign-in, cache and tests, and
-[ARCHITECTURE.md](source/FamilySearchSync/ARCHITECTURE.md) for its design.
 
 ## License
 
-GNU General Public License v3, see [LICENSE](LICENSE). FamilySearch Sync keeps
-its own [LICENSE](source/FamilySearchSync/LICENSE) (GPL v3).
+GNU General Public License v3, see [LICENSE](LICENSE).
